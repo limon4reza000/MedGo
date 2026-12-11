@@ -109,9 +109,9 @@ export const GetAppModal: React.FC = () => {
       <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh] animate-in zoom-in-95 duration-200">
         
         {/* Header */}
-        <div className="relative bg-[#087F4D] text-white p-4 sm:p-6 flex items-start justify-between">
+        <div className="relative bg-[#241B52] text-white p-4 sm:p-6 flex items-start justify-between">
           <div className="flex items-center gap-3 sm:gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-white text-[#087F4D] flex items-center justify-center shadow-lg shrink-0 p-1">
+            <div className="w-12 h-12 rounded-2xl bg-white text-[#241B52] flex items-center justify-center shadow-lg shrink-0 p-1">
               <img
                 src="/images/sidebar-logo.png"
                 alt="MedSupplyBD App"
@@ -123,7 +123,7 @@ export const GetAppModal: React.FC = () => {
                 <h3 className="text-base sm:text-lg font-black text-white">
                   Get MedSupplyBD Mobile App
                 </h3>
-                <span className="px-2 py-0.5 rounded-full bg-indigo-400 text-[#087F4D] text-[10px] font-black uppercase tracking-wider">
+                <span className="px-2 py-0.5 rounded-full bg-indigo-400 text-[#241B52] text-[10px] font-black uppercase tracking-wider">
                   Android APK &bull; iOS &bull; Web
                 </span>
               </div>
@@ -150,7 +150,7 @@ export const GetAppModal: React.FC = () => {
             id="tab-quick-download"
             className={`pb-3 px-3 text-xs sm:text-sm font-bold flex items-center gap-1.5 border-b-2 transition-all whitespace-nowrap ${
               activeTab === "all"
-                ? "border-indigo-700 text-[#087F4D] font-black"
+                ? "border-indigo-700 text-[#241B52] font-black"
                 : "border-transparent text-slate-500 hover:text-slate-800"
             }`}
           >
@@ -163,7 +163,7 @@ export const GetAppModal: React.FC = () => {
             id="tab-android-apk"
             className={`pb-3 px-3 text-xs sm:text-sm font-bold flex items-center gap-1.5 border-b-2 transition-all whitespace-nowrap ${
               activeTab === "android"
-                ? "border-indigo-700 text-[#087F4D] font-black"
+                ? "border-indigo-700 text-[#241B52] font-black"
                 : "border-transparent text-slate-500 hover:text-slate-800"
             }`}
           >
@@ -176,7 +176,7 @@ export const GetAppModal: React.FC = () => {
             id="tab-ios"
             className={`pb-3 px-3 text-xs sm:text-sm font-bold flex items-center gap-1.5 border-b-2 transition-all whitespace-nowrap ${
               activeTab === "ios"
-                ? "border-indigo-700 text-[#087F4D] font-black"
+                ? "border-indigo-700 text-[#241B52] font-black"
                 : "border-transparent text-slate-500 hover:text-slate-800"
             }`}
           >
@@ -189,7 +189,7 @@ export const GetAppModal: React.FC = () => {
             id="tab-browser-pwa"
             className={`pb-3 px-3 text-xs sm:text-sm font-bold flex items-center gap-1.5 border-b-2 transition-all whitespace-nowrap ${
               activeTab === "pwa"
-                ? "border-indigo-700 text-[#087F4D] font-black"
+                ? "border-indigo-700 text-[#241B52] font-black"
                 : "border-transparent text-slate-500 hover:text-slate-800"
             }`}
           >
@@ -208,9 +208,9 @@ export const GetAppModal: React.FC = () => {
             <div className="space-y-4">
               
               {/* PRIMARY ACTION 1: DIRECT ANDROID APK DOWNLOAD */}
-              <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-[#087F4D] via-[#087F4D] to-[#087F4D] text-white flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xl border border-indigo-400/30">
+              <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-[#241B52] via-[#2E236C] to-[#4338CA] text-white flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xl border border-indigo-400/30">
                 <div className="flex items-center gap-3.5 w-full sm:w-auto">
-                  <div className="w-12 h-12 rounded-2xl bg-white text-[#087F4D] flex items-center justify-center font-bold shrink-0 shadow-md text-2xl">
+                  <div className="w-12 h-12 rounded-2xl bg-white text-[#241B52] flex items-center justify-center font-bold shrink-0 shadow-md text-2xl">
                     🤖
                   </div>
                   <div>
@@ -231,10 +231,10 @@ export const GetAppModal: React.FC = () => {
                 <a
                   href="/downloads/medsupplybd-v1.0.apk"
                   download="medsupplybd-v1.0.apk"
-                  className="w-full sm:w-auto px-5 py-3 rounded-xl bg-indigo-400 hover:bg-indigo-300 text-[#087F4D] font-black text-xs sm:text-sm transition-all shadow-md flex items-center justify-center gap-2 active:scale-95 shrink-0"
+                  className="w-full sm:w-auto px-5 py-3 rounded-xl bg-indigo-400 hover:bg-indigo-300 text-[#241B52] font-black text-xs sm:text-sm transition-all shadow-md flex items-center justify-center gap-2 active:scale-95 shrink-0"
                   id="direct-apk-download-btn"
                 >
-                  <Download className="w-4 h-4 text-[#087F4D]" />
+                  <Download className="w-4 h-4 text-[#241B52]" />
                   <span>Download APK (17.3 MB)</span>
                 </a>
               </div>
@@ -336,7 +336,7 @@ export const GetAppModal: React.FC = () => {
 
                 <button
                   onClick={handleDirectInstall}
-                  className="w-full sm:w-auto px-4 py-2 rounded-xl bg-[#16A765] hover:bg-[#087F4D] text-white font-bold text-xs transition-all shadow-sm flex items-center justify-center gap-1.5 active:scale-95 shrink-0"
+                  className="w-full sm:w-auto px-4 py-2 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white font-bold text-xs transition-all shadow-sm flex items-center justify-center gap-1.5 active:scale-95 shrink-0"
                 >
                   <Download className="w-3.5 h-3.5 text-indigo-200" />
                   <span>Install to Browser</span>
@@ -362,7 +362,7 @@ export const GetAppModal: React.FC = () => {
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row items-center gap-4">
                 <div className="bg-white p-2.5 rounded-xl border border-slate-200 shadow-xs shrink-0 flex flex-col items-center">
                   <div className="w-24 h-24 relative bg-indigo-50 rounded-lg p-1.5 flex items-center justify-center border border-indigo-200/60">
-                    <svg viewBox="0 0 100 100" className="w-full h-full text-[#087F4D]" fill="currentColor">
+                    <svg viewBox="0 0 100 100" className="w-full h-full text-[#241B52]" fill="currentColor">
                       <rect x="0" y="0" width="30" height="30" rx="4" />
                       <rect x="5" y="5" width="20" height="20" rx="2" fill="white" />
                       <rect x="10" y="10" width="10" height="10" />
@@ -376,7 +376,7 @@ export const GetAppModal: React.FC = () => {
                       <circle cx="55" cy="15" r="3" />
                       <circle cx="15" cy="45" r="3" />
                       <circle cx="15" cy="55" r="3" />
-                      <rect x="38" y="38" width="24" height="24" rx="3" fill="#16A765" />
+                      <rect x="38" y="38" width="24" height="24" rx="3" fill="#4F46E5" />
                       <circle cx="50" cy="50" r="6" fill="white" />
                       <circle cx="75" cy="45" r="3" />
                       <circle cx="75" cy="55" r="3" />
@@ -410,9 +410,9 @@ export const GetAppModal: React.FC = () => {
             <div className="space-y-4">
               
               {/* Main Android Download Card */}
-              <div className="p-5 rounded-2xl bg-gradient-to-r from-[#087F4D] via-[#087F4D] to-[#087F4D] text-white flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xl border border-indigo-400/30">
+              <div className="p-5 rounded-2xl bg-gradient-to-r from-[#241B52] via-[#2E236C] to-[#4338CA] text-white flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xl border border-indigo-400/30">
                 <div className="flex items-center gap-4">
-                  <div className="w-14 h-14 rounded-2xl bg-white text-[#087F4D] flex items-center justify-center font-bold shrink-0 shadow-md text-3xl">
+                  <div className="w-14 h-14 rounded-2xl bg-white text-[#241B52] flex items-center justify-center font-bold shrink-0 shadow-md text-3xl">
                     🤖
                   </div>
                   <div>
@@ -433,10 +433,10 @@ export const GetAppModal: React.FC = () => {
                 <a
                   href="/downloads/medsupplybd-v1.0.apk"
                   download="medsupplybd-v1.0.apk"
-                  className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-indigo-400 hover:bg-indigo-300 text-[#087F4D] font-black text-sm transition-all shadow-md flex items-center justify-center gap-2 active:scale-95 shrink-0"
+                  className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-indigo-400 hover:bg-indigo-300 text-[#241B52] font-black text-sm transition-all shadow-md flex items-center justify-center gap-2 active:scale-95 shrink-0"
                   id="tab-android-download-btn"
                 >
-                  <Download className="w-5 h-5 text-[#087F4D]" />
+                  <Download className="w-5 h-5 text-[#241B52]" />
                   <span>Download APK (17.3 MB)</span>
                 </a>
               </div>
@@ -509,7 +509,7 @@ export const GetAppModal: React.FC = () => {
                         <h4 className="font-black text-base text-white">
                           MedSupplyBD for Apple iPhone &amp; iPad
                         </h4>
-                        <span className="px-2 py-0.5 rounded-full bg-indigo-400 text-[#087F4D] text-[10px] font-black uppercase">
+                        <span className="px-2 py-0.5 rounded-full bg-indigo-400 text-[#241B52] text-[10px] font-black uppercase">
                           iOS 15 to 18+
                         </span>
                       </div>
@@ -544,7 +544,7 @@ export const GetAppModal: React.FC = () => {
                   <a
                     href="/downloads/medsupplybd-ios.mobileconfig"
                     download="medsupplybd-ios.mobileconfig"
-                    className="p-4 rounded-xl bg-gradient-to-r from-[#16A765] to-[#087F4D] hover:from-[#087F4D] hover:to-[#1E1743] text-white font-black text-xs sm:text-sm transition-all shadow-md flex items-center justify-between gap-2 active:scale-95 group border border-indigo-400/30"
+                    className="p-4 rounded-xl bg-gradient-to-r from-[#4F46E5] to-[#241B52] hover:from-[#4338CA] hover:to-[#1E1743] text-white font-black text-xs sm:text-sm transition-all shadow-md flex items-center justify-between gap-2 active:scale-95 group border border-indigo-400/30"
                     id="tab-ios-download-profile-btn"
                   >
                     <div className="flex items-center gap-2.5">
@@ -563,8 +563,8 @@ export const GetAppModal: React.FC = () => {
               {/* METHOD 1: 1-CLICK PROFILE INSTALL GUIDE */}
               <div className="p-4 rounded-2xl border border-indigo-200 bg-indigo-50/70 space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <h4 className="font-black text-xs text-[#087F4D] flex items-center gap-2">
-                    <span className="w-5 h-5 rounded-md bg-[#087F4D] text-white flex items-center justify-center text-[11px] font-black">
+                  <h4 className="font-black text-xs text-[#241B52] flex items-center gap-2">
+                    <span className="w-5 h-5 rounded-md bg-[#4338CA] text-white flex items-center justify-center text-[11px] font-black">
                       A
                     </span>
                     Method 1: Instant Install via iOS Profile (Fastest &bull; No Computer Required)
@@ -576,7 +576,7 @@ export const GetAppModal: React.FC = () => {
                 <p className="text-xs text-indigo-900/90 leading-relaxed">
                   Apple allows certified WebClip profiles to install the MedSupplyBD app icon directly onto your iPhone home screen:
                 </p>
-                <ol className="text-xs text-[#087F4D] space-y-1.5 list-decimal list-inside pl-1 font-medium">
+                <ol className="text-xs text-[#241B52] space-y-1.5 list-decimal list-inside pl-1 font-medium">
                   <li>Tap <strong>1-Click iOS Profile</strong> above while browsing in <strong>Apple Safari</strong>.</li>
                   <li>Tap <strong>Allow</strong> when prompted: <em>&quot;This website is trying to download a configuration profile&quot;</em>.</li>
                   <li>Open iPhone <strong>Settings ⚙️</strong> &rarr; tap <strong>&quot;Profile Downloaded&quot;</strong> near the top &rarr; tap <strong>Install</strong>.</li>
@@ -676,7 +676,7 @@ export const GetAppModal: React.FC = () => {
                 </p>
                 <button
                   onClick={handleDirectInstall}
-                  className="px-5 py-2.5 rounded-xl bg-[#16A765] hover:bg-[#087F4D] text-white font-bold text-xs transition-all shadow-md flex items-center gap-2 active:scale-95"
+                  className="px-5 py-2.5 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white font-bold text-xs transition-all shadow-md flex items-center gap-2 active:scale-95"
                 >
                   <Download className="w-4 h-4 text-indigo-200" />
                   <span>Trigger Browser Install</span>

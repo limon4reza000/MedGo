@@ -268,7 +268,7 @@ export const RoleRegistrationForm: React.FC<RoleRegistrationFormProps> = ({
       
       {/* Top Banner */}
       <div className="bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden">
-        <div className="p-5 sm:p-6 bg-gradient-to-r from-[#087F4D] via-[#087F4D] to-[#087F4D] text-white flex items-center justify-between">
+        <div className="p-5 sm:p-6 bg-gradient-to-r from-[#241B52] via-[#2E236C] to-[#4338CA] text-white flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/20">
               <HeaderIcon className="w-6 h-6 text-indigo-200" />
@@ -312,7 +312,7 @@ export const RoleRegistrationForm: React.FC<RoleRegistrationFormProps> = ({
                     value={formData.shopName}
                     onChange={(e) => updateField("shopName", e.target.value)}
                     placeholder="e.g. Al-Madina Med Care"
-                    className={`w-full p-2.5 bg-slate-50 border rounded-xl text-xs font-medium text-slate-900 focus:outline-none focus:border-[#16A765] ${
+                    className={`w-full p-2.5 bg-slate-50 border rounded-xl text-xs font-medium text-slate-900 focus:outline-none focus:border-[#4F46E5] ${
                       errors.shopName ? "border-rose-400 bg-rose-50/30" : "border-slate-300"
                     }`}
                   />
@@ -328,7 +328,7 @@ export const RoleRegistrationForm: React.FC<RoleRegistrationFormProps> = ({
                     value={formData.ownerName}
                     onChange={(e) => updateField("ownerName", e.target.value)}
                     placeholder="e.g. Dr. Mohammad Rafiqul Islam"
-                    className={`w-full p-2.5 bg-slate-50 border rounded-xl text-xs font-medium text-slate-900 focus:outline-none focus:border-[#16A765] ${
+                    className={`w-full p-2.5 bg-slate-50 border rounded-xl text-xs font-medium text-slate-900 focus:outline-none focus:border-[#4F46E5] ${
                       errors.ownerName ? "border-rose-400 bg-rose-50/30" : "border-slate-300"
                     }`}
                   />
@@ -351,7 +351,7 @@ export const RoleRegistrationForm: React.FC<RoleRegistrationFormProps> = ({
                         updateField("isPhoneVerified", false);
                       }}
                       placeholder="01XXXXXXXXX"
-                      className={`w-full pl-9 pr-3 py-2.5 bg-slate-50 border rounded-xl text-xs font-mono font-bold text-slate-900 focus:outline-none focus:border-[#16A765] ${
+                      className={`w-full pl-9 pr-3 py-2.5 bg-slate-50 border rounded-xl text-xs font-mono font-bold text-slate-900 focus:outline-none focus:border-[#4F46E5] ${
                         errors.phone ? "border-rose-400 bg-rose-50/30" : "border-slate-300"
                       }`}
                     />
@@ -371,7 +371,7 @@ export const RoleRegistrationForm: React.FC<RoleRegistrationFormProps> = ({
                     className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shrink-0 ${
                       formData.isPhoneVerified
                         ? "bg-indigo-50 text-indigo-700 border border-indigo-200 cursor-default"
-                        : "bg-[#16A765] hover:bg-[#087F4D] text-white shadow-xs active:scale-95"
+                        : "bg-[#4F46E5] hover:bg-[#4338CA] text-white shadow-xs active:scale-95"
                     }`}
                   >
                     {formData.isPhoneVerified ? (
@@ -398,7 +398,7 @@ export const RoleRegistrationForm: React.FC<RoleRegistrationFormProps> = ({
                     value={formData.nidNumber}
                     onChange={(e) => updateField("nidNumber", e.target.value)}
                     placeholder="1988269123456"
-                    className={`w-full p-2.5 bg-slate-50 border rounded-xl text-xs font-mono font-bold text-slate-900 focus:outline-none focus:border-[#16A765] ${
+                    className={`w-full p-2.5 bg-slate-50 border rounded-xl text-xs font-mono font-bold text-slate-900 focus:outline-none focus:border-[#4F46E5] ${
                       errors.nidNumber ? "border-rose-400 bg-rose-50/30" : "border-slate-300"
                     }`}
                   />
@@ -414,7 +414,7 @@ export const RoleRegistrationForm: React.FC<RoleRegistrationFormProps> = ({
                     value={formData.tradeLicenseNo}
                     onChange={(e) => updateField("tradeLicenseNo", e.target.value)}
                     placeholder="TRAD/DSCC/012345/2024"
-                    className={`w-full p-2.5 bg-slate-50 border rounded-xl text-xs font-mono font-bold text-slate-900 focus:outline-none focus:border-[#16A765] ${
+                    className={`w-full p-2.5 bg-slate-50 border rounded-xl text-xs font-mono font-bold text-slate-900 focus:outline-none focus:border-[#4F46E5] ${
                       errors.tradeLicenseNo ? "border-rose-400 bg-rose-50/30" : "border-slate-300"
                     }`}
                   />
@@ -432,7 +432,7 @@ export const RoleRegistrationForm: React.FC<RoleRegistrationFormProps> = ({
                   value={formData.tinNumber}
                   onChange={(e) => updateField("tinNumber", e.target.value)}
                   placeholder="12-digit e-TIN (e.g. 782910482910)"
-                  className={`w-full p-2.5 bg-slate-50 border rounded-xl text-xs font-mono font-bold text-slate-900 focus:outline-none focus:border-[#16A765] ${
+                  className={`w-full p-2.5 bg-slate-50 border rounded-xl text-xs font-mono font-bold text-slate-900 focus:outline-none focus:border-[#4F46E5] ${
                     errors.tinNumber ? "border-rose-400 bg-rose-50/30" : "border-slate-300"
                   }`}
                 />
@@ -448,7 +448,7 @@ export const RoleRegistrationForm: React.FC<RoleRegistrationFormProps> = ({
                   <button
                     type="button"
                     onClick={() => setIsLocationModalOpen(true)}
-                    className="text-xs font-bold text-[#16A765] hover:underline flex items-center gap-1"
+                    className="text-xs font-bold text-[#4F46E5] hover:underline flex items-center gap-1"
                   >
                     <MapPin className="w-3.5 h-3.5 text-[#FB923C]" />
                     {formData.latitude ? "Change Pin on Map" : "Select on Map *"}
@@ -461,7 +461,7 @@ export const RoleRegistrationForm: React.FC<RoleRegistrationFormProps> = ({
                     value={formData.address}
                     onChange={(e) => updateField("address", e.target.value)}
                     placeholder="Enter Shop #, Road #, Thana, District"
-                    className="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-900 focus:outline-none focus:border-[#16A765]"
+                    className="w-full p-2 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-900 focus:outline-none focus:border-[#4F46E5]"
                   />
                   {formData.latitude && (
                     <div className="flex items-center justify-between text-[11px] text-slate-500 font-mono">
@@ -515,7 +515,7 @@ export const RoleRegistrationForm: React.FC<RoleRegistrationFormProps> = ({
                   value={formData.companyName}
                   onChange={(e) => updateField("companyName", e.target.value)}
                   placeholder="e.g. Square Pharmaceuticals PLC"
-                  className={`w-full p-2.5 bg-slate-50 border rounded-xl text-xs font-medium text-slate-900 focus:outline-none focus:border-[#16A765] ${
+                  className={`w-full p-2.5 bg-slate-50 border rounded-xl text-xs font-medium text-slate-900 focus:outline-none focus:border-[#4F46E5] ${
                     errors.companyName ? "border-rose-400 bg-rose-50/30" : "border-slate-300"
                   }`}
                 />
@@ -532,7 +532,7 @@ export const RoleRegistrationForm: React.FC<RoleRegistrationFormProps> = ({
                     value={formData.tradeLicenseNo}
                     onChange={(e) => updateField("tradeLicenseNo", e.target.value)}
                     placeholder="TRAD/CORP/00918/2024"
-                    className={`w-full p-2.5 bg-slate-50 border rounded-xl text-xs font-mono font-bold text-slate-900 focus:outline-none focus:border-[#16A765] ${
+                    className={`w-full p-2.5 bg-slate-50 border rounded-xl text-xs font-mono font-bold text-slate-900 focus:outline-none focus:border-[#4F46E5] ${
                       errors.tradeLicenseNo ? "border-rose-400 bg-rose-50/30" : "border-slate-300"
                     }`}
                   />
@@ -548,7 +548,7 @@ export const RoleRegistrationForm: React.FC<RoleRegistrationFormProps> = ({
                     value={formData.tinNumber}
                     onChange={(e) => updateField("tinNumber", e.target.value)}
                     placeholder="12-digit Corporate TIN"
-                    className={`w-full p-2.5 bg-slate-50 border rounded-xl text-xs font-mono font-bold text-slate-900 focus:outline-none focus:border-[#16A765] ${
+                    className={`w-full p-2.5 bg-slate-50 border rounded-xl text-xs font-mono font-bold text-slate-900 focus:outline-none focus:border-[#4F46E5] ${
                       errors.tinNumber ? "border-rose-400 bg-rose-50/30" : "border-slate-300"
                     }`}
                   />
@@ -565,7 +565,7 @@ export const RoleRegistrationForm: React.FC<RoleRegistrationFormProps> = ({
                   <button
                     type="button"
                     onClick={() => setIsLocationModalOpen(true)}
-                    className="text-xs font-bold text-[#16A765] hover:underline flex items-center gap-1"
+                    className="text-xs font-bold text-[#4F46E5] hover:underline flex items-center gap-1"
                   >
                     <MapPin className="w-3.5 h-3.5 text-[#FB923C]" />
                     {formData.latitude ? "Change Pin on Map" : "Select on Map *"}
@@ -576,7 +576,7 @@ export const RoleRegistrationForm: React.FC<RoleRegistrationFormProps> = ({
                   value={formData.address}
                   onChange={(e) => updateField("address", e.target.value)}
                   placeholder="Corporate HQ Address, Mohakhali, Dhaka"
-                  className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-medium text-slate-900 focus:outline-none focus:border-[#16A765]"
+                  className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-medium text-slate-900 focus:outline-none focus:border-[#4F46E5]"
                 />
                 {errors.address && <p className="text-[11px] text-rose-600">{errors.address}</p>}
               </div>
@@ -622,7 +622,7 @@ export const RoleRegistrationForm: React.FC<RoleRegistrationFormProps> = ({
                         className={`px-3 py-2 rounded-xl text-[11px] font-bold shrink-0 ${
                           formData.isPhoneVerified
                             ? "bg-indigo-50 text-indigo-700 border border-indigo-200"
-                            : "bg-[#16A765] text-white hover:bg-[#087F4D]"
+                            : "bg-[#4F46E5] text-white hover:bg-[#4338CA]"
                         }`}
                       >
                         {formData.isPhoneVerified ? "Verified" : "Verify"}
@@ -651,7 +651,7 @@ export const RoleRegistrationForm: React.FC<RoleRegistrationFormProps> = ({
                         className={`px-3 py-2 rounded-xl text-[11px] font-bold shrink-0 ${
                           formData.isEmailVerified
                             ? "bg-indigo-50 text-indigo-700 border border-indigo-200"
-                            : "bg-[#16A765] text-white hover:bg-[#087F4D]"
+                            : "bg-[#4F46E5] text-white hover:bg-[#4338CA]"
                         }`}
                       >
                         {formData.isEmailVerified ? "Verified" : "Verify Email"}
@@ -697,7 +697,7 @@ export const RoleRegistrationForm: React.FC<RoleRegistrationFormProps> = ({
                     value={formData.distributorName}
                     onChange={(e) => updateField("distributorName", e.target.value)}
                     placeholder="e.g. Dhaka Central Distribution Depot"
-                    className={`w-full p-2.5 bg-slate-50 border rounded-xl text-xs font-medium text-slate-900 focus:outline-none focus:border-[#16A765] ${
+                    className={`w-full p-2.5 bg-slate-50 border rounded-xl text-xs font-medium text-slate-900 focus:outline-none focus:border-[#4F46E5] ${
                       errors.distributorName ? "border-rose-400 bg-rose-50/30" : "border-slate-300"
                     }`}
                   />
@@ -713,7 +713,7 @@ export const RoleRegistrationForm: React.FC<RoleRegistrationFormProps> = ({
                     value={formData.ownerName}
                     onChange={(e) => updateField("ownerName", e.target.value)}
                     placeholder="e.g. Tariqul Islam (Depot Manager)"
-                    className={`w-full p-2.5 bg-slate-50 border rounded-xl text-xs font-medium text-slate-900 focus:outline-none focus:border-[#16A765] ${
+                    className={`w-full p-2.5 bg-slate-50 border rounded-xl text-xs font-medium text-slate-900 focus:outline-none focus:border-[#4F46E5] ${
                       errors.ownerName ? "border-rose-400 bg-rose-50/30" : "border-slate-300"
                     }`}
                   />
@@ -735,7 +735,7 @@ export const RoleRegistrationForm: React.FC<RoleRegistrationFormProps> = ({
                       updateField("isPhoneVerified", false);
                     }}
                     placeholder="01XXXXXXXXX"
-                    className={`w-full p-2.5 bg-slate-50 border rounded-xl text-xs font-mono font-bold text-slate-900 focus:outline-none focus:border-[#16A765] ${
+                    className={`w-full p-2.5 bg-slate-50 border rounded-xl text-xs font-mono font-bold text-slate-900 focus:outline-none focus:border-[#4F46E5] ${
                       errors.phone ? "border-rose-400 bg-rose-50/30" : "border-slate-300"
                     }`}
                   />
@@ -752,7 +752,7 @@ export const RoleRegistrationForm: React.FC<RoleRegistrationFormProps> = ({
                     className={`px-4 py-2.5 rounded-xl text-xs font-bold shrink-0 transition-all ${
                       formData.isPhoneVerified
                         ? "bg-indigo-50 text-indigo-700 border border-indigo-200"
-                        : "bg-[#16A765] hover:bg-[#087F4D] text-white shadow-xs"
+                        : "bg-[#4F46E5] hover:bg-[#4338CA] text-white shadow-xs"
                     }`}
                   >
                     {formData.isPhoneVerified ? "OTP Verified" : "Verify OTP *"}
@@ -772,7 +772,7 @@ export const RoleRegistrationForm: React.FC<RoleRegistrationFormProps> = ({
                     value={formData.tradeLicenseNo}
                     onChange={(e) => updateField("tradeLicenseNo", e.target.value)}
                     placeholder="TRAD/DEPOT/8821/2024"
-                    className={`w-full p-2.5 bg-slate-50 border rounded-xl text-xs font-mono font-bold text-slate-900 focus:outline-none focus:border-[#16A765] ${
+                    className={`w-full p-2.5 bg-slate-50 border rounded-xl text-xs font-mono font-bold text-slate-900 focus:outline-none focus:border-[#4F46E5] ${
                       errors.tradeLicenseNo ? "border-rose-400 bg-rose-50/30" : "border-slate-300"
                     }`}
                   />
@@ -788,7 +788,7 @@ export const RoleRegistrationForm: React.FC<RoleRegistrationFormProps> = ({
                     value={formData.tinNumber}
                     onChange={(e) => updateField("tinNumber", e.target.value)}
                     placeholder="12-digit e-TIN"
-                    className={`w-full p-2.5 bg-slate-50 border rounded-xl text-xs font-mono font-bold text-slate-900 focus:outline-none focus:border-[#16A765] ${
+                    className={`w-full p-2.5 bg-slate-50 border rounded-xl text-xs font-mono font-bold text-slate-900 focus:outline-none focus:border-[#4F46E5] ${
                       errors.tinNumber ? "border-rose-400 bg-rose-50/30" : "border-slate-300"
                     }`}
                   />
@@ -805,7 +805,7 @@ export const RoleRegistrationForm: React.FC<RoleRegistrationFormProps> = ({
                   <button
                     type="button"
                     onClick={() => setIsLocationModalOpen(true)}
-                    className="text-xs font-bold text-[#16A765] hover:underline flex items-center gap-1"
+                    className="text-xs font-bold text-[#4F46E5] hover:underline flex items-center gap-1"
                   >
                     <MapPin className="w-3.5 h-3.5 text-[#FB923C]" />
                     {formData.latitude ? "Change Depot Pin" : "Select on Map *"}
@@ -816,7 +816,7 @@ export const RoleRegistrationForm: React.FC<RoleRegistrationFormProps> = ({
                   value={formData.address}
                   onChange={(e) => updateField("address", e.target.value)}
                   placeholder="Plot 18, Tejgaon Industrial Area, Dhaka"
-                  className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-medium text-slate-900 focus:outline-none focus:border-[#16A765]"
+                  className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-medium text-slate-900 focus:outline-none focus:border-[#4F46E5]"
                 />
                 {errors.address && <p className="text-[11px] text-rose-600">{errors.address}</p>}
               </div>
@@ -842,7 +842,7 @@ export const RoleRegistrationForm: React.FC<RoleRegistrationFormProps> = ({
                         }}
                         className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all ${
                           isSelected
-                            ? "bg-[#16A765] text-white border-[#16A765]"
+                            ? "bg-[#4F46E5] text-white border-[#4F46E5]"
                             : "bg-white text-slate-700 border-slate-200 hover:border-slate-300"
                         }`}
                       >
@@ -891,7 +891,7 @@ export const RoleRegistrationForm: React.FC<RoleRegistrationFormProps> = ({
                     value={formData.employeeId}
                     onChange={(e) => updateField("employeeId", e.target.value)}
                     placeholder="e.g. EMP-SQ-10492"
-                    className={`w-full p-2.5 bg-slate-50 border rounded-xl text-xs font-mono font-bold text-slate-900 focus:outline-none focus:border-[#16A765] ${
+                    className={`w-full p-2.5 bg-slate-50 border rounded-xl text-xs font-mono font-bold text-slate-900 focus:outline-none focus:border-[#4F46E5] ${
                       errors.employeeId ? "border-rose-400 bg-rose-50/30" : "border-slate-300"
                     }`}
                   />
@@ -907,7 +907,7 @@ export const RoleRegistrationForm: React.FC<RoleRegistrationFormProps> = ({
                     value={formData.nidNumber}
                     onChange={(e) => updateField("nidNumber", e.target.value)}
                     placeholder="10, 13, or 17 digits"
-                    className={`w-full p-2.5 bg-slate-50 border rounded-xl text-xs font-mono font-bold text-slate-900 focus:outline-none focus:border-[#16A765] ${
+                    className={`w-full p-2.5 bg-slate-50 border rounded-xl text-xs font-mono font-bold text-slate-900 focus:outline-none focus:border-[#4F46E5] ${
                       errors.nidNumber ? "border-rose-400 bg-rose-50/30" : "border-slate-300"
                     }`}
                   />
@@ -923,7 +923,7 @@ export const RoleRegistrationForm: React.FC<RoleRegistrationFormProps> = ({
                 <select
                   value={formData.affiliatedCompany}
                   onChange={(e) => updateField("affiliatedCompany", e.target.value)}
-                  className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-slate-900 focus:outline-none focus:border-[#16A765]"
+                  className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-slate-900 focus:outline-none focus:border-[#4F46E5]"
                 >
                   {PHARMA_COMPANIES.map((c) => (
                     <option key={c} value={c}>{c}</option>
@@ -970,7 +970,7 @@ export const RoleRegistrationForm: React.FC<RoleRegistrationFormProps> = ({
                         className={`px-3 py-2 rounded-xl text-xs font-bold shrink-0 transition-all ${
                           formData.isPhoneVerified
                             ? "bg-indigo-50 text-indigo-700 border border-indigo-200"
-                            : "bg-[#16A765] text-white hover:bg-[#087F4D]"
+                            : "bg-[#4F46E5] text-white hover:bg-[#4338CA]"
                         }`}
                       >
                         {formData.isPhoneVerified ? "OTP Verified" : "Verify Phone OTP"}
@@ -1007,7 +1007,7 @@ export const RoleRegistrationForm: React.FC<RoleRegistrationFormProps> = ({
                         className={`px-3 py-2 rounded-xl text-xs font-bold shrink-0 transition-all ${
                           formData.isEmailVerified
                             ? "bg-indigo-50 text-indigo-700 border border-indigo-200"
-                            : "bg-[#16A765] text-white hover:bg-[#087F4D]"
+                            : "bg-[#4F46E5] text-white hover:bg-[#4338CA]"
                         }`}
                       >
                         {formData.isEmailVerified ? "Email Verified" : "Verify Email"}
@@ -1029,7 +1029,7 @@ export const RoleRegistrationForm: React.FC<RoleRegistrationFormProps> = ({
                   value={formData.designatedTerritory}
                   onChange={(e) => updateField("designatedTerritory", e.target.value)}
                   placeholder="e.g. Dhanmondi - Kalabagan - Green Road Medical Route"
-                  className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-medium text-slate-900 focus:outline-none focus:border-[#16A765]"
+                  className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-medium text-slate-900 focus:outline-none focus:border-[#4F46E5]"
                 />
               </div>
 
@@ -1061,7 +1061,7 @@ export const RoleRegistrationForm: React.FC<RoleRegistrationFormProps> = ({
             <button
               type="button"
               onClick={handleNext}
-              className="px-8 py-3.5 rounded-2xl bg-[#16A765] hover:bg-[#087F4D] text-white font-black text-xs sm:text-sm transition-all shadow-md flex items-center gap-2 hover:scale-105 active:scale-95"
+              className="px-8 py-3.5 rounded-2xl bg-[#4F46E5] hover:bg-[#4338CA] text-white font-black text-xs sm:text-sm transition-all shadow-md flex items-center gap-2 hover:scale-105 active:scale-95"
             >
               <span>Review Application Credentials</span>
               <ArrowRight className="w-4 h-4" />

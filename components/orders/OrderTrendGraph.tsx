@@ -786,7 +786,7 @@ export const OrderTrendGraph: React.FC<{ title?: string }> = ({
                   onClick={() => setActiveCategory(cat)}
                   className={`px-2.5 py-1 rounded-full text-[9px] sm:text-[10px] font-black transition-all ${
                     activeCategory === cat
-                      ? "bg-[#16A765] text-white shadow-sm"
+                      ? "bg-[#4F46E5] text-white shadow-sm"
                       : "bg-slate-200 text-slate-600 hover:bg-slate-300"
                   }`}
                 >
@@ -827,7 +827,7 @@ export const OrderTrendGraph: React.FC<{ title?: string }> = ({
                 <div key={idx} className="flex flex-col items-center gap-1">
                   <span className="text-[10px] sm:text-xs font-black font-mono text-slate-900">{item.num}</span>
                   <div className="w-1.5 sm:w-2 bg-indigo-600 rounded-t-sm h-10 sm:h-12 flex items-end">
-                    <div className="w-full bg-[#16A765] rounded-t-sm" style={{ height: `${item.h}%` }} />
+                    <div className="w-full bg-[#4F46E5] rounded-t-sm" style={{ height: `${item.h}%` }} />
                   </div>
                 </div>
               ))}

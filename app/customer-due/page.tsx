@@ -113,7 +113,7 @@ export default function CustomerDuePage() {
     <div className="space-y-6 animate-in fade-in duration-300">
       
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-[#087F4D] via-[#087F4D] to-[#087F4D] p-5 rounded-3xl text-white shadow-xl">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-[#241B52] via-[#2E236C] to-[#4338CA] p-5 rounded-3xl text-white shadow-xl">
         <div>
           <div className="flex items-center gap-2">
             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-indigo-400/20 text-indigo-200 border border-indigo-400/30">
@@ -135,7 +135,7 @@ export default function CustomerDuePage() {
               setSelectedCustomerId(customers[0]?.id || "");
               setIsCollectModalOpen(true);
             }}
-            className="px-4 py-2.5 rounded-2xl bg-[#16A765] hover:bg-[#087F4D] text-white font-black text-xs shadow-md transition-all flex items-center gap-2 hover:scale-102"
+            className="px-4 py-2.5 rounded-2xl bg-[#4F46E5] hover:bg-[#4338CA] text-white font-black text-xs shadow-md transition-all flex items-center gap-2 hover:scale-102"
           >
             <DollarSign className="w-4 h-4" />
             <span>Collect Payment</span>
@@ -188,7 +188,7 @@ export default function CustomerDuePage() {
           <button
             onClick={() => setFilterType("ALL")}
             className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
-              filterType === "ALL" ? "bg-[#087F4D] text-white" : "bg-slate-100 text-slate-700"
+              filterType === "ALL" ? "bg-[#2E236C] text-white" : "bg-slate-100 text-slate-700"
             }`}
           >
             All Accounts ({customers.length})
@@ -204,7 +204,7 @@ export default function CustomerDuePage() {
           <button
             onClick={() => setFilterType("CLEARED")}
             className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
-              filterType === "CLEARED" ? "bg-[#16A765] text-white" : "bg-indigo-50 text-indigo-800"
+              filterType === "CLEARED" ? "bg-[#4F46E5] text-white" : "bg-indigo-50 text-indigo-800"
             }`}
           >
             Cleared (0 Due)
@@ -313,7 +313,7 @@ export default function CustomerDuePage() {
                             setPaymentAmount(Math.min(cust.currentDue, 1000));
                             setIsCollectModalOpen(true);
                           }}
-                          className="px-3 py-1.5 rounded-xl bg-[#16A765] hover:bg-[#087F4D] text-white font-bold text-[11px] shadow-sm transition-all"
+                          className="px-3 py-1.5 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white font-bold text-[11px] shadow-sm transition-all"
                         >
                           Collect
                         </button>
@@ -339,7 +339,7 @@ export default function CustomerDuePage() {
       {isCollectModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in">
           <div className="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
-            <div className="p-5 bg-gradient-to-r from-[#087F4D] via-[#087F4D] to-[#087F4D] text-white flex items-center justify-between">
+            <div className="p-5 bg-gradient-to-r from-[#241B52] via-[#2E236C] to-[#4338CA] text-white flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <DollarSign className="w-5 h-5 text-indigo-200" />
                 <h3 className="font-black text-base">Collect Customer Due Payment</h3>
@@ -425,7 +425,7 @@ export default function CustomerDuePage() {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-[#16A765] hover:bg-[#087F4D] text-white font-bold shadow-md"
+                  className="px-5 py-2 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white font-bold shadow-md"
                 >
                   Confirm & Update Balance
                 </button>

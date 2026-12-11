@@ -14,11 +14,15 @@ datasource db {
 // ENUMS
 // -----------------------------------------------------------------------------
 
+// Canonical 4-role model for the B2B platform (reconciled in Phase 1 — see
+// docs/IMPLEMENTATION_AUDIT.md). No migration history exists yet for this
+// schema (no prisma/migrations directory, no DATABASE_URL configured), so
+// changing these values is not a destructive operation against live data.
 enum UserRole {
-  ADMIN
-  DEPOT_MANAGER
-  SALES_REP      // Medical Promotion Officer (MPO / SR)
+  SUPER_ADMIN
   PHARMACY_OWNER
+  COMPANY_ADMIN
+  DEPOT_MANAGER
 }
 
 enum PackagingUnit {
@@ -86,7 +90,7 @@ model User {
   phone         String       @unique
   fullName      String
   passwordHash  String
-  role          UserRole     @default(SALES_REP)
+  role          UserRole     @default(PHARMACY_OWNER)
   isActive      Boolean      @default(true)
   createdAt     DateTime     @default(now())
   updatedAt     DateTime     @updatedAt

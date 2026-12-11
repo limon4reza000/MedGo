@@ -41,7 +41,7 @@ export default function UsersRbacPage() {
 
         <Link
           href="/admin"
-          className="px-4 py-2 rounded-xl bg-indigo-400 hover:bg-indigo-300 text-[#087F4D] text-xs font-bold shadow-md transition-all flex items-center gap-1.5 self-start sm:self-auto hover:scale-105"
+          className="px-4 py-2 rounded-xl bg-indigo-400 hover:bg-indigo-300 text-[#241B52] text-xs font-bold shadow-md transition-all flex items-center gap-1.5 self-start sm:self-auto hover:scale-105"
         >
           <ShieldCheck className="w-4 h-4" />
           <span>Security Permissions Matrix</span>
@@ -84,7 +84,7 @@ export default function UsersRbacPage() {
                       onClick={() => setCurrentUserRole(u.role)}
                       className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                         currentUser.role === u.role
-                          ? "bg-[#087F4D] text-white"
+                          ? "bg-[#4338CA] text-white"
                           : "border border-slate-200 text-slate-700 hover:bg-slate-100"
                       }`}
                     >

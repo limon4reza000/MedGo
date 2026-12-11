@@ -56,7 +56,7 @@ export const RegistrationReviewStep: React.FC<RegistrationReviewStepProps> = ({
       
       {/* Title */}
       <div className="text-center max-w-xl mx-auto space-y-1.5">
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-indigo-50 text-[#16A765] border border-indigo-200">
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-indigo-50 text-[#4F46E5] border border-indigo-200">
           <BadgeCheck className="w-3.5 h-3.5" />
           Step 3: Review & Final Submission
         </span>
@@ -71,7 +71,7 @@ export const RegistrationReviewStep: React.FC<RegistrationReviewStepProps> = ({
       <div className="max-w-2xl mx-auto bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden">
         
         {/* Header Summary Pill */}
-        <div className="p-5 bg-gradient-to-r from-[#087F4D] via-[#087F4D] to-[#087F4D] text-white flex items-center justify-between">
+        <div className="p-5 bg-gradient-to-r from-[#241B52] via-[#2E236C] to-[#4338CA] text-white flex items-center justify-between">
           <div>
             <div className="text-[11px] font-bold text-indigo-200 uppercase tracking-wider">
               Selected Role:
@@ -90,7 +90,7 @@ export const RegistrationReviewStep: React.FC<RegistrationReviewStepProps> = ({
           {/* Section 1: Business Identity */}
           <div className="space-y-2">
             <h4 className="font-black text-xs uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-              <Building2 className="w-3.5 h-3.5 text-[#16A765]" />
+              <Building2 className="w-3.5 h-3.5 text-[#4F46E5]" />
               Business / Organization Details
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 bg-slate-50 rounded-2xl border border-slate-200">
@@ -136,7 +136,7 @@ export const RegistrationReviewStep: React.FC<RegistrationReviewStepProps> = ({
           {/* Section 2: Contact Verification */}
           <div className="space-y-2">
             <h4 className="font-black text-xs uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-              <Phone className="w-3.5 h-3.5 text-[#16A765]" />
+              <Phone className="w-3.5 h-3.5 text-[#4F46E5]" />
               Contact & 2FA Verification Status
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 bg-slate-50 rounded-2xl border border-slate-200">
@@ -172,7 +172,7 @@ export const RegistrationReviewStep: React.FC<RegistrationReviewStepProps> = ({
           {/* Section 3: Legal & DGDA Identifiers */}
           <div className="space-y-2">
             <h4 className="font-black text-xs uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#16A765]" />
+              <ShieldCheck className="w-3.5 h-3.5 text-[#4F46E5]" />
               Regulatory Licenses & Tax Identifiers
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 bg-slate-50 rounded-2xl border border-slate-200">
@@ -201,7 +201,7 @@ export const RegistrationReviewStep: React.FC<RegistrationReviewStepProps> = ({
           {(formData.address || formData.latitude) && (
             <div className="space-y-2">
               <h4 className="font-black text-xs uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                <MapPin className="w-3.5 h-3.5 text-[#16A765]" />
+                <MapPin className="w-3.5 h-3.5 text-[#4F46E5]" />
                 Registered Geo-Location
               </h4>
               <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-200 space-y-1.5">
@@ -221,7 +221,7 @@ export const RegistrationReviewStep: React.FC<RegistrationReviewStepProps> = ({
           {/* Section 5: Uploaded Verification Documents */}
           <div className="space-y-2">
             <h4 className="font-black text-xs uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-              <FileText className="w-3.5 h-3.5 text-[#16A765]" />
+              <FileText className="w-3.5 h-3.5 text-[#4F46E5]" />
               Attached Supporting Documents ({documents.length})
             </h4>
             {documents.length > 0 ? (
@@ -231,7 +231,7 @@ export const RegistrationReviewStep: React.FC<RegistrationReviewStepProps> = ({
                     key={doc.id}
                     className="p-2.5 bg-indigo-50/50 rounded-xl border border-indigo-200 flex items-center gap-2"
                   >
-                    <CheckCircle2 className="w-4 h-4 text-[#16A765] shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-[#4F46E5] shrink-0" />
                     <div className="min-w-0">
                       <div className="font-bold text-slate-900 truncate">{doc.fileName}</div>
                       <div className="text-[10px] text-slate-500 uppercase">{doc.type.replace(/_/g, " ")}</div>
@@ -253,7 +253,7 @@ export const RegistrationReviewStep: React.FC<RegistrationReviewStepProps> = ({
                 type="checkbox"
                 checked={declared}
                 onChange={(e) => setDeclared(e.target.checked)}
-                className="mt-0.5 w-4 h-4 rounded text-[#16A765] focus:ring-indigo-500 cursor-pointer"
+                className="mt-0.5 w-4 h-4 rounded text-[#4F46E5] focus:ring-indigo-500 cursor-pointer"
               />
               <span className="text-[11px] text-slate-800 font-medium leading-relaxed">
                 I solemnly affirm and declare that the Trade License, TIN, NID, and business credentials submitted are authentic, up-to-date, and comply with the Directorate General of Drug Administration (DGDA) Bangladesh laws.
@@ -279,7 +279,7 @@ export const RegistrationReviewStep: React.FC<RegistrationReviewStepProps> = ({
               disabled={!declared || isSubmitting}
               className={`px-8 py-3.5 rounded-2xl font-black text-xs sm:text-sm transition-all flex items-center gap-2 shadow-lg ${
                 declared && !isSubmitting
-                  ? "bg-[#16A765] hover:bg-[#087F4D] text-white shadow-indigo-500/25 active:scale-95 cursor-pointer"
+                  ? "bg-[#4F46E5] hover:bg-[#4338CA] text-white shadow-indigo-500/25 active:scale-95 cursor-pointer"
                   : "bg-slate-200 text-slate-400 cursor-not-allowed"
               }`}
             >

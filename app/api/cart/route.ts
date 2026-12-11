@@ -1,15 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/mockDb";
 import { serverCartStore } from "@/lib/cart/cartStore";
-import { resolveUser } from "@/lib/auth/guards";
+import { requireAuthenticatedUser, resolvePharmacyScope } from "@/lib/auth/guards";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   try {
-    const user = resolveUser(req);
+    const authResult = requireAuthenticatedUser(req);
+    if ("errorResponse" in authResult) return authResult.errorResponse;
+
     const { searchParams } = new URL(req.url);
-    const pharmacyId = searchParams.get("pharmacyId") || user?.pharmacyId || "pharm-01";
+    const scope = resolvePharmacyScope(authResult.user, searchParams.get("pharmacyId"));
+    if ("errorResponse" in scope) return scope.errorResponse;
+    const { pharmacyId } = scope;
 
     const storedItems = serverCartStore.get(pharmacyId) || [];
 

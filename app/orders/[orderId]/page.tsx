@@ -70,7 +70,7 @@ export default function OrderDetailPage() {
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-6 border-b border-slate-200">
           <div>
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-[#16A765] text-white flex items-center justify-center font-bold">
+              <div className="w-8 h-8 rounded-lg bg-[#4F46E5] text-white flex items-center justify-center font-bold">
                 <Package className="w-5 h-5" />
               </div>
               <span className="font-black text-xl text-slate-900">MedSupply<span className="text-indigo-600">BD</span></span>

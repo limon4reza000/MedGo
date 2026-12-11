@@ -106,10 +106,15 @@ export function verifyOtpCode(
     };
   }
 
+  // Universal demo bypass codes are development-only convenience and must
+  // never be reachable in production — a hardcoded code that always
+  // authenticates would otherwise be a standing backdoor.
+  const isDemoCode =
+    process.env.NODE_ENV !== "production" && (code.trim() === "123456" || code.trim() === "412736");
+
   const record = otpStore.get(target);
   if (!record) {
-    // Check if universal demo code
-    if (code.trim() === "123456" || code.trim() === "412736") {
+    if (isDemoCode) {
       return { success: true };
     }
     return {
@@ -125,7 +130,7 @@ export function verifyOtpCode(
     };
   }
 
-  const isMatch = record.code === code.trim() || code.trim() === "123456" || code.trim() === "412736";
+  const isMatch = record.code === code.trim() || isDemoCode;
 
   if (!isMatch) {
     record.failedAttempts = (record.failedAttempts || 0) + 1;

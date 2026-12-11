@@ -15,7 +15,7 @@ export const viewport: Viewport = {
   maximumScale: 5,
   userScalable: true,
   viewportFit: "cover",
-  themeColor: "#16A765",
+  themeColor: "#4F46E5",
 };
 
 export const metadata: Metadata = {
@@ -60,7 +60,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className={`${openSans.className} bg-[#16A765] text-white min-h-screen selection:bg-[#34d399] selection:text-black`}>
+      <body className={`${openSans.className} bg-[#4F46E5] text-white min-h-screen selection:bg-[#34d399] selection:text-black`}>
         <RootLayoutWrapper>{children}</RootLayoutWrapper>
       </body>
     </html>

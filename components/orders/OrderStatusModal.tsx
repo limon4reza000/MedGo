@@ -178,7 +178,7 @@ export const OrderStatusModal: React.FC<OrderStatusModalProps> = ({
         {/* Header */}
         <div className="p-4 sm:p-5 bg-gradient-to-r from-teal-50 via-sky-50 to-emerald-50 border-b border-teal-100/60 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#16A765] flex items-center justify-center text-white shadow-md">
+            <div className="w-10 h-10 rounded-2xl bg-[#139485] flex items-center justify-center text-white shadow-md">
               <Truck className="w-5 h-5 stroke-[2.2]" />
             </div>
             <div>
@@ -216,7 +216,7 @@ export const OrderStatusModal: React.FC<OrderStatusModalProps> = ({
               placeholder="Search by order #, challan, or company..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:outline-hidden focus:ring-2 focus:ring-[#16A765]"
+              className="w-full pl-9 pr-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:outline-hidden focus:ring-2 focus:ring-[#139485]"
             />
           </div>
 
@@ -232,7 +232,7 @@ export const OrderStatusModal: React.FC<OrderStatusModalProps> = ({
                 onClick={() => setFilter(f.id as any)}
                 className={`px-3 py-1 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
                   filter === f.id
-                    ? "bg-[#16A765] text-white shadow-xs"
+                    ? "bg-[#139485] text-white shadow-xs"
                     : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100"
                 }`}
               >
@@ -246,7 +246,7 @@ export const OrderStatusModal: React.FC<OrderStatusModalProps> = ({
         <div className="p-4 overflow-y-auto space-y-4 flex-1">
           {isLoading ? (
             <div className="py-12 flex flex-col items-center justify-center gap-2 text-slate-400">
-              <div className="w-7 h-7 border-3 border-[#16A765] border-t-transparent rounded-full animate-spin" />
+              <div className="w-7 h-7 border-3 border-[#139485] border-t-transparent rounded-full animate-spin" />
               <span className="text-xs font-semibold">Loading orders from database...</span>
             </div>
           ) : filteredOrders.length === 0 ? (
@@ -314,7 +314,7 @@ export const OrderStatusModal: React.FC<OrderStatusModalProps> = ({
                         {/* Connecting background bar */}
                         <div className="absolute left-3 right-3 top-3.5 h-1 bg-slate-100 -z-0" />
                         <div
-                          className="absolute left-3 top-3.5 h-1 bg-[#16A765] -z-0 transition-all duration-300"
+                          className="absolute left-3 top-3.5 h-1 bg-[#139485] -z-0 transition-all duration-300"
                           style={{ width: `${(currentStep / (STEPS.length - 1)) * 95}%` }}
                         />
 
@@ -327,7 +327,7 @@ export const OrderStatusModal: React.FC<OrderStatusModalProps> = ({
                               <div
                                 className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-black transition-all ${
                                   isPassed
-                                    ? "bg-[#16A765] text-white shadow-xs"
+                                    ? "bg-[#139485] text-white shadow-xs"
                                     : "bg-slate-200 text-slate-400"
                                 } ${isCurrent ? "ring-4 ring-teal-100 scale-105" : ""}`}
                               >

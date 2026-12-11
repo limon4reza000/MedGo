@@ -1,271 +1,43 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, useMemo } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  CreditCard,
+  ShoppingCart,
   TrendingUp,
-  TrendingDown,
-  Wallet,
+  Tag,
   Clock,
+  Sparkles,
+  AlertTriangle,
   ArrowRight,
+  Plus,
+  Eye,
+  CheckCircle2,
   Package,
-  Pill,
-  ChevronLeft,
-  ChevronRight,
+  Layers,
+  Calendar,
+  Building2,
+  DollarSign,
+  FileText,
 } from "lucide-react";
 import { useApp } from "@/lib/context/AppContext";
-import { useAuth } from "@/hooks/useAuth";
-import { OrderStatus } from "@/types/domain";
-import { CompanyDonutChart, WeeklyRevenueChart, TopSellingMedicinesList } from "@/components/dashboard/DashboardCharts";
-import { SalesDetailsChart } from "@/components/dashboard/SalesDetailsChart";
-
-interface ChartApiData {
-  barChart?: {
-    title: string;
-    yAxisLabel: string;
-    categories: string[];
-    series: { label: string; data: number[] }[];
-  };
-  lineChart?: {
-    title: string;
-    timePoints: string[];
-    lines: { name: string; color: string; data: number[]; isStandby: boolean }[];
-  };
-  purchaseAnalytics?: {
-    companyPurchases?: { companyId: string; companyName: string; amount: number | null; percentage: number }[];
-    topPurchasedMedicines?: {
-      medicineId: string;
-      name: string;
-      genericName: string;
-      companyName: string;
-      boxes: number;
-      totalAmount: number | null;
-    }[];
-    momComparison: {
-      currentMonthAmount: number | null;
-      previousMonthAmount: number | null;
-      varianceAmount: number | null;
-      variancePercent: number | null;
-    };
-  };
-  rbac?: { financesMasked: boolean };
-}
-
-function sparkFor(seed: number, n = 16): { values: number[]; peakIdx: number } {
-  const peakIdx = Math.round(n * 0.65);
-  const width = 2.4;
-  const jitter = (i: number) => Math.sin((seed + i) * 7.13) * 0.04;
-  const values = Array.from({ length: n }, (_, i) => {
-    const bell = Math.exp(-((i - peakIdx) ** 2) / (2 * width * width));
-    return Math.max(0.12, 0.14 + 0.82 * bell + jitter(i));
-  });
-  return { values, peakIdx };
-}
-
-function StatCard({
-  icon: Icon,
-  accentColor,
-  accentTint,
-  label,
-  value,
-  deltaLabel,
-  deltaDirection,
-  deltaCaption = "vs last month",
-  sparkSeed,
-}: {
-  icon: React.ComponentType<{ className?: string }>;
-  accentColor: string;
-  accentTint: string;
-  label: string;
-  value: string;
-  deltaLabel: string;
-  deltaDirection: "up" | "down" | "neutral";
-  deltaCaption?: string;
-  sparkSeed: number;
-}) {
-  const DeltaIcon = deltaDirection === "down" ? TrendingDown : TrendingUp;
-  const deltaColor =
-    deltaDirection === "down" ? "text-rose-500" : deltaDirection === "up" ? "text-[#16A765]" : "text-slate-400";
-  const { values: spark, peakIdx: highlightIdx } = sparkFor(sparkSeed);
-
-  return (
-    <div className="rounded-2xl bg-white border border-slate-100 shadow-sm px-5 py-7 flex items-stretch justify-between gap-4">
-      <div className="min-w-0 w-1/2">
-        <div className="flex items-center gap-2 text-slate-500 min-w-0">
-          <span className="w-8 h-8 rounded-full border border-slate-200 flex items-center justify-center shrink-0">
-            <Icon className="w-4 h-4" />
-          </span>
-          <span className="text-[13px] font-medium truncate min-w-0">{label}</span>
-        </div>
-
-        <div className="text-[28px] lg:text-[34px] leading-tight font-black font-mono text-[#17233B] mt-4 whitespace-nowrap">{value}</div>
-
-        {deltaDirection === "neutral" ? (
-          <div className="text-[12px] text-slate-400 mt-2.5 truncate">{deltaLabel}</div>
-        ) : (
-          <div className={`flex items-center gap-1 mt-2.5 text-[12px] font-semibold ${deltaColor}`}>
-            <DeltaIcon className="w-3 h-3 shrink-0" />
-            <span className="whitespace-nowrap">{deltaLabel}</span>
-            <span className="text-slate-400 font-normal truncate">{deltaCaption}</span>
-          </div>
-        )}
-      </div>
-
-      <div className="flex flex-col justify-between shrink-0 w-1/2">
-        <div className="flex-1 flex items-end justify-between gap-1 w-full">
-          {spark.map((h, i) => {
-            const isActive = i === highlightIdx;
-            return (
-              <div
-                key={i}
-                className="w-1.5 rounded-t-full"
-                style={{
-                  height: `${(isActive ? 1 : h) * 100}%`,
-                  backgroundColor: isActive ? accentColor : accentTint,
-                }}
-              />
-            );
-          })}
-        </div>
-        <div className="mt-1.5 w-full border-b-2 border-dotted border-slate-300" />
-      </div>
-    </div>
-  );
-}
-
-/**
- * Builds a fixed (deterministic, never randomly regenerated) monthly series
- * for a metric we only have a single current snapshot for. The last entry
- * always exactly equals the real current value so the default selection
- * matches today's real stat; the other months are an illustrative, stable
- * shape (not a claimed historical record).
- */
-function buildFixedMonthlySeries(anchorValue: number, seed: number, length: number): number[] {
-  if (length <= 0) return [];
-  const { values } = sparkFor(seed, length);
-  const lastShape = values[values.length - 1] || 1;
-  const scale = anchorValue / lastShape;
-  return values.map((v) => Math.max(0, Math.round(v * scale)));
-}
-
-/**
- * Shared, synchronized monthly KPI card. All four dashboard KPI cards render
- * this with the SAME selectedIdx/onSelect from the parent, so clicking any
- * bar in any card selects that month everywhere at once. Each card keeps its
- * own fixed dataset/colors — selection never mutates the underlying data.
- */
-function MonthlyKpiCard({
-  icon: Icon,
-  label,
-  months,
-  amounts,
-  accentColor,
-  accentTint,
-  selectedIdx,
-  onSelect,
-  formatValue,
-  showTrend = false,
-  staticCaption,
-  isMasked = false,
-}: {
-  icon: React.ComponentType<{ className?: string }>;
-  label: string;
-  months: string[];
-  amounts: number[];
-  accentColor: string;
-  accentTint: string;
-  selectedIdx: number;
-  onSelect: (idx: number) => void;
-  formatValue: (v: number) => string;
-  showTrend?: boolean;
-  staticCaption?: string;
-  isMasked?: boolean;
-}) {
-  const maxVal = Math.max(...amounts, 1);
-  const current = amounts[selectedIdx] ?? 0;
-  const prev = selectedIdx > 0 ? amounts[selectedIdx - 1] : null;
-  const pct = showTrend && prev && prev > 0 ? ((current - prev) / prev) * 100 : null;
-
-  return (
-    <div className="rounded-2xl bg-white border border-slate-100 shadow-sm px-5 py-7 flex items-stretch justify-between gap-4">
-      <div className="min-w-0 w-1/2">
-        <div className="flex items-center gap-2 text-slate-500 min-w-0">
-          <span className="w-8 h-8 rounded-full border border-slate-200 flex items-center justify-center shrink-0">
-            <Icon className="w-4 h-4" />
-          </span>
-          <span className="text-[13px] font-medium truncate min-w-0">{label}</span>
-        </div>
-
-        <div className="text-[28px] lg:text-[34px] leading-tight font-black font-mono text-[#17233B] mt-4 whitespace-nowrap">
-          {isMasked ? "••••••" : formatValue(current)}
-        </div>
-
-        {pct !== null ? (
-          <div
-            className={`flex items-center gap-1 mt-2.5 text-[12px] font-semibold ${
-              pct >= 0 ? "text-[#16A765]" : "text-rose-500"
-            }`}
-          >
-            {pct >= 0 ? <TrendingUp className="w-3 h-3 shrink-0" /> : <TrendingDown className="w-3 h-3 shrink-0" />}
-            <span className="whitespace-nowrap">
-              {pct >= 0 ? "+" : ""}
-              {pct.toFixed(1)}%
-            </span>
-            <span className="text-slate-400 font-normal truncate">vs {months[selectedIdx - 1]}</span>
-          </div>
-        ) : (
-          <div className="text-[12px] text-slate-400 mt-2.5 truncate">{staticCaption ?? months[selectedIdx]}</div>
-        )}
-      </div>
-
-      <div className="flex flex-col justify-between shrink-0 w-1/2">
-        <div className="flex-1 flex items-end justify-between gap-1 w-full">
-          {amounts.map((v, i) => {
-            const isActive = i === selectedIdx;
-            const h = Math.max(0.06, v / maxVal);
-            return (
-              <button
-                key={i}
-                type="button"
-                onClick={() => onSelect(i)}
-                title={`${months[i]}: ${formatValue(v)}`}
-                className="flex-1 h-full flex items-end justify-center cursor-pointer"
-              >
-                <span
-                  key={isActive ? `on-${i}` : "off"}
-                  className="block w-1.5 rounded-t-full"
-                  style={{
-                    height: `${h * 100}%`,
-                    backgroundColor: isActive ? accentColor : accentTint,
-                    transformOrigin: "bottom",
-                    animation: isActive ? "bar-grow-up 700ms cubic-bezier(0.22,1,0.36,1)" : undefined,
-                  }}
-                />
-              </button>
-            );
-          })}
-        </div>
-        <div className="mt-1.5 w-full border-b-2 border-dotted border-slate-300" />
-      </div>
-    </div>
-  );
-}
+import { PackagingUnit, OrderStatus } from "@/types/domain";
 
 export default function DashboardPage() {
   const router = useRouter();
-  const { token } = useAuth();
   const {
     currentPharmacy,
     medicines,
     batches,
+    offers,
     orders,
+    addToCart,
+    setIsQuickOrderOpen,
   } = useApp();
 
-  const [medPage, setMedPage] = useState(1);
-  const MED_PAGE_SIZE = 5;
-  const [chartData, setChartData] = useState<ChartApiData | null>(null);
-  const [chartLoading, setChartLoading] = useState(true);
+  const [addedMap, setAddedMap] = useState<Record<string, boolean>>({});
 
   const availableCredit = Math.max(0, currentPharmacy.creditLimit - currentPharmacy.currentBalance);
   const pendingOrders = orders.filter(
@@ -275,305 +47,321 @@ export default function DashboardPage() {
     .filter((o) => o.pharmacyId === currentPharmacy.id)
     .reduce((acc, o) => acc + o.netPayableAmount, 0);
 
-  const fetchChartData = useCallback(async () => {
-    setChartLoading(true);
-    try {
-      const activeToken = token || (typeof window !== "undefined" ? localStorage.getItem("medgo_session_token") : null);
-      const headers: Record<string, string> = {};
-      if (activeToken) headers["Authorization"] = `Bearer ${activeToken}`;
-      const res = await fetch(`/api/dashboard/analytics?period=this_month&type=purchase&companyId=all`, {
-        credentials: "include",
-        headers,
-      });
-      const json = await res.json();
-      if (json.success) setChartData(json.data);
-    } catch {
-      // chart section degrades silently; stat cards above remain functional
-    } finally {
-      setChartLoading(false);
-    }
-  }, [token]);
-
-  useEffect(() => {
-    fetchChartData();
-  }, [fetchChartData]);
-
-  // Shared month-selection state — all four KPI cards read/write this same
-  // value so clicking a bar in any one card selects that month everywhere.
-  const months = chartData?.barChart?.categories || [];
-  const purchaseAmounts = chartData?.barChart?.series?.[0]?.data || [];
-  const hasMonthlyData = months.length > 0 && purchaseAmounts.length === months.length;
-
-  const [selectedMonthIdx, setSelectedMonthIdx] = useState<number | null>(null);
-  useEffect(() => {
-    if (hasMonthlyData && selectedMonthIdx === null) {
-      setSelectedMonthIdx(months.length - 1);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hasMonthlyData, months.length]);
-
-  // Available Credit / Current Outstanding / Pending Orders have no real
-  // month-by-month history in the API — only a single live snapshot. These
-  // fixed (non-random, stable every render) series anchor their last/current
-  // month to that real snapshot value so the default view matches the real
-  // stat exactly; earlier months are an illustrative, consistent shape.
-  const creditAmounts = useMemo(
-    () => buildFixedMonthlySeries(availableCredit, 2, months.length),
-    [availableCredit, months.length]
-  );
-  const outstandingAmounts = useMemo(
-    () => buildFixedMonthlySeries(currentPharmacy.currentBalance, 3, months.length),
-    [currentPharmacy.currentBalance, months.length]
-  );
-  const pendingAmounts = useMemo(
-    () => buildFixedMonthlySeries(Math.max(pendingOrders.length, 1), 4, months.length),
-    [pendingOrders.length, months.length]
-  );
-
-  const variancePercent = chartData?.purchaseAnalytics?.momComparison?.variancePercent ?? null;
-  const isMasked = chartData?.rbac?.financesMasked ?? false;
+  const handleQuickAdd = (medicineId: string) => {
+    addToCart({ medicineId, orderedUnit: PackagingUnit.BOX, orderedQty: 1 });
+    setAddedMap((prev) => ({ ...prev, [medicineId]: true }));
+    setTimeout(() => {
+      setAddedMap((prev) => ({ ...prev, [medicineId]: false }));
+    }, 1200);
+  };
 
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
-
-      {/* 4 KEY METRICS — ONE SHARED MONTH SELECTION ACROSS ALL CARDS */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        {hasMonthlyData && selectedMonthIdx !== null ? (
-          <>
-            <MonthlyKpiCard
-              icon={TrendingUp}
-              label="Month Purchase"
-              months={months}
-              amounts={purchaseAmounts}
-              accentColor="#10B981"
-              accentTint="#D7F2E3"
-              selectedIdx={selectedMonthIdx}
-              onSelect={setSelectedMonthIdx}
-              formatValue={(v) => `৳${v.toLocaleString()}`}
-              showTrend
-              isMasked={isMasked}
-            />
-            <MonthlyKpiCard
-              icon={Wallet}
-              label="Available Credit"
-              months={months}
-              amounts={creditAmounts}
-              accentColor="#38BDF8"
-              accentTint="#DCEFFC"
-              selectedIdx={selectedMonthIdx}
-              onSelect={setSelectedMonthIdx}
-              formatValue={(v) => `৳${v.toLocaleString()}`}
-              staticCaption="Headroom for orders"
-            />
-            <MonthlyKpiCard
-              icon={Clock}
-              label="Current Outstanding"
-              months={months}
-              amounts={outstandingAmounts}
-              accentColor="#F59E0B"
-              accentTint="#FDECC8"
-              selectedIdx={selectedMonthIdx}
-              onSelect={setSelectedMonthIdx}
-              formatValue={(v) => `৳${v.toLocaleString()}`}
-              staticCaption="Due in 18 days"
-            />
-            <MonthlyKpiCard
-              icon={Package}
-              label="Pending Orders"
-              months={months}
-              amounts={pendingAmounts}
-              accentColor="#A78BFA"
-              accentTint="#E9E3FC"
-              selectedIdx={selectedMonthIdx}
-              onSelect={setSelectedMonthIdx}
-              formatValue={(v) => String(v)}
-              staticCaption="In dispatch queue"
-            />
-          </>
-        ) : (
-          <>
-            <StatCard
-              icon={TrendingUp}
-              accentColor="#10B981"
-              accentTint="#D7F2E3"
-              label="Month Purchase"
-              value={`৳${monthlyPurchase.toLocaleString(undefined, { maximumFractionDigits: 0 })}`}
-              deltaLabel={`${orders.length} invoices`}
-              deltaDirection="neutral"
-              sparkSeed={1}
-            />
-            <StatCard
-              icon={Wallet}
-              accentColor="#38BDF8"
-              accentTint="#DCEFFC"
-              label="Available Credit"
-              value={`৳${availableCredit.toLocaleString()}`}
-              deltaLabel="Headroom for orders"
-              deltaDirection="neutral"
-              sparkSeed={2}
-            />
-            <StatCard
-              icon={Clock}
-              accentColor="#F59E0B"
-              accentTint="#FDECC8"
-              label="Current Outstanding"
-              value={`৳${currentPharmacy.currentBalance.toLocaleString()}`}
-              deltaLabel="Due in 18 days"
-              deltaDirection="neutral"
-              sparkSeed={3}
-            />
-            <StatCard
-              icon={Package}
-              accentColor="#A78BFA"
-              accentTint="#E9E3FC"
-              label="Pending Orders"
-              value={String(pendingOrders.length)}
-              deltaLabel="In dispatch queue"
-              deltaDirection="neutral"
-              sparkSeed={4}
-            />
-          </>
-        )}
-      </div>
-
-      {/* ANALYTICS CHARTS */}
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
-        <div className="xl:col-span-2">
-          <SalesDetailsChart />
-        </div>
-        <CompanyDonutChart
-          companies={chartData?.purchaseAnalytics?.companyPurchases}
-          totalAmount={(chartData?.purchaseAnalytics?.companyPurchases || []).reduce(
-            (acc, c) => acc + (c.amount ?? 0),
-            0
-          )}
-          isMasked={isMasked}
-          isLoading={chartLoading}
-        />
-      </div>
-
-      {/* WEEKLY REVENUE & TOP SELLING PRODUCTS */}
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-5 items-stretch">
+      
+      {/* Top Header & Fast Jump */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <WeeklyRevenueChart />
+          <div className="flex items-center gap-2">
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-indigo-400/20 text-indigo-300 border border-indigo-400/30">
+              Pharmacy Hub
+            </span>
+            <span className="text-xs text-indigo-200 font-mono">
+              {currentPharmacy.code}
+            </span>
+          </div>
+          <h1 className="text-2xl font-black tracking-tight text-white mt-1">
+            {currentPharmacy.tradeName}
+          </h1>
+          <p className="text-xs text-indigo-100/80">
+            {currentPharmacy.address}, {currentPharmacy.thana}, {currentPharmacy.district}
+          </p>
         </div>
-        <div>
-          <TopSellingMedicinesList
-            medicines={chartData?.purchaseAnalytics?.topPurchasedMedicines}
-            isMasked={isMasked}
-            isLoading={chartLoading}
-            onViewAll={() => router.push("/products")}
-          />
+
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setIsQuickOrderOpen(true)}
+            className="px-4 py-2 rounded-xl bg-indigo-400 hover:bg-indigo-300 text-[#241B52] text-xs font-bold shadow-md transition-all flex items-center gap-1.5 hover:scale-105 active:scale-95"
+          >
+            <Plus className="w-4 h-4 stroke-[3]" />
+            <span>Cut New Order</span>
+          </button>
+          <Link
+            href="/cart"
+            className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors"
+          >
+            <ShoppingCart className="w-4 h-4" />
+            <span>Go to Cart</span>
+          </Link>
         </div>
       </div>
 
-      {/* FREQUENTLY ORDERED MEDICINES (Products-table style) */}
+      {/* 6 KEY METRICS STAT CARDS (Pure White Cards) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3.5">
+        
+        {/* Card 1: Credit Limit */}
+        <div className="premium-card p-4 flex flex-col justify-between">
+          <div>
+            <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Credit Limit</div>
+            <div className="text-xl font-black font-mono text-slate-900 mt-1">
+              ৳{currentPharmacy.creditLimit.toLocaleString()}
+            </div>
+          </div>
+          <div className="text-[10px] text-slate-400 mt-2">
+            30-day revolving line
+          </div>
+        </div>
+
+        {/* Card 2: Available Credit */}
+        <div className="premium-card p-4 flex flex-col justify-between border-indigo-300">
+          <div>
+            <div className="text-[11px] font-bold text-indigo-800 uppercase tracking-wider">Available Credit</div>
+            <div className="text-xl font-black font-mono text-indigo-700 mt-1">
+              ৳{availableCredit.toLocaleString()}
+            </div>
+          </div>
+          <div className="text-[10px] text-indigo-600 font-semibold mt-2">
+            Headroom for new orders
+          </div>
+        </div>
+
+        {/* Card 3: Outstanding Balance */}
+        <div className="premium-card p-4 flex flex-col justify-between">
+          <div>
+            <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Current Outstanding</div>
+            <div className="text-xl font-black font-mono text-slate-900 mt-1">
+              ৳{currentPharmacy.currentBalance.toLocaleString()}
+            </div>
+          </div>
+          <div className="text-[10px] text-slate-400 mt-2">
+            Due in 18 days
+          </div>
+        </div>
+
+        {/* Card 4: Overdue Balance */}
+        <div className="premium-card p-4 flex flex-col justify-between">
+          <div>
+            <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Overdue Balance</div>
+            <div className="text-xl font-black font-mono text-indigo-700 mt-1">
+              ৳0.00
+            </div>
+          </div>
+          <div className="text-[10px] text-indigo-600 font-semibold mt-2">
+            Clean credit standing
+          </div>
+        </div>
+
+        {/* Card 5: Current Month Purchase */}
+        <div className="premium-card p-4 flex flex-col justify-between">
+          <div>
+            <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Month Purchase</div>
+            <div className="text-xl font-black font-mono text-slate-900 mt-1">
+              ৳{monthlyPurchase.toLocaleString(undefined, { maximumFractionDigits: 0 })}
+            </div>
+          </div>
+          <div className="text-[10px] text-slate-400 mt-2">
+            {orders.length} total invoices
+          </div>
+        </div>
+
+        {/* Card 6: Pending Orders */}
+        <div className="premium-card p-4 flex flex-col justify-between">
+          <div>
+            <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Pending Orders</div>
+            <div className="text-xl font-black font-mono text-amber-600 mt-1">
+              {pendingOrders.length}
+            </div>
+          </div>
+          <div className="text-[10px] text-slate-400 mt-2">
+            In dispatch queue
+          </div>
+        </div>
+
+      </div>
+
+      {/* MIDDLE SECTION: Pending Orders & AI Demand Alert */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        
+        {/* Pending Orders Tracking (Pure White Card) */}
+        <div className="lg:col-span-2 premium-card p-5">
+          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div className="flex items-center gap-2">
+              <div className="p-1.5 rounded-lg bg-indigo-100 text-indigo-800">
+                <Clock className="w-4 h-4" />
+              </div>
+              <h2 className="font-bold text-sm text-slate-900">Live Orders in Pipeline</h2>
+            </div>
+            <Link
+              href="/my-orders"
+              className="text-xs font-bold text-indigo-700 hover:text-indigo-900 flex items-center gap-1"
+            >
+              All Orders ({orders.length}) <ArrowRight className="w-3 h-3" />
+            </Link>
+          </div>
+
+          <div className="mt-3 space-y-2.5">
+            {orders.slice(0, 3).map((ord) => (
+              <div
+                key={ord.id}
+                className="p-3.5 rounded-xl border border-slate-100 hover:border-indigo-300 bg-slate-50/50 hover:bg-indigo-50/20 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              >
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="font-bold text-xs text-slate-900">{ord.orderNumber}</span>
+                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                      ord.status === "DELIVERED"
+                        ? "bg-indigo-100 text-indigo-800"
+                        : "bg-amber-100 text-amber-800"
+                    }`}>
+                      {ord.status}
+                    </span>
+                  </div>
+                  <div className="text-xs text-slate-500 mt-1">
+                    {ord.totalItems} Items ({ord.totalLoosePieces} pcs + {ord.totalBonusPieces} bonus pcs)
+                  </div>
+                  <div className="text-[11px] text-slate-400 mt-0.5">
+                    Assigned SR: {ord.assignedSalesRep} • Expected: {ord.expectedDelivery}
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between sm:justify-end gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+                  <div className="text-right">
+                    <div className="text-[10px] text-slate-400 font-semibold uppercase">Total Amount</div>
+                    <div className="text-sm font-black font-mono text-indigo-800">
+                      ৳{ord.netPayableAmount.toLocaleString()}
+                    </div>
+                  </div>
+                  <Link
+                    href={`/orders/${ord.id}`}
+                    className="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 text-xs font-bold transition-colors"
+                  >
+                    View
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* AI Restock Assistant (Pure White Card) */}
+        <div className="premium-card p-5 flex flex-col justify-between">
+          <div>
+            <div className="flex items-center gap-2 pb-3 border-b border-slate-100">
+              <div className="p-1.5 rounded-lg bg-teal-100 text-teal-800">
+                <Sparkles className="w-4 h-4" />
+              </div>
+              <h2 className="font-bold text-sm text-slate-900">AI Demand Insights</h2>
+            </div>
+
+            <div className="mt-4 p-3.5 rounded-xl bg-teal-50 border border-teal-200 text-xs text-teal-950 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="font-bold text-teal-900">Zimax 500 (Azithromycin)</span>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">
+                  Critical Stockout
+                </span>
+              </div>
+              <p className="text-[11px] text-teal-800 leading-relaxed">
+                Seasonal monsoon respiratory surge detected (+28% velocity). Local depot stock is under 18 loose pieces.
+              </p>
+              <div className="text-[11px] font-semibold text-teal-900 flex justify-between pt-1">
+                <span>Suggested Reorder:</span>
+                <strong className="font-mono font-bold">15 Boxes (270 pcs)</strong>
+              </div>
+            </div>
+
+            <div className="mt-3 p-3.5 rounded-xl bg-slate-50 border border-slate-100 text-xs space-y-1">
+              <div className="font-bold text-slate-800">Monas 10 Reorder Bonus</div>
+              <div className="text-[11px] text-slate-500">
+                Current running trade offer: 5% bonus loose pieces on 2+ Boxes.
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-4 pt-3 border-t border-slate-100">
+            <Link
+              href="/ai-insights"
+              className="w-full py-2.5 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors shadow-sm"
+            >
+              <span>Explore AI 30-Day Forecast</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        </div>
+
+      </div>
+
+      {/* FREQUENTLY ORDERED MEDICINES (Pure White Cards) */}
       <div className="premium-card p-5">
-        <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-2">
-          <h2 className="font-bold text-base text-slate-900">Medicines</h2>
+        <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+          <div className="flex items-center gap-2">
+            <div className="p-1.5 rounded-lg bg-indigo-100 text-indigo-800">
+              <TrendingUp className="w-4 h-4" />
+            </div>
+            <h2 className="font-bold text-sm text-slate-900">Frequently Reordered Medicines</h2>
+          </div>
           <Link
             href="/products"
-            className="text-xs font-bold text-[#3B82F6] hover:text-[#2563EB] flex items-center gap-1"
+            className="text-xs font-bold text-indigo-700 hover:text-indigo-900 flex items-center gap-1"
           >
-            View all <ArrowRight className="w-3 h-3" />
+            Full Catalog ({medicines.length}) <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[720px] text-sm">
-            <thead>
-              <tr className="text-left text-[11px] uppercase tracking-wider text-slate-400">
-                <th className="font-semibold py-3 pr-4">Medicine</th>
-                <th className="font-semibold py-3 pr-4">Category</th>
-                <th className="font-semibold py-3 pr-4">Price</th>
-                <th className="font-semibold py-3 pr-4">Stock</th>
-                <th className="font-semibold py-3 pr-4">Sold</th>
-                <th className="font-semibold py-3 pr-4">Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {medicines.slice((medPage - 1) * MED_PAGE_SIZE, medPage * MED_PAGE_SIZE).map((med) => {
-                const medBatches = batches.filter((b) => b.medicineId === med.id);
-                const totalStockPieces = medBatches.reduce((acc, b) => acc + b.availableLooseUnits, 0);
-                const boxPieces = med.piecesPerStrip * med.stripsPerBox;
-                const boxTradePrice = (med.tradePricePerPiece * boxPieces).toFixed(2);
-                const soldEntry = chartData?.purchaseAnalytics?.topPurchasedMedicines?.find(
-                  (m) => m.medicineId === med.id
-                );
-                const stockTone =
-                  totalStockPieces === 0
-                    ? { label: "Out of stock", cls: "bg-rose-50 text-rose-700" }
-                    : totalStockPieces < 50
-                    ? { label: "Low stock", cls: "bg-amber-50 text-amber-700" }
-                    : { label: "In stock", cls: "bg-[#E8F7EF] text-[#087F4D]" };
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {medicines.slice(0, 4).map((med) => {
+            const medBatches = batches.filter((b) => b.medicineId === med.id);
+            const totalStockPieces = medBatches.reduce((acc, b) => acc + b.availableLooseUnits, 0);
+            const boxPieces = med.piecesPerStrip * med.stripsPerBox;
+            const boxTradePrice = (med.tradePricePerPiece * boxPieces).toFixed(2);
+            const isAdded = !!addedMap[med.id];
 
-                return (
-                  <tr key={med.id} className="border-t border-slate-100 hover:bg-slate-50/60 transition-colors">
-                    <td className="py-3 pr-4">
-                      <Link href={`/products/${med.id}`} className="flex items-center gap-3 min-w-0">
-                        <span className="w-9 h-9 rounded-lg bg-[#E8F7EF] text-[#16A765] flex items-center justify-center shrink-0">
-                          <Pill className="w-4 h-4" />
-                        </span>
-                        <span className="min-w-0">
-                          <span className="block font-bold text-slate-900 truncate hover:text-[#16A765]">
-                            {med.brandName} {med.strength}
-                          </span>
-                          <span className="block text-xs text-slate-400 truncate">{med.genericName}</span>
-                        </span>
-                      </Link>
-                    </td>
-                    <td className="py-3 pr-4 text-slate-600">{med.dosageForm}</td>
-                    <td className="py-3 pr-4 font-mono text-slate-900">৳{boxTradePrice}</td>
-                    <td className="py-3 pr-4 text-slate-600">{totalStockPieces}</td>
-                    <td className="py-3 pr-4 text-slate-600">{soldEntry ? soldEntry.boxes : "—"}</td>
-                    <td className="py-3 pr-4">
-                      <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${stockTone.cls}`}>
-                        {stockTone.label}
-                      </span>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+            return (
+              <div
+                key={med.id}
+                className="p-4 rounded-xl border border-slate-200 hover:border-indigo-300 bg-white hover:bg-indigo-50/20 transition-all flex flex-col justify-between"
+              >
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700">
+                      {med.dosageForm}
+                    </span>
+                    <span className="text-[10px] font-bold text-indigo-700">
+                      {totalStockPieces} pcs avail
+                    </span>
+                  </div>
 
-        <div className="flex items-center justify-between pt-4 mt-2 border-t border-slate-100">
-          <span className="text-xs text-slate-400">
-            Showing {Math.min(medPage * MED_PAGE_SIZE, medicines.length) - (medPage - 1) * MED_PAGE_SIZE} out of{" "}
-            <strong className="text-slate-600">{medicines.length}</strong> medicines
-          </span>
-          <div className="flex items-center gap-1">
-            <button
-              onClick={() => setMedPage((p) => Math.max(1, p - 1))}
-              disabled={medPage === 1}
-              className="w-7 h-7 rounded-lg border border-slate-200 text-slate-500 flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-50"
-            >
-              <ChevronLeft className="w-3.5 h-3.5" />
-            </button>
-            {Array.from({ length: Math.max(1, Math.ceil(medicines.length / MED_PAGE_SIZE)) }, (_, i) => i + 1)
-              .slice(0, 5)
-              .map((p) => (
-                <button
-                  key={p}
-                  onClick={() => setMedPage(p)}
-                  className={`w-7 h-7 rounded-lg text-xs font-bold flex items-center justify-center transition-colors ${
-                    p === medPage ? "bg-[#3B82F6] text-white" : "text-slate-500 hover:bg-slate-50"
-                  }`}
-                >
-                  {p}
-                </button>
-              ))}
-            <button
-              onClick={() =>
-                setMedPage((p) => Math.min(Math.ceil(medicines.length / MED_PAGE_SIZE) || 1, p + 1))
-              }
-              disabled={medPage >= Math.ceil(medicines.length / MED_PAGE_SIZE)}
-              className="w-7 h-7 rounded-lg border border-slate-200 text-slate-500 flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-50"
-            >
-              <ChevronRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
+                  <div className="mt-2.5">
+                    <Link
+                      href={`/products/${med.id}`}
+                      className="font-black text-sm text-slate-900 hover:text-indigo-700 line-clamp-1"
+                    >
+                      {med.brandName}
+                    </Link>
+                    <div className="text-xs font-semibold text-slate-600">{med.strength}</div>
+                    <div className="text-xs text-slate-500 line-clamp-1">{med.genericName}</div>
+                  </div>
+                </div>
+
+                <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                  <div>
+                    <div className="text-[10px] text-slate-400">Trade Price</div>
+                    <div className="text-sm font-black font-mono text-slate-900">৳{boxTradePrice}/Box</div>
+                  </div>
+
+                  <button
+                    onClick={() => handleQuickAdd(med.id)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 transition-all ${
+                      isAdded
+                        ? "bg-[#4F46E5] text-white"
+                        : "bg-[#4F46E5] hover:bg-[#4338CA] text-white"
+                    }`}
+                  >
+                    {isAdded ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
+                    <span>{isAdded ? "Added" : "+1 Box"}</span>
+                  </button>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
 

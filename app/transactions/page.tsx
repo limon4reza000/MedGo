@@ -71,7 +71,7 @@ export default function TransactionsPage() {
           </Link>
           <button
             onClick={exportLedgerCSV}
-            className="px-4 py-2 rounded-xl bg-indigo-400 hover:bg-indigo-300 text-[#087F4D] text-xs font-bold shadow-md transition-all flex items-center gap-1.5 hover:scale-105"
+            className="px-4 py-2 rounded-xl bg-indigo-400 hover:bg-indigo-300 text-[#241B52] text-xs font-bold shadow-md transition-all flex items-center gap-1.5 hover:scale-105"
           >
             <Download className="w-4 h-4" />
             <span>Export Statement</span>
@@ -122,7 +122,7 @@ export default function TransactionsPage() {
               onClick={() => setSelectedType(type)}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
                 selectedType === type
-                  ? "bg-[#16A765] text-white shadow-sm"
+                  ? "bg-[#4F46E5] text-white shadow-sm"
                   : "bg-slate-100 text-slate-700 hover:bg-slate-200"
               }`}
             >

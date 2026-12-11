@@ -197,7 +197,7 @@ export default function EmployeesPage() {
     <div className="space-y-6 animate-in fade-in duration-300">
       
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-[#087F4D] via-[#087F4D] to-[#087F4D] p-5 rounded-3xl text-white shadow-xl">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-[#241B52] via-[#2E236C] to-[#4338CA] p-5 rounded-3xl text-white shadow-xl">
         <div>
           <div className="flex items-center gap-2">
             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-indigo-400/20 text-indigo-200 border border-indigo-400/30">
@@ -224,7 +224,7 @@ export default function EmployeesPage() {
 
           <button
             onClick={() => setIsAddEmpModalOpen(true)}
-            className="px-4 py-2.5 rounded-2xl bg-[#16A765] hover:bg-[#087F4D] text-white font-black text-xs shadow-md transition-all flex items-center gap-2"
+            className="px-4 py-2.5 rounded-2xl bg-[#4F46E5] hover:bg-[#4338CA] text-white font-black text-xs shadow-md transition-all flex items-center gap-2"
           >
             <Plus className="w-4 h-4 stroke-[3]" />
             <span>+ Add Employee</span>
@@ -238,7 +238,7 @@ export default function EmployeesPage() {
           onClick={() => setActiveTab("EMPLOYEES")}
           className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 ${
             activeTab === "EMPLOYEES"
-              ? "bg-[#087F4D] text-white shadow-sm"
+              ? "bg-[#2E236C] text-white shadow-sm"
               : "text-slate-600 hover:bg-slate-100"
           }`}
         >
@@ -250,7 +250,7 @@ export default function EmployeesPage() {
           onClick={() => setActiveTab("ATTENDANCE")}
           className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 ${
             activeTab === "ATTENDANCE"
-              ? "bg-[#087F4D] text-white shadow-sm"
+              ? "bg-[#2E236C] text-white shadow-sm"
               : "text-slate-600 hover:bg-slate-100"
           }`}
         >
@@ -262,7 +262,7 @@ export default function EmployeesPage() {
           onClick={() => setActiveTab("PAYROLL")}
           className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 ${
             activeTab === "PAYROLL"
-              ? "bg-[#087F4D] text-white shadow-sm"
+              ? "bg-[#2E236C] text-white shadow-sm"
               : "text-slate-600 hover:bg-slate-100"
           }`}
         >
@@ -274,7 +274,7 @@ export default function EmployeesPage() {
           onClick={() => setActiveTab("LEAVE")}
           className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 ${
             activeTab === "LEAVE"
-              ? "bg-[#087F4D] text-white shadow-sm"
+              ? "bg-[#2E236C] text-white shadow-sm"
               : "text-slate-600 hover:bg-slate-100"
           }`}
         >
@@ -454,7 +454,7 @@ export default function EmployeesPage() {
                     }}
                     className={`p-3 rounded-2xl border text-center transition-all cursor-pointer flex flex-col justify-between min-h-[85px] hover:scale-102 ${
                       cd.status === "PRESENT"
-                        ? "bg-indigo-50/70 border-indigo-300 text-[#087F4D]"
+                        ? "bg-indigo-50/70 border-indigo-300 text-[#241B52]"
                         : cd.status === "ABSENT"
                         ? "bg-rose-50/70 border-rose-300 text-rose-950"
                         : cd.status === "LEAVE"
@@ -465,7 +465,7 @@ export default function EmployeesPage() {
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-mono font-bold text-slate-700">Day {cd.dayNumber}</span>
                       {isToday && (
-                        <span className="px-1.5 py-0.2 rounded text-[8px] font-bold bg-[#16A765] text-white uppercase">
+                        <span className="px-1.5 py-0.2 rounded text-[8px] font-bold bg-[#4F46E5] text-white uppercase">
                           Today
                         </span>
                       )}
@@ -633,7 +633,7 @@ export default function EmployeesPage() {
                           className={`px-3 py-1.5 rounded-xl text-[11px] font-bold shadow-sm transition-all ml-auto ${
                             sum.isPaid
                               ? "bg-slate-200 text-slate-400 cursor-not-allowed"
-                              : "bg-[#16A765] hover:bg-[#087F4D] text-white"
+                              : "bg-[#4F46E5] hover:bg-[#4338CA] text-white"
                           }`}
                         >
                           {sum.isPaid ? "Disbursed" : "Pay Salary"}
@@ -710,7 +710,7 @@ export default function EmployeesPage() {
                         <div className="flex items-center justify-end gap-1.5">
                           <button
                             onClick={() => updateLeaveRequestStatus(lr.id, "APPROVED", "Approved by owner")}
-                            className="px-2.5 py-1 rounded-lg bg-[#16A765] hover:bg-[#087F4D] text-white font-bold text-[10px] flex items-center gap-1 shadow-sm"
+                            className="px-2.5 py-1 rounded-lg bg-[#4F46E5] hover:bg-[#4338CA] text-white font-bold text-[10px] flex items-center gap-1 shadow-sm"
                           >
                             <Check className="w-3 h-3" />
                             <span>Approve</span>
@@ -739,7 +739,7 @@ export default function EmployeesPage() {
       {isAddEmpModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in">
           <div className="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
-            <div className="p-5 bg-gradient-to-r from-[#087F4D] via-[#087F4D] to-[#087F4D] text-white flex items-center justify-between">
+            <div className="p-5 bg-gradient-to-r from-[#241B52] via-[#2E236C] to-[#4338CA] text-white flex items-center justify-between">
               <h3 className="font-black text-base">Add Employee Profile</h3>
               <button onClick={() => setIsAddEmpModalOpen(false)}>
                 <X className="w-5 h-5 text-white/80" />
@@ -824,7 +824,7 @@ export default function EmployeesPage() {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-[#16A765] hover:bg-[#087F4D] text-white font-bold"
+                  className="px-5 py-2 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white font-bold"
                 >
                   Save Employee
                 </button>
@@ -838,7 +838,7 @@ export default function EmployeesPage() {
       {isLeaveModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in">
           <div className="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
-            <div className="p-5 bg-gradient-to-r from-[#087F4D] via-[#087F4D] to-[#087F4D] text-white flex items-center justify-between">
+            <div className="p-5 bg-gradient-to-r from-[#241B52] via-[#2E236C] to-[#4338CA] text-white flex items-center justify-between">
               <h3 className="font-black text-base">Submit Leave Request</h3>
               <button onClick={() => setIsLeaveModalOpen(false)}>
                 <X className="w-5 h-5 text-white/80" />
@@ -916,7 +916,7 @@ export default function EmployeesPage() {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-[#16A765] hover:bg-[#087F4D] text-white font-bold"
+                  className="px-5 py-2 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white font-bold"
                 >
                   Submit Application
                 </button>

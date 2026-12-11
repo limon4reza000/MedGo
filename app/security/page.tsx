@@ -217,7 +217,7 @@ export default function SecurityCenterPage() {
     if (newPassword.length === 0) return { label: "Not Entered", color: "bg-slate-200 text-slate-500" };
     if (reqCount <= 2) return { label: "Weak", color: "bg-rose-500 text-white" };
     if (reqCount === 3 || reqCount === 4) return { label: "Medium", color: "bg-amber-500 text-white" };
-    return { label: "Strong & Secure", color: "bg-[#16A765] text-white" };
+    return { label: "Strong & Secure", color: "bg-[#4F46E5] text-white" };
   };
 
   // Actions
@@ -269,7 +269,7 @@ export default function SecurityCenterPage() {
         <div
           className={`p-4 rounded-2xl text-xs font-bold flex items-center justify-between shadow-2xl border transition-all animate-in slide-in-from-top ${
             toastMessage.type === "success"
-              ? "bg-[#087F4D] text-white border-indigo-500"
+              ? "bg-[#241B52] text-white border-indigo-500"
               : "bg-rose-900 text-white border-rose-500"
           }`}
         >
@@ -304,7 +304,7 @@ export default function SecurityCenterPage() {
         <div className="flex items-center gap-2">
           <Link
             href="/settings"
-            className="px-4 py-2 rounded-xl bg-[#087F4D] hover:bg-[#16A765] border border-indigo-500/30 text-indigo-200 hover:text-white text-xs font-bold transition-all flex items-center gap-1.5"
+            className="px-4 py-2 rounded-xl bg-[#014232] hover:bg-[#4F46E5] border border-indigo-500/30 text-indigo-200 hover:text-white text-xs font-bold transition-all flex items-center gap-1.5"
           >
             <Sliders className="w-4 h-4" />
             <span>System Settings</span>
@@ -331,7 +331,7 @@ export default function SecurityCenterPage() {
 
           <a
             href="#change-password"
-            className="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-800 hover:text-[#087F4D] text-xs font-bold transition-colors text-center block"
+            className="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-800 hover:text-[#241B52] text-xs font-bold transition-colors text-center block"
           >
             Change Password
           </a>
@@ -386,7 +386,7 @@ export default function SecurityCenterPage() {
 
           <a
             href="#two-factor-auth"
-            className="w-full py-2.5 rounded-xl bg-[#16A765] hover:bg-[#087F4D] text-white text-xs font-bold transition-colors text-center block"
+            className="w-full py-2.5 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-bold transition-colors text-center block"
           >
             {is2FAEnabled ? "Configure 2FA" : "Setup 2FA Now"}
           </a>
@@ -489,7 +489,7 @@ export default function SecurityCenterPage() {
                       ? "bg-rose-500"
                       : passwordStrengthScore <= 80
                       ? "bg-amber-500"
-                      : "bg-[#16A765]"
+                      : "bg-[#4F46E5]"
                   }`}
                   style={{ width: `${passwordStrengthScore}%` }}
                 />
@@ -528,7 +528,7 @@ export default function SecurityCenterPage() {
           {/* Post-Change Security Behavior Options */}
           <div className="p-4 rounded-xl bg-indigo-50/70 border border-indigo-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
             <div>
-              <div className="font-bold text-[#087F4D]">Security Action After Password Update:</div>
+              <div className="font-bold text-[#241B52]">Security Action After Password Update:</div>
               <p className="text-[11px] text-slate-600">Automatically logout all other devices and send instant Email & SMS notifications.</p>
             </div>
 
@@ -547,7 +547,7 @@ export default function SecurityCenterPage() {
           <div className="flex items-center gap-3">
             <button
               type="submit"
-              className="px-6 py-2.5 rounded-xl bg-[#16A765] hover:bg-[#087F4D] text-white text-xs font-bold transition-all shadow-md flex items-center gap-2"
+              className="px-6 py-2.5 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-bold transition-all shadow-md flex items-center gap-2"
             >
               <CheckCircle2 className="w-4 h-4" />
               <span>Save New Password</span>
@@ -613,7 +613,7 @@ export default function SecurityCenterPage() {
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-start gap-3">
-                    <div className={`p-2.5 rounded-xl shrink-0 ${device.isCurrent ? "bg-[#087F4D] text-white" : "bg-slate-100 text-slate-700"}`}>
+                    <div className={`p-2.5 rounded-xl shrink-0 ${device.isCurrent ? "bg-[#4338CA] text-white" : "bg-slate-100 text-slate-700"}`}>
                       <DeviceIcon className="w-5 h-5" />
                     </div>
 
@@ -621,7 +621,7 @@ export default function SecurityCenterPage() {
                       <div className="font-bold text-sm text-slate-900 flex items-center gap-2">
                         <span>{device.name}</span>
                         {device.isCurrent && (
-                          <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-[#087F4D] text-white uppercase tracking-wider">
+                          <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-[#4338CA] text-white uppercase tracking-wider">
                             CURRENT DEVICE
                           </span>
                         )}
@@ -773,7 +773,7 @@ export default function SecurityCenterPage() {
             }}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-sm ${
               is2FAEnabled
-                ? "bg-[#087F4D] text-white hover:bg-[#087F4D]"
+                ? "bg-[#2E236C] text-white hover:bg-[#241B52]"
                 : "bg-rose-600 text-white hover:bg-rose-700"
             }`}
           >
@@ -947,7 +947,7 @@ export default function SecurityCenterPage() {
 
         <button
           onClick={() => showToast("Security alert preferences saved!")}
-          className="px-6 py-2.5 rounded-xl bg-[#16A765] hover:bg-[#087F4D] text-white text-xs font-bold transition-all shadow-md flex items-center gap-2"
+          className="px-6 py-2.5 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-bold transition-all shadow-md flex items-center gap-2"
         >
           <CheckCircle2 className="w-4 h-4" />
           <span>Save Alert Preferences</span>
@@ -1032,7 +1032,7 @@ export default function SecurityCenterPage() {
 
         <button
           onClick={() => showToast("Emergency recovery contact information saved!")}
-          className="px-6 py-2.5 rounded-xl bg-[#16A765] hover:bg-[#087F4D] text-white text-xs font-bold transition-all shadow-md flex items-center gap-2"
+          className="px-6 py-2.5 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-bold transition-all shadow-md flex items-center gap-2"
         >
           <CheckCircle2 className="w-4 h-4" />
           <span>Save Recovery Information</span>

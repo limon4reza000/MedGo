@@ -78,7 +78,7 @@ export const StockAdjustModal: React.FC<StockAdjustModalProps> = ({
       >
         <div className="flex items-center justify-between pb-2 border-b border-slate-100">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-teal-50 text-[#16A765] flex items-center justify-center font-bold">
+            <div className="w-8 h-8 rounded-xl bg-teal-50 text-[#139485] flex items-center justify-center font-bold">
               {actionType === "STOCK_IN" ? <PackagePlus className="w-4 h-4" /> : <PackageMinus className="w-4 h-4" />}
             </div>
             <h3 className="text-sm font-black text-slate-900">Adjust Physical Stockroom</h3>
@@ -147,7 +147,7 @@ export const StockAdjustModal: React.FC<StockAdjustModalProps> = ({
             max={actionType === "STOCK_OUT" ? stockItem.quantity : 500}
             value={adjustQty}
             onChange={(e) => setAdjustQty(Math.max(1, Number(e.target.value)))}
-            className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-black focus:outline-hidden focus:ring-2 focus:ring-[#16A765]"
+            className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-black focus:outline-hidden focus:ring-2 focus:ring-[#139485]"
           />
         </div>
 
@@ -157,7 +157,7 @@ export const StockAdjustModal: React.FC<StockAdjustModalProps> = ({
           <select
             value={reason}
             onChange={(e) => setReason(e.target.value)}
-            className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold focus:outline-hidden focus:ring-2 focus:ring-[#16A765]"
+            className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold focus:outline-hidden focus:ring-2 focus:ring-[#139485]"
           >
             {actionType === "STOCK_IN" ? (
               <>
@@ -188,7 +188,7 @@ export const StockAdjustModal: React.FC<StockAdjustModalProps> = ({
           disabled={isSubmitting || adjustQty <= 0}
           className={`w-full py-3 rounded-2xl text-white text-xs font-black shadow-md active:scale-98 transition-all flex items-center justify-center gap-2 ${
             actionType === "STOCK_IN"
-              ? "bg-[#16A765] hover:bg-teal-700"
+              ? "bg-[#139485] hover:bg-teal-700"
               : "bg-rose-600 hover:bg-rose-700"
           }`}
         >

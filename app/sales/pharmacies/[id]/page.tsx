@@ -72,7 +72,7 @@ export default function SalesPharmacyDetailPage() {
 
         <button
           onClick={() => setIsQuickOrderOpen(true)}
-          className="px-5 py-3 rounded-xl bg-[#16A765] hover:bg-[#087F4D] text-white text-xs font-bold transition-all shadow-md flex items-center gap-2 self-start md:self-auto hover:scale-105"
+          className="px-5 py-3 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-bold transition-all shadow-md flex items-center gap-2 self-start md:self-auto hover:scale-105"
         >
           <Plus className="w-4 h-4 stroke-[3]" />
           <span>Cut Order for {pharmacy.tradeName.split(" ")[0]}</span>

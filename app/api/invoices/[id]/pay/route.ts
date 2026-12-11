@@ -1,11 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/mockDb";
 import { TransactionType } from "@/types/domain";
+import { requireAuthenticatedUser, enforceTenantBoundary } from "@/lib/auth/guards";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
   try {
+    const authResult = requireAuthenticatedUser(req);
+    if ("errorResponse" in authResult) return authResult.errorResponse;
+
     const invoiceId = params.id;
     const body = await req.json();
     const { amount, paymentMethod, notes } = body;
@@ -15,6 +19,14 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
       return NextResponse.json(
         { success: false, error: `Invoice '${invoiceId}' not found.` },
         { status: 404 }
+      );
+    }
+
+    const tenantCheck = enforceTenantBoundary(authResult.user, { pharmacyId: invoice.pharmacyId });
+    if (!tenantCheck.isAllowed) {
+      return NextResponse.json(
+        { success: false, error: tenantCheck.error, code: "TENANT_ISOLATION_VIOLATION" },
+        { status: 403 }
       );
     }
 

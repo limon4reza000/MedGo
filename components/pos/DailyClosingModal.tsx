@@ -95,7 +95,7 @@ export const DailyClosingModal: React.FC<DailyClosingModalProps> = ({ onClose })
       <div className="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[94vh]">
         
         {/* Header */}
-        <div className="p-5 bg-gradient-to-r from-[#087F4D] via-[#087F4D] to-[#087F4D] text-white flex items-center justify-between shrink-0 print:hidden">
+        <div className="p-5 bg-gradient-to-r from-[#241B52] via-[#2E236C] to-[#4338CA] text-white flex items-center justify-between shrink-0 print:hidden">
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-white/10 text-indigo-300">
               <FileText className="w-5 h-5" />
@@ -314,7 +314,7 @@ export const DailyClosingModal: React.FC<DailyClosingModalProps> = ({ onClose })
             className={`px-5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 shadow-md transition-all ${
               isSaved
                 ? "bg-slate-400 text-white cursor-not-allowed"
-                : "bg-[#16A765] hover:bg-[#087F4D] text-white active:scale-98"
+                : "bg-[#4F46E5] hover:bg-[#4338CA] text-white active:scale-98"
             }`}
           >
             {isSaved ? <CheckCircle2 className="w-4 h-4" /> : <Lock className="w-4 h-4" />}

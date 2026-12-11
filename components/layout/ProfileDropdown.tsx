@@ -107,9 +107,9 @@ export const ProfileDropdown: React.FC = () => {
           <span
             onClick={triggerFileInput}
             title="Upload profile photo"
-            className="absolute -bottom-1 -right-1 p-1 bg-white text-[#087F4D] rounded-full shadow-md transition-transform duration-200 hover:scale-110 cursor-pointer flex items-center justify-center border border-slate-100"
+            className="absolute -bottom-1 -right-1 p-1 bg-white text-[#241B52] rounded-full shadow-md transition-transform duration-200 hover:scale-110 cursor-pointer flex items-center justify-center border border-slate-100"
           >
-            <Camera className="w-3 h-3 stroke-[2.2] text-[#087F4D]" />
+            <Camera className="w-3 h-3 stroke-[2.2] text-[#014232]" />
           </span>
         </div>
 
@@ -135,8 +135,8 @@ export const ProfileDropdown: React.FC = () => {
                 alt={currentUser.name}
                 className="w-12 h-12 rounded-2xl object-cover transition-opacity duration-150 group-hover:opacity-85"
               />
-              <span className="absolute -bottom-1 -right-1 p-1 bg-white text-[#087F4D] rounded-full shadow-md border border-slate-100">
-                <Camera className="w-3 h-3 text-[#087F4D]" />
+              <span className="absolute -bottom-1 -right-1 p-1 bg-white text-[#241B52] rounded-full shadow-md border border-slate-100">
+                <Camera className="w-3 h-3 text-[#014232]" />
               </span>
             </div>
 
@@ -176,7 +176,7 @@ export const ProfileDropdown: React.FC = () => {
                   onClick={() => setIsOpen(false)}
                   className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all duration-150 ${
                     isActive
-                      ? "bg-[#16A765] text-white font-bold"
+                      ? "bg-[#4F46E5] text-white font-bold"
                       : "text-slate-700 hover:bg-slate-100 hover:text-slate-900"
                   }`}
                 >
@@ -197,7 +197,7 @@ export const ProfileDropdown: React.FC = () => {
                 onClick={() => setCurrentUserRole(UserRole.SUPER_ADMIN)}
                 className={`p-1.5 rounded-lg text-left transition-colors font-bold ${
                   currentUser.role === UserRole.SUPER_ADMIN || currentUser.role === UserRole.ADMIN
-                    ? "bg-[#16A765] text-white"
+                    ? "bg-[#4F46E5] text-white"
                     : "bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200"
                 }`}
               >
@@ -207,7 +207,7 @@ export const ProfileDropdown: React.FC = () => {
                 onClick={() => setCurrentUserRole(UserRole.PHARMA_COMPANY)}
                 className={`p-1.5 rounded-lg text-left transition-colors font-bold ${
                   currentUser.role === UserRole.PHARMA_COMPANY
-                    ? "bg-[#16A765] text-white"
+                    ? "bg-[#4F46E5] text-white"
                     : "bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200"
                 }`}
               >
@@ -217,7 +217,7 @@ export const ProfileDropdown: React.FC = () => {
                 onClick={() => setCurrentUserRole(UserRole.DISTRIBUTOR)}
                 className={`p-1.5 rounded-lg text-left transition-colors font-bold ${
                   currentUser.role === UserRole.DISTRIBUTOR || currentUser.role === UserRole.DEPOT_MANAGER
-                    ? "bg-[#16A765] text-white"
+                    ? "bg-[#4F46E5] text-white"
                     : "bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200"
                 }`}
               >
@@ -227,7 +227,7 @@ export const ProfileDropdown: React.FC = () => {
                 onClick={() => setCurrentUserRole(UserRole.SALES_REP)}
                 className={`p-1.5 rounded-lg text-left transition-colors font-bold ${
                   currentUser.role === UserRole.SALES_REP
-                    ? "bg-[#16A765] text-white"
+                    ? "bg-[#4F46E5] text-white"
                     : "bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200"
                 }`}
               >
@@ -237,7 +237,7 @@ export const ProfileDropdown: React.FC = () => {
                 onClick={() => setCurrentUserRole(UserRole.PHARMACY_OWNER)}
                 className={`p-1.5 rounded-lg text-left transition-colors font-bold ${
                   currentUser.role === UserRole.PHARMACY_OWNER
-                    ? "bg-[#16A765] text-white"
+                    ? "bg-[#4F46E5] text-white"
                     : "bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200"
                 }`}
               >
@@ -247,7 +247,7 @@ export const ProfileDropdown: React.FC = () => {
                 onClick={() => setCurrentUserRole(UserRole.RETAIL_PHARMACY)}
                 className={`p-1.5 rounded-lg text-left transition-colors font-bold ${
                   currentUser.role === UserRole.RETAIL_PHARMACY
-                    ? "bg-[#16A765] text-white"
+                    ? "bg-[#4F46E5] text-white"
                     : "bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200"
                 }`}
               >
@@ -307,8 +307,8 @@ export const ProfileDropdown: React.FC = () => {
                   alt={currentUser.name}
                   className="w-14 h-14 rounded-2xl object-cover"
                 />
-                <span className="absolute -bottom-1 -right-1 p-1 bg-white text-[#087F4D] rounded-full shadow-md border border-slate-100">
-                  <Camera className="w-3.5 h-3.5 text-[#087F4D]" />
+                <span className="absolute -bottom-1 -right-1 p-1 bg-white text-[#241B52] rounded-full shadow-md border border-slate-100">
+                  <Camera className="w-3.5 h-3.5 text-[#014232]" />
                 </span>
               </div>
 

@@ -86,6 +86,14 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
 
 export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
   try {
+    const user = resolveUser(req);
+    if (!user) {
+      return NextResponse.json(
+        { success: false, error: "Authentication required." },
+        { status: 401 }
+      );
+    }
+
     const orderId = params.id;
     const body = await req.json();
     const { status, notes, changedBy } = body;
@@ -102,6 +110,21 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
       return NextResponse.json(
         { success: false, error: `Order ${orderId} not found.` },
         { status: 404 }
+      );
+    }
+
+    const tenantCheck = enforceTenantBoundary(user, {
+      companyId: order.companyId,
+      pharmacyId: order.pharmacyId,
+    });
+    if (!tenantCheck.isAllowed) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: tenantCheck.error || "Cross-tenant access forbidden.",
+          code: "TENANT_ISOLATION_VIOLATION",
+        },
+        { status: 403 }
       );
     }
 

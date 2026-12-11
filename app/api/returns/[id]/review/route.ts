@@ -1,11 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/mockDb";
-import { ReturnStatus } from "@/types/domain";
+import { ReturnStatus, UserRole } from "@/types/domain";
+import { requireRole } from "@/lib/auth/guards";
 
 export const dynamic = "force-dynamic";
 
 export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
   try {
+    const authResult = requireRole(req, [
+      UserRole.PHARMA_COMPANY,
+      UserRole.DISTRIBUTOR,
+      UserRole.DEPOT_MANAGER,
+      UserRole.SALES_REP,
+    ]);
+    if ("errorResponse" in authResult) return authResult.errorResponse;
+
     const returnId = params.id;
     const body = await req.json();
     const { status, rejectionNote, reviewerId } = body;

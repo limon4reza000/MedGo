@@ -47,7 +47,7 @@ export default function PharmaciesMasterPage() {
 
         <Link
           href="/register"
-          className="px-4 py-2 rounded-xl bg-indigo-400 hover:bg-indigo-300 text-[#087F4D] text-xs font-bold shadow-md transition-all flex items-center gap-1.5 self-start sm:self-auto hover:scale-105"
+          className="px-4 py-2 rounded-xl bg-indigo-400 hover:bg-indigo-300 text-[#241B52] text-xs font-bold shadow-md transition-all flex items-center gap-1.5 self-start sm:self-auto hover:scale-105"
         >
           <Plus className="w-4 h-4" />
           <span>Register New Pharmacy</span>
@@ -118,7 +118,7 @@ export default function PharmaciesMasterPage() {
                   <td className="py-3 px-4 text-right">
                     <button
                       onClick={() => setSelectedPharmacyId(p.id)}
-                      className="px-3 py-1.5 rounded-lg bg-[#16A765] hover:bg-[#087F4D] text-white text-xs font-bold transition-all"
+                      className="px-3 py-1.5 rounded-lg bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-bold transition-all"
                     >
                       Select Active
                     </button>

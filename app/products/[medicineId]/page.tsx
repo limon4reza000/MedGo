@@ -310,7 +310,7 @@ export default function ProductDetailPage() {
                     onClick={() => setSelectedUnit(unit)}
                     className={`py-2 px-1 rounded-xl text-xs font-bold border transition-all ${
                       selectedUnit === unit
-                        ? "bg-[#16A765] text-white border-[#16A765] shadow-sm"
+                        ? "bg-[#4F46E5] text-white border-[#4F46E5] shadow-sm"
                         : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
                     }`}
                   >
@@ -380,8 +380,8 @@ export default function ProductDetailPage() {
             disabled={isAdded}
             className={`w-full py-3.5 rounded-xl text-xs font-bold transition-all shadow-md flex items-center justify-center gap-2 ${
               isAdded
-                ? "bg-[#16A765] text-white"
-                : "bg-[#16A765] hover:bg-[#087F4D] text-white hover:scale-105 active:scale-95"
+                ? "bg-[#4F46E5] text-white"
+                : "bg-[#4F46E5] hover:bg-[#4338CA] text-white hover:scale-105 active:scale-95"
             }`}
           >
             {isAdded ? (

@@ -124,7 +124,7 @@ export default function TradeOffersPage() {
 
                 <button
                   onClick={() => handleApplyOffer(offer)}
-                  className="px-4 py-2 rounded-xl bg-[#16A765] hover:bg-[#087F4D] text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm hover:scale-105"
+                  className="px-4 py-2 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm hover:scale-105"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Apply to Cart</span>

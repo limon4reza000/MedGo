@@ -2,17 +2,17 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import {
-  ChevronLeft,
-  Eye,
-  EyeOff,
+  X,
+  ShieldCheck,
+  Smartphone,
   KeyRound,
   RefreshCw,
   AlertCircle,
   CheckCircle2,
   Lock,
+  ArrowRight,
   Building2,
   UserCheck,
-  Smartphone,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { UserRole } from "@/types/domain";
@@ -22,50 +22,58 @@ interface AuthModalProps {
   onClose: () => void;
   defaultRole?: UserRole;
   onSuccess?: () => void;
-  onSignUpClick?: () => void;
 }
-
-const ROLE_OPTIONS: { role: UserRole; label: string; icon: React.FC<{ className?: string }> }[] = [
-  { role: UserRole.PHARMACY_OWNER, label: "Store", icon: Building2 },
-  { role: UserRole.RETAIL_PHARMACY, label: "Person", icon: UserCheck },
-  { role: UserRole.SALES_REP, label: "MPO", icon: Smartphone },
-];
 
 export const AuthModal: React.FC<AuthModalProps> = ({
   isOpen,
   onClose,
   defaultRole = UserRole.PHARMACY_OWNER,
   onSuccess,
-  onSignUpClick,
 }) => {
   const { sendOtp, loginWithOtp, loginWithPassword } = useAuth();
 
-  const [step, setStep] = useState<"signin" | "otp">("signin");
-  const [otpTarget, setOtpTarget] = useState<"phone" | "email">("phone");
-  const [otpRequested, setOtpRequested] = useState(false);
-
+  const [step, setStep] = useState<"phone" | "otp" | "password">("phone");
   const [phone, setPhone] = useState("01711409821");
-  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(true);
   const [selectedRole, setSelectedRole] = useState<UserRole>(defaultRole);
   const [otpDigits, setOtpDigits] = useState(["", "", "", "", "", ""]);
   const [cooldown, setCooldown] = useState(60);
   const [canResend, setCanResend] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [infoMessage, setInfoMessage] = useState<string | null>(null);
   const [demoCode, setDemoCode] = useState<string | null>(null);
   const [isSuccess, setIsSuccess] = useState(false);
   const [isLocked, setIsLocked] = useState(false);
 
   const otpInputsRef = useRef<(HTMLInputElement | null)[]>([]);
 
+  // Detect Bangladeshi Mobile Operator Carrier
+  const getCarrierInfo = (num: string) => {
+    const clean = num.replace(/[\s-]/g, "");
+    if (clean.startsWith("017") || clean.startsWith("013")) {
+      return { name: "Grameenphone", color: "bg-blue-100 text-blue-700 border-blue-200" };
+    }
+    if (clean.startsWith("019") || clean.startsWith("014")) {
+      return { name: "Banglalink", color: "bg-amber-100 text-amber-700 border-amber-200" };
+    }
+    if (clean.startsWith("018")) {
+      return { name: "Robi Axiata", color: "bg-red-100 text-red-700 border-red-200" };
+    }
+    if (clean.startsWith("016")) {
+      return { name: "Airtel", color: "bg-rose-100 text-rose-700 border-rose-200" };
+    }
+    if (clean.startsWith("015")) {
+      return { name: "Teletalk", color: "bg-emerald-100 text-emerald-700 border-emerald-200" };
+    }
+    return null;
+  };
+
+  const carrier = getCarrierInfo(phone);
+
   // Timer countdown for resend
   useEffect(() => {
     let interval: NodeJS.Timeout | null = null;
-    if (step === "otp" && otpRequested && cooldown > 0) {
+    if (step === "otp" && cooldown > 0) {
       interval = setInterval(() => {
         setCooldown((prev) => {
           if (prev <= 1) {
@@ -79,15 +87,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     return () => {
       if (interval) clearInterval(interval);
     };
-  }, [step, otpRequested, cooldown]);
+  }, [step, cooldown]);
 
   // Reset state when modal opens
   useEffect(() => {
     if (isOpen) {
-      setStep("signin");
-      setOtpRequested(false);
+      setStep("phone");
       setError(null);
-      setInfoMessage(null);
       setIsSuccess(false);
       setOtpDigits(["", "", "", "", "", ""]);
       setCooldown(60);
@@ -97,11 +103,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   if (!isOpen) return null;
 
+  // Handle Send OTP
   const handleRequestOtp = async () => {
     setError(null);
     setIsLoading(true);
-    const target = otpTarget === "phone" ? phone : email;
-    const res = await sendOtp(target, otpTarget);
+    const res = await sendOtp(phone, "phone");
     setIsLoading(false);
 
     if (res.isLocked) {
@@ -114,13 +120,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       setDemoCode(res.demoCode || null);
       setCooldown(res.cooldownSeconds || 60);
       setCanResend(false);
-      setOtpRequested(true);
+      setStep("otp");
       setTimeout(() => otpInputsRef.current[0]?.focus(), 150);
     } else {
       setError(res.error || "Failed to dispatch verification code.");
     }
   };
 
+  // Handle OTP digit inputs with auto-advance and backspace
   const handleDigitChange = (index: number, value: string) => {
     if (!/^\d*$/.test(value)) return;
 
@@ -129,10 +136,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     setOtpDigits(newDigits);
     setError(null);
 
+    // Auto-advance
     if (value && index < 5) {
       otpInputsRef.current[index + 1]?.focus();
     }
 
+    // Auto-submit on 6th digit
     if (index === 5 && value) {
       const fullCode = newDigits.slice(0, 5).join("") + value.slice(-1);
       if (fullCode.length === 6) {
@@ -166,8 +175,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
     setIsLoading(true);
     setError(null);
-    const target = otpTarget === "phone" ? phone : email;
-    const res = await loginWithOtp(target, code, selectedRole);
+    const res = await loginWithOtp(phone, code, selectedRole);
     setIsLoading(false);
 
     if (res.success) {
@@ -205,231 +213,61 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     }
   };
 
-  const handleBack = () => {
-    if (step === "otp") {
-      setStep("signin");
-      setOtpRequested(false);
-      setError(null);
-    } else {
-      onClose();
-    }
-  };
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="relative w-full max-w-md h-[640px] max-h-[92vh] bg-white rounded-[32px] shadow-2xl border border-slate-100 overflow-hidden flex flex-col">
-        {/* Header */}
-        <div className="px-6 pt-6 pb-2 shrink-0">
+      <div className="relative w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-100 overflow-hidden">
+        {/* Header Banner */}
+        <div className="relative bg-gradient-to-r from-teal-600 via-teal-700 to-emerald-700 p-6 text-white">
           <button
-            onClick={handleBack}
-            className="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 hover:bg-slate-200 transition-colors cursor-pointer"
+            onClick={onClose}
+            className="absolute top-4 right-4 p-2 text-white/80 hover:text-white rounded-full hover:bg-white/10 transition-colors"
           >
-            <ChevronLeft className="w-5 h-5" />
+            <X className="w-5 h-5" />
           </button>
+          <div className="flex items-center gap-2 mb-1">
+            <span className="p-1.5 bg-white/20 rounded-lg backdrop-blur-xs">
+              <ShieldCheck className="w-5 h-5 text-white" />
+            </span>
+            <span className="text-xs font-bold tracking-wider uppercase text-teal-100">
+              DGDA Verified Pharmacy Gateway
+            </span>
+          </div>
+          <h2 className="text-xl font-bold tracking-tight text-white">
+            {step === "otp" ? "Enter Verification Code" : "Sign in to MedGo"}
+          </h2>
+          <p className="text-xs text-teal-50 mt-1">
+            {step === "otp"
+              ? `We sent a 6-digit OTP code to ${phone}`
+              : "Access wholesale medicine procurement and company credit facilities"}
+          </p>
         </div>
 
-        {/* Scrollable Body */}
-        <div className="flex-1 overflow-y-auto px-6 pb-6">
+        {/* Modal Body */}
+        <div className="p-6">
           {isSuccess ? (
-            <div className="py-16 text-center space-y-3">
-              <div className="w-16 h-16 bg-[#E8F7EF] text-[#16A765] rounded-full flex items-center justify-center mx-auto">
+            <div className="py-8 text-center space-y-3">
+              <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto">
                 <CheckCircle2 className="w-10 h-10 animate-bounce" />
               </div>
-              <h3 className="text-lg font-bold text-slate-800">Signed In Successfully!</h3>
-              <p className="text-xs text-slate-500">Welcome to the MedGo Pharmaceutical Network.</p>
-            </div>
-          ) : step === "signin" ? (
-            <div className="space-y-4">
-              <div>
-                <h1 className="text-2xl font-black text-slate-900 tracking-tight">Sign In</h1>
-                <p className="text-[13px] text-slate-500 mt-1.5 leading-relaxed">
-                  Log in to oversee your deliveries. If you're new, create an account. Need to{" "}
-                  <button
-                    type="button"
-                    onClick={() => setInfoMessage("Password reset isn't available in this demo — please contact your distributor administrator.")}
-                    className="text-[#16A765] font-semibold hover:underline"
-                  >
-                    reset your password
-                  </button>
-                  ?
-                </p>
-              </div>
-
-              {error && (
-                <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl flex items-start gap-2.5 text-xs text-rose-700 animate-in fade-in">
-                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600" />
-                  <p className="font-medium">{error}</p>
-                </div>
-              )}
-              {infoMessage && (
-                <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-600 animate-in fade-in">
-                  {infoMessage}
-                </div>
-              )}
-
-              {/* Role Toggle Pills */}
-              <div className="flex items-center gap-1.5 bg-slate-100 rounded-2xl p-1.5">
-                {ROLE_OPTIONS.map((item) => (
-                  <button
-                    key={item.role}
-                    type="button"
-                    onClick={() => setSelectedRole(item.role)}
-                    className={`flex-1 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                      selectedRole === item.role
-                        ? "bg-gradient-to-r from-[#16A765] to-[#087F4D] text-white shadow-sm"
-                        : "text-slate-500 hover:text-slate-700"
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </div>
-
-              {/* Phone Number */}
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">Phone Number</label>
-                <input
-                  type="tel"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder="Phone Number"
-                  className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-medium focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#16A765]/20 focus:border-[#16A765] transition-all"
-                />
-              </div>
-
-              {/* Password */}
-              <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-semibold text-slate-700">Password</label>
-                  <button
-                    type="button"
-                    onClick={() => setInfoMessage("Password reset isn't available in this demo — please contact your distributor administrator.")}
-                    className="text-[11px] font-bold text-rose-500 hover:text-rose-600 cursor-pointer"
-                  >
-                    Forgot password?
-                  </button>
-                </div>
-                <div className="relative">
-                  <input
-                    type={showPassword ? "text" : "password"}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Enter Password"
-                    className="w-full px-4 py-3 pr-11 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-medium focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#16A765]/20 focus:border-[#16A765] transition-all"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((v) => !v)}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
-                  >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
-                </div>
-              </div>
-
-              {/* Remember Me */}
-              <label className="flex items-center gap-2 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
-                  className="w-4 h-4 rounded border-slate-300 text-[#16A765] focus:ring-[#16A765]/30"
-                />
-                <span className="text-xs text-slate-600 font-medium">Remember me</span>
-              </label>
-
-              {/* Log In Button */}
-              <button
-                onClick={handlePasswordLogin}
-                disabled={isLoading || isLocked}
-                className="w-full py-3.5 bg-gradient-to-r from-[#16A765] to-[#087F4D] hover:brightness-110 disabled:opacity-50 text-white rounded-2xl font-bold text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer"
-              >
-                {isLoading ? <RefreshCw className="w-4 h-4 animate-spin" /> : <span>Log In</span>}
-              </button>
-
-              {/* Switch to OTP */}
-              <div className="text-center">
-                <button
-                  onClick={() => setStep("otp")}
-                  className="text-xs text-slate-500 hover:text-[#087F4D] font-medium transition-colors cursor-pointer"
-                >
-                  Or sign in with a one-time code instead
-                </button>
-              </div>
-
-              {/* OR Divider */}
-              <div className="flex items-center gap-3 py-1">
-                <div className="flex-1 h-px bg-slate-200" />
-                <span className="text-[11px] font-bold text-slate-400">OR</span>
-                <div className="flex-1 h-px bg-slate-200" />
-              </div>
-
-              {/* Social Buttons */}
-              <div className="grid grid-cols-2 gap-3">
-                <button
-                  type="button"
-                  onClick={() => setInfoMessage("Apple Sign-In isn't wired up in this demo yet.")}
-                  className="flex items-center justify-center gap-2 py-3 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-bold text-slate-800 transition-colors cursor-pointer"
-                >
-                  <svg viewBox="0 0 24 24" className="w-4 h-4 fill-slate-900">
-                    <path d="M16.365 1.43c0 1.14-.47 2.1-1.26 2.85-.82.76-2.03 1.35-3.11 1.26-.14-1.1.44-2.26 1.18-2.98.78-.78 2.14-1.36 3.19-1.13zM20.8 17.1c-.56 1.27-.83 1.83-1.55 2.95-1 1.56-2.41 3.5-4.17 3.52-1.56.02-1.96-1.02-4.08-1.01-2.12.01-2.56 1.03-4.12 1.01-1.76-.02-3.1-1.77-4.1-3.33C.14 16.78-.63 11.9 1.07 8.63c.86-1.65 2.4-2.69 4.07-2.71 1.63-.02 2.52 1.1 4.07 1.1 1.55 0 2.95-1.12 4.97-1.07 1.38.04 2.9.7 3.9 1.9-3.43 1.9-2.87 6.8.72 8.25z" />
-                  </svg>
-                  <span>Apple</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setInfoMessage("Google Sign-In isn't wired up in this demo yet.")}
-                  className="flex items-center justify-center gap-2 py-3 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-bold text-slate-800 transition-colors cursor-pointer"
-                >
-                  <svg viewBox="0 0 24 24" className="w-4 h-4">
-                    <path fill="#4285F4" d="M23.52 12.27c0-.85-.07-1.47-.22-2.12H12v3.85h6.6c-.13 1.1-.86 2.76-2.47 3.87l-.02.15 3.59 2.78.25.02c2.28-2.1 3.57-5.2 3.57-8.55z" />
-                    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.9l-3.78-2.93c-1.01.7-2.36 1.2-4.15 1.2-3.17 0-5.86-2.1-6.82-5l-.14.01-3.73 2.89-.05.13C3.23 21.3 7.3 24 12 24z" />
-                    <path fill="#FBBC05" d="M5.18 14.37a7.17 7.17 0 0 1-.39-2.37c0-.82.14-1.62.38-2.37L5.16 9.5l-3.78-2.94-.12.06A11.98 11.98 0 0 0 0 12c0 1.93.47 3.76 1.26 5.38l3.92-3.01z" />
-                    <path fill="#EA4335" d="M12 4.75c2.25 0 3.77.97 4.64 1.78l3.39-3.31C17.94 1.19 15.24 0 12 0 7.3 0 3.23 2.7 1.26 6.62l3.91 3.03c.97-2.9 3.66-4.9 6.83-4.9z" />
-                  </svg>
-                  <span>Google</span>
-                </button>
-              </div>
-
-              {/* Sign Up Footer */}
-              <p className="text-center text-xs text-slate-500 pt-1">
-                Haven't any account?{" "}
-                <button
-                  type="button"
-                  onClick={() => {
-                    onClose();
-                    onSignUpClick?.();
-                  }}
-                  className="text-[#16A765] font-bold hover:underline cursor-pointer"
-                >
-                  Sign Up
-                </button>
-              </p>
+              <h3 className="text-lg font-bold text-slate-800">Authentication Verified!</h3>
+              <p className="text-xs text-slate-500">Welcome to MedGo Pharmaceutical Network.</p>
             </div>
           ) : (
-            // OTP STEP
-            <div className="space-y-4">
-              <div>
-                <h1 className="text-2xl font-black text-slate-900 tracking-tight">Send OTP</h1>
-                <p className="text-[13px] text-slate-500 mt-1.5 leading-relaxed">
-                  {otpRequested
-                    ? `An SMS verification code was sent to your ${otpTarget}`
-                    : `A verification code will be sent to this ${otpTarget}`}
-                </p>
-              </div>
-
+            <>
+              {/* Error Message */}
               {error && (
-                <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl flex items-start gap-2.5 text-xs text-rose-700 animate-in fade-in">
+                <div className="mb-4 p-3 bg-rose-50 border border-rose-200 rounded-xl flex items-start gap-2.5 text-xs text-rose-700 animate-in fade-in">
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600" />
                   <p className="font-medium">{error}</p>
                 </div>
               )}
 
-              {demoCode && otpRequested && (
-                <div className="p-2.5 bg-[#E8F7EF] border border-[#16A765]/30 rounded-xl flex items-center justify-between text-xs text-[#087F4D]">
+              {/* Demo Code Helper */}
+              {demoCode && step === "otp" && (
+                <div className="mb-4 p-2.5 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center justify-between text-xs text-emerald-800">
                   <div className="flex items-center gap-2">
-                    <KeyRound className="w-4 h-4 text-[#16A765]" />
-                    <span>Demo Code:</span>
+                    <KeyRound className="w-4 h-4 text-emerald-600" />
+                    <span>Demo Verification Code:</span>
                   </div>
                   <button
                     onClick={() => {
@@ -437,87 +275,140 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       setOtpDigits(split);
                       verifyCode(demoCode);
                     }}
-                    className="font-mono font-bold text-sm bg-white px-2 py-0.5 rounded text-[#087F4D] hover:bg-[#16A765]/10 cursor-pointer"
+                    className="font-mono font-bold text-sm bg-emerald-200/60 px-2 py-0.5 rounded text-emerald-900 hover:bg-emerald-200 cursor-pointer"
                   >
-                    {demoCode} (fill)
+                    {demoCode} (Click to fill)
                   </button>
                 </div>
               )}
 
-              {!otpRequested ? (
-                <>
-                  {/* Phone / Email Tabs */}
-                  <div className="flex items-center gap-1.5 bg-slate-100 rounded-2xl p-1.5 w-fit">
-                    {(["phone", "email"] as const).map((t) => (
-                      <button
-                        key={t}
-                        type="button"
-                        onClick={() => setOtpTarget(t)}
-                        className={`px-5 py-2 rounded-xl text-xs font-bold capitalize transition-all cursor-pointer ${
-                          otpTarget === t
-                            ? "bg-gradient-to-r from-[#16A765] to-[#087F4D] text-white shadow-sm"
-                            : "text-slate-500 hover:text-slate-700"
-                        }`}
-                      >
-                        {t}
-                      </button>
-                    ))}
-                  </div>
-
+              {/* STEP 1: Phone / Role Selection */}
+              {step === "phone" && (
+                <div className="space-y-4">
+                  {/* Role Selector */}
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                      {otpTarget === "phone" ? "Phone Number" : "Email Address"}
+                      Select Your Role
                     </label>
-                    <input
-                      type={otpTarget === "phone" ? "tel" : "email"}
-                      value={otpTarget === "phone" ? phone : email}
-                      onChange={(e) => (otpTarget === "phone" ? setPhone(e.target.value) : setEmail(e.target.value))}
-                      placeholder={otpTarget === "phone" ? "01711409821" : "name@company.com"}
-                      className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-medium focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#16A765]/20 focus:border-[#16A765] transition-all"
-                    />
+                    <div className="grid grid-cols-3 gap-2">
+                      {[
+                        { role: UserRole.PHARMACY_OWNER, label: "Pharmacy Owner", icon: Building2 },
+                        { role: UserRole.RETAIL_PHARMACY, label: "Staff / Chemist", icon: UserCheck },
+                        { role: UserRole.SALES_REP, label: "MPO / Sales", icon: Smartphone },
+                      ].map((item) => (
+                        <button
+                          key={item.role}
+                          type="button"
+                          onClick={() => setSelectedRole(item.role)}
+                          className={`p-2.5 rounded-xl border text-center transition-all flex flex-col items-center gap-1 cursor-pointer ${
+                            selectedRole === item.role
+                              ? "bg-teal-50/80 border-teal-600 text-teal-800 font-bold shadow-xs"
+                              : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                          }`}
+                        >
+                          <item.icon className="w-4 h-4 text-teal-600" />
+                          <span className="text-[11px] leading-tight">{item.label}</span>
+                        </button>
+                      ))}
+                    </div>
                   </div>
 
+                  {/* Phone Input with Carrier Detection */}
+                  <div>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <label className="text-xs font-semibold text-slate-700">Mobile Number</label>
+                      {carrier && (
+                        <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${carrier.color}`}>
+                          {carrier.name}
+                        </span>
+                      )}
+                    </div>
+                    <div className="relative flex items-center">
+                      <span className="absolute left-3 text-xs font-bold text-slate-500 border-r border-slate-200 pr-2">
+                        +880
+                      </span>
+                      <input
+                        type="tel"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        placeholder="01711409821"
+                        className="w-full pl-16 pr-4 py-2.5 bg-slate-50/80 border border-slate-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600 transition-all"
+                      />
+                    </div>
+                    <p className="text-[11px] text-slate-500 mt-1">
+                      Enter 11-digit Bangladeshi mobile number registered with your DGDA Drug License.
+                    </p>
+                  </div>
+
+                  {/* Submit Button */}
                   <button
                     onClick={handleRequestOtp}
                     disabled={isLoading || isLocked}
-                    className="w-full py-3.5 bg-gradient-to-r from-[#16A765] to-[#087F4D] hover:brightness-110 disabled:opacity-50 text-white rounded-2xl font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full py-3 bg-teal-600 hover:bg-teal-700 disabled:opacity-50 text-white rounded-xl font-bold text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer"
                   >
-                    {isLoading ? <RefreshCw className="w-4 h-4 animate-spin" /> : <span>Send OTP</span>}
+                    {isLoading ? (
+                      <RefreshCw className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <>
+                        <span>Send 6-Digit OTP</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </>
+                    )}
                   </button>
-                </>
-              ) : (
-                <>
-                  <div className="flex justify-center gap-2">
-                    {otpDigits.map((digit, idx) => (
-                      <input
-                        key={idx}
-                        ref={(el) => {
-                          otpInputsRef.current[idx] = el;
-                        }}
-                        type="text"
-                        inputMode="numeric"
-                        maxLength={1}
-                        value={digit}
-                        onChange={(e) => handleDigitChange(idx, e.target.value)}
-                        onKeyDown={(e) => handleKeyDown(idx, e)}
-                        onPaste={idx === 0 ? handlePaste : undefined}
-                        className="w-11 h-13 text-center text-xl font-bold bg-slate-50 border border-slate-300 rounded-2xl focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#16A765]/30 focus:border-[#16A765] transition-all"
-                      />
-                    ))}
+
+                  {/* Switch to Password */}
+                  <div className="text-center pt-2">
+                    <button
+                      onClick={() => setStep("password")}
+                      className="text-xs text-slate-500 hover:text-teal-700 font-medium transition-colors cursor-pointer"
+                    >
+                      Or sign in with Corporate Password
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* STEP 2: OTP Entry */}
+              {step === "otp" && (
+                <div className="space-y-4">
+                  {/* 6-box OTP input */}
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-2 text-center">
+                      Enter 6-Digit Verification Code
+                    </label>
+                    <div className="flex justify-center gap-2">
+                      {otpDigits.map((digit, idx) => (
+                        <input
+                          key={idx}
+                          ref={(el) => {
+                            otpInputsRef.current[idx] = el;
+                          }}
+                          type="text"
+                          inputMode="numeric"
+                          maxLength={1}
+                          value={digit}
+                          onChange={(e) => handleDigitChange(idx, e.target.value)}
+                          onKeyDown={(e) => handleKeyDown(idx, e)}
+                          onPaste={idx === 0 ? handlePaste : undefined}
+                          className="w-11 h-13 text-center text-xl font-bold bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-teal-500/30 focus:border-teal-600 transition-all"
+                        />
+                      ))}
+                    </div>
                   </div>
 
+                  {/* Resend Timer */}
                   <div className="flex items-center justify-between text-xs text-slate-500 pt-1">
                     <button
-                      onClick={() => setOtpRequested(false)}
-                      className="hover:text-[#087F4D] font-medium transition-colors cursor-pointer"
+                      onClick={() => setStep("phone")}
+                      className="hover:text-teal-700 font-medium transition-colors cursor-pointer"
                     >
-                      Change {otpTarget === "phone" ? "Number" : "Email"}
+                      Change Number
                     </button>
                     <div>
                       {canResend ? (
                         <button
                           onClick={handleRequestOtp}
-                          className="text-[#087F4D] hover:text-[#16A765] font-bold transition-colors cursor-pointer flex items-center gap-1"
+                          className="text-teal-700 hover:text-teal-800 font-bold transition-colors cursor-pointer flex items-center gap-1"
                         >
                           <RefreshCw className="w-3 h-3" />
                           <span>Resend Code</span>
@@ -528,10 +419,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     </div>
                   </div>
 
+                  {/* Verify Button */}
                   <button
                     onClick={() => verifyCode()}
                     disabled={isLoading || isLocked}
-                    className="w-full py-3.5 bg-gradient-to-r from-[#16A765] to-[#087F4D] hover:brightness-110 disabled:opacity-50 text-white rounded-2xl font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full py-3 bg-teal-600 hover:bg-teal-700 disabled:opacity-50 text-white rounded-xl font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
                   >
                     {isLoading ? (
                       <RefreshCw className="w-4 h-4 animate-spin" />
@@ -542,20 +434,57 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       </>
                     )}
                   </button>
-                </>
+                </div>
               )}
 
-              <p className="text-center text-xs text-slate-500 pt-1">
-                Already have a password?{" "}
-                <button
-                  type="button"
-                  onClick={() => setStep("signin")}
-                  className="text-[#16A765] font-bold hover:underline cursor-pointer"
-                >
-                  Sign In
-                </button>
-              </p>
-            </div>
+              {/* STEP 3: Password Login */}
+              {step === "password" && (
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                      Mobile Number or Corporate Email
+                    </label>
+                    <input
+                      type="text"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="01711409821 or name@company.com"
+                      className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                      Password
+                    </label>
+                    <input
+                      type="password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="••••••••"
+                      className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600"
+                    />
+                  </div>
+
+                  <button
+                    onClick={handlePasswordLogin}
+                    disabled={isLoading}
+                    className="w-full py-3 bg-teal-600 hover:bg-teal-700 text-white rounded-xl font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    {isLoading ? <RefreshCw className="w-4 h-4 animate-spin" /> : <span>Sign In</span>}
+                  </button>
+
+                  <div className="text-center pt-1">
+                    <button
+                      onClick={() => setStep("phone")}
+                      className="text-xs text-teal-700 hover:underline font-semibold cursor-pointer"
+                    >
+                      ← Back to Mobile OTP Login
+                    </button>
+                  </div>
+                </div>
+              )}
+            </>
           )}
         </div>
       </div>

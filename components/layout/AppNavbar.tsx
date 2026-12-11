@@ -24,7 +24,7 @@ export const AppNavbar: React.FC = () => {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-[#087F4D] backdrop-blur-md border-b border-[#DDE8E3]/20 shadow-md">
+    <header className="sticky top-0 z-40 w-full bg-[#2E236C] backdrop-blur-md border-b border-[#DDE8E3]/20 shadow-md">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-[60px] md:h-[72px] gap-2 sm:gap-3">
           
@@ -34,7 +34,7 @@ export const AppNavbar: React.FC = () => {
               <div className="flex flex-col justify-center">
                 <div className="flex items-center gap-1">
                   <span className="font-black text-base sm:text-xl tracking-tight text-white group-hover:text-indigo-300 transition-colors">
-                    MedSupply <span className="text-[#16A765]">BD</span>
+                    MedSupply <span className="text-[#4F46E5]">BD</span>
                   </span>
                 </div>
                 <span className="hidden lg:block text-[10px] text-indigo-100/70 font-medium tracking-wide">
@@ -50,10 +50,10 @@ export const AppNavbar: React.FC = () => {
           <div className="hidden md:flex flex-1 min-w-0 max-w-md mx-2 sm:mx-4">
             <button
               onClick={() => setIsSearchOpen(true)}
-              className="w-full flex items-center justify-between px-3.5 py-2 rounded-2xl bg-[#087F4D] hover:bg-[#065F3B] border border-[#DDE8E3]/30 text-indigo-100/80 hover:text-white transition-all shadow-inner group text-xs"
+              className="w-full flex items-center justify-between px-3.5 py-2 rounded-2xl bg-[#044a40] hover:bg-[#033b33] border border-[#DDE8E3]/30 text-indigo-100/80 hover:text-white transition-all shadow-inner group text-xs"
             >
               <div className="flex items-center gap-2.5 min-w-0 truncate">
-                <Search className="w-4 h-4 text-[#16A765] group-hover:text-indigo-300 shrink-0" />
+                <Search className="w-4 h-4 text-[#4F46E5] group-hover:text-indigo-300 shrink-0" />
                 <span className="truncate font-medium">Search Medicines (Brand/Generic)</span>
               </div>
               <kbd className="hidden lg:inline-block px-1.5 py-0.5 rounded bg-white/10 text-[10px] font-mono text-indigo-200">
@@ -70,7 +70,7 @@ export const AppNavbar: React.FC = () => {
             {/* Quick POS Terminal Button */}
             <Link
               href="/pos"
-              className="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-[#16A765] hover:bg-[#087F4D] text-white font-black text-xs shadow-md shadow-indigo-950/20 flex items-center gap-1.5 transition-all hover:scale-105 active:scale-95"
+              className="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white font-black text-xs shadow-md shadow-indigo-950/20 flex items-center gap-1.5 transition-all hover:scale-105 active:scale-95"
               title="Daily Sales POS Counter"
             >
               <ShoppingCart className="w-4 h-4" />
@@ -119,7 +119,7 @@ export const AppNavbar: React.FC = () => {
               title="Search medicines"
               className="md:hidden p-1.5 rounded-xl text-indigo-100 hover:text-white hover:bg-white/10 transition-colors focus:outline-none"
             >
-              <Search className="w-5 h-5 stroke-[2.2] text-[#16A765]" />
+              <Search className="w-5 h-5 stroke-[2.2] text-[#4F46E5]" />
             </button>
 
             {/* Help / Support Dropdown */}
@@ -135,7 +135,7 @@ export const AppNavbar: React.FC = () => {
             <button
               onClick={() => setIsMobileNavOpen(true)}
               aria-label="Open navigation drawer"
-              className="p-1.5 sm:p-2 rounded-xl text-indigo-100 hover:text-white hover:bg-white/10 transition-colors focus:outline-none border border-[#DDE8E3]/20 bg-[#087F4D]"
+              className="p-1.5 sm:p-2 rounded-xl text-indigo-100 hover:text-white hover:bg-white/10 transition-colors focus:outline-none border border-[#DDE8E3]/20 bg-[#044a40]"
             >
               <Menu className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2]" />
             </button>

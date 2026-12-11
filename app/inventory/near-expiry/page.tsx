@@ -82,7 +82,7 @@ export default function NearExpiryPage() {
 
                 <Link
                   href={`/products/${med?.id}`}
-                  className="px-4 py-2 rounded-xl bg-[#16A765] hover:bg-[#087F4D] text-white text-xs font-bold transition-all"
+                  className="px-4 py-2 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-bold transition-all"
                 >
                   View Product
                 </Link>

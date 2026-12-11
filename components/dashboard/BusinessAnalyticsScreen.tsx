@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import {
+  ArrowLeft,
+  RefreshCw,
   TrendingUp,
   TrendingDown,
   DollarSign,
@@ -29,6 +31,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { UserRole } from "@/types/domain";
 import { OverviewCards, OverviewCardsData } from "./OverviewCards";
 import { RecentActivitiesStream, ActivityItem } from "./RecentActivitiesStream";
+import { AnalyticsFilters } from "./AnalyticsFilters";
 import {
   MonthlyPurchaseBarChart,
   CompanyDistributionChart,
@@ -233,6 +236,39 @@ export default function BusinessAnalyticsScreen({
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800 pb-24 font-sans">
+      {/* 1. Header Bar */}
+      <div className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3 shadow-sm">
+        <div className="flex items-center justify-between max-w-xl mx-auto">
+          <div className="flex items-center space-x-3">
+            <button
+              onClick={onBack}
+              className="p-1.5 rounded-lg text-slate-600 hover:text-teal-700 hover:bg-slate-100 transition-colors"
+              title="Back to Home"
+            >
+              <ArrowLeft className="w-5 h-5" />
+            </button>
+            <div>
+              <h1 className="text-base font-bold text-slate-900 leading-tight">
+                Business Analytics
+              </h1>
+              <p className="text-[11px] text-teal-700 font-medium truncate max-w-[220px]">
+                Green Care Pharmacy &bull; DL-DHK-2022-88219
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center space-x-2">
+            <button
+              onClick={fetchAnalytics}
+              disabled={loading}
+              className="p-1.5 rounded-lg text-slate-500 hover:text-teal-700 hover:bg-teal-50 transition-colors"
+              title="Refresh Analytics"
+            >
+              <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin text-teal-600" : ""}`} />
+            </button>
+          </div>
+        </div>
+      </div>
+
       <div className="max-w-xl mx-auto px-4 pt-3 space-y-4">
         {/* Loading Skeleton */}
         {loading && !data && (
@@ -251,7 +287,7 @@ export default function BusinessAnalyticsScreen({
         {error && (
           error.toLowerCase().includes("authentication") || error.toLowerCase().includes("sign in") ? (
             <div className="bg-white border border-teal-200/90 rounded-2xl p-5 shadow-sm space-y-4 text-center my-4 animate-in fade-in">
-              <div className="w-12 h-12 rounded-full bg-teal-50 border border-teal-100 flex items-center justify-center mx-auto text-[#16A765]">
+              <div className="w-12 h-12 rounded-full bg-teal-50 border border-teal-100 flex items-center justify-center mx-auto text-[#139485]">
                 <Shield className="w-6 h-6 stroke-[2.2]" />
               </div>
               <div className="space-y-1">
@@ -267,7 +303,7 @@ export default function BusinessAnalyticsScreen({
                 <button
                   onClick={handleQuickDemoLogin}
                   disabled={loading}
-                  className="w-full py-2.5 px-4 bg-[#16A765] hover:bg-teal-700 text-white rounded-xl text-xs font-bold transition-all shadow-sm hover:shadow flex items-center justify-center space-x-1.5"
+                  className="w-full py-2.5 px-4 bg-[#139485] hover:bg-teal-700 text-white rounded-xl text-xs font-bold transition-all shadow-sm hover:shadow flex items-center justify-center space-x-1.5"
                 >
                   <Shield className="w-3.5 h-3.5" />
                   <span>1-Click Demo Login as Dr. Rafiqul Islam</span>
@@ -327,19 +363,29 @@ export default function BusinessAnalyticsScreen({
               }}
             />
 
+            {/* =========================================================================
+                TIER 2: ANALYTICS FILTERS
+                ========================================================================= */}
+            <AnalyticsFilters
+              selectedPeriod={selectedPeriod}
+              onSelectPeriod={setSelectedPeriod}
+              selectedType={selectedType}
+              onSelectType={setSelectedType}
+              selectedCompany={selectedCompany}
+              onSelectCompany={setSelectedCompany}
+              periodLabel={data?.filters?.label || data?.filter?.label}
+              onOpenCustomModal={() => setIsCustomModalOpen(true)}
+              onResetFilters={() => {
+                setSelectedPeriod("monthly");
+                setSelectedType("purchase");
+                setSelectedCompany("all");
+              }}
+            />
 
             {/* =========================================================================
                 TIER 3: BAR CHART — BUSINESS ANALYTICS
                 ========================================================================= */}
-            <DynamicBarChart
-              chart={data.barChart}
-              isMasked={isMasked}
-              isLoading={loading}
-              periodLabel={data?.filters?.label || data?.filter?.label}
-              selectedPeriod={selectedPeriod}
-              onSelectPeriod={setSelectedPeriod}
-              onOpenCustomModal={() => setIsCustomModalOpen(true)}
-            />
+            <DynamicBarChart chart={data.barChart} isMasked={isMasked} isLoading={loading} />
 
             {/* =========================================================================
                 TIER 4: LINE CHART — BUSINESS PERFORMANCE TRENDS

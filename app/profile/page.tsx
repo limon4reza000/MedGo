@@ -140,7 +140,7 @@ export default function ProfilePage() {
               }}
               aria-label="Upload photo"
               title="Click to upload profile photo"
-              className="absolute -bottom-2 -right-2 p-2.5 bg-[#087F4D] hover:bg-[#16A765] text-white rounded-2xl shadow-xl border-4 border-white transition-transform hover:scale-110 flex items-center justify-center"
+              className="absolute -bottom-2 -right-2 p-2.5 bg-[#014232] hover:bg-[#4F46E5] text-white rounded-2xl shadow-xl border-4 border-white transition-transform hover:scale-110 flex items-center justify-center"
             >
               <Camera className="w-5 h-5 stroke-[2.2]" />
             </button>
@@ -158,7 +158,7 @@ export default function ProfilePage() {
           <div className="w-full pt-2 flex items-center justify-center gap-2">
             <button
               onClick={triggerFileInput}
-              className="flex-1 px-3 py-2 rounded-xl bg-[#16A765] hover:bg-[#087F4D] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-sm"
+              className="flex-1 px-3 py-2 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-sm"
             >
               <Upload className="w-3.5 h-3.5" />
               <span>Upload Photo</span>
@@ -316,7 +316,7 @@ export default function ProfilePage() {
             <div className="pt-2 flex items-center gap-3">
               <button
                 type="submit"
-                className="px-6 py-2.5 rounded-xl bg-[#16A765] hover:bg-[#087F4D] text-white font-bold transition-all shadow-md flex items-center gap-2"
+                className="px-6 py-2.5 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white font-bold transition-all shadow-md flex items-center gap-2"
               >
                 <CheckCircle2 className="w-4 h-4" />
                 <span>Save Profile Changes</span>

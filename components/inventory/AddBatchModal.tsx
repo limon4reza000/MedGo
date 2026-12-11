@@ -61,7 +61,7 @@ export const AddBatchModal: React.FC<AddBatchModalProps> = ({ onClose, defaultMe
       <div className="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
         
         {/* Header */}
-        <div className="p-5 bg-gradient-to-r from-[#087F4D] via-[#087F4D] to-[#087F4D] text-white flex items-center justify-between">
+        <div className="p-5 bg-gradient-to-r from-[#241B52] via-[#2E236C] to-[#4338CA] text-white flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Calendar className="w-5 h-5 text-indigo-300" />
             <h3 className="font-black text-base">Inward New Batch Lot</h3>
@@ -167,7 +167,7 @@ export const AddBatchModal: React.FC<AddBatchModalProps> = ({ onClose, defaultMe
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-xl bg-[#16A765] hover:bg-[#087F4D] text-white font-bold shadow-md flex items-center gap-1.5"
+              className="px-5 py-2 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white font-bold shadow-md flex items-center gap-1.5"
             >
               <Plus className="w-4 h-4 stroke-[3]" />
               <span>Inward Batch</span>

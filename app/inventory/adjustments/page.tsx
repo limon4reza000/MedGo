@@ -122,7 +122,7 @@ export default function StockAdjustmentsPage() {
 
           <button
             type="submit"
-            className="w-full py-3 rounded-xl bg-[#16A765] hover:bg-[#087F4D] text-white font-bold transition-all shadow-md flex items-center justify-center gap-2"
+            className="w-full py-3 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white font-bold transition-all shadow-md flex items-center justify-center gap-2"
           >
             <CheckCircle2 className="w-4 h-4" />
             <span>Commit Inventory Adjustment</span>

@@ -51,7 +51,7 @@ export default function DepotDashboardPage() {
 
         <Link
           href="/inventory/batches"
-          className="px-4 py-2 rounded-xl bg-indigo-400 hover:bg-indigo-300 text-[#087F4D] text-xs font-bold shadow-md transition-all flex items-center gap-1.5 self-start sm:self-auto hover:scale-105"
+          className="px-4 py-2 rounded-xl bg-indigo-400 hover:bg-indigo-300 text-[#241B52] text-xs font-bold shadow-md transition-all flex items-center gap-1.5 self-start sm:self-auto hover:scale-105"
         >
           <Layers className="w-4 h-4" />
           <span>Inspect All FEFO Batches</span>

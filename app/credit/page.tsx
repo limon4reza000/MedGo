@@ -125,7 +125,7 @@ export default function CreditDashboardPage() {
             </div>
             <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
               <div
-                className="h-full bg-[#16A765] rounded-full transition-all duration-500"
+                className="h-full bg-[#4F46E5] rounded-full transition-all duration-500"
                 style={{ width: `${creditUtilizationPercent}%` }}
               />
             </div>
@@ -240,7 +240,7 @@ export default function CreditDashboardPage() {
                     onClick={() => setPaymentMethod(m)}
                     className={`py-2 px-1 rounded-xl text-xs font-bold border transition-all ${
                       paymentMethod === m
-                        ? "bg-[#16A765] text-white border-[#16A765]"
+                        ? "bg-[#4F46E5] text-white border-[#4F46E5]"
                         : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
                     }`}
                   >
@@ -253,7 +253,7 @@ export default function CreditDashboardPage() {
             <button
               onClick={handleSettlePayment}
               disabled={isSettling || paymentAmount <= 0}
-              className="w-full py-3 rounded-xl bg-[#16A765] hover:bg-[#087F4D] text-white text-xs font-bold transition-all shadow-md flex items-center justify-center gap-2"
+              className="w-full py-3 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-bold transition-all shadow-md flex items-center justify-center gap-2"
             >
               {isSettling ? (
                 <>

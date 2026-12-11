@@ -77,7 +77,7 @@ export default function NotificationsPage() {
             onClick={() => setSelectedCategory(cat)}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
               selectedCategory === cat
-                ? "bg-[#16A765] text-white shadow-sm"
+                ? "bg-[#4F46E5] text-white shadow-sm"
                 : "bg-slate-100 text-slate-700 hover:bg-slate-200"
             }`}
           >
@@ -113,7 +113,7 @@ export default function NotificationsPage() {
                   <div className="flex items-center gap-2">
                     <span className="font-bold text-sm text-slate-900">{n.title}</span>
                     {!n.isRead && (
-                      <span className="w-2 h-2 rounded-full bg-[#16A765] animate-pulse" />
+                      <span className="w-2 h-2 rounded-full bg-[#4F46E5] animate-pulse" />
                     )}
                     <span className="text-[10px] font-mono text-slate-400">{n.timestamp}</span>
                   </div>

@@ -49,7 +49,7 @@ export const GenericAlternativesFinder: React.FC<GenericAlternativesFinderProps>
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center space-x-2.5">
-              <div className="w-9 h-9 rounded-2xl bg-gradient-to-br from-[#087F4D] to-[#087F4D] flex items-center justify-center shadow-md">
+              <div className="w-9 h-9 rounded-2xl bg-gradient-to-br from-[#241B52] to-[#4338CA] flex items-center justify-center shadow-md">
                 <Pill className="w-4 h-4 text-white" />
               </div>
               <h2 className="text-lg font-extrabold text-slate-900 tracking-tight">
@@ -154,12 +154,12 @@ export const GenericAlternativesFinder: React.FC<GenericAlternativesFinderProps>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-slate-500">Price Variance:</span>
-                        <span className={alt.price_difference_percent <= 0 ? "text-[#16A765] font-black" : "text-amber-700 font-bold"}>
+                        <span className={alt.price_difference_percent <= 0 ? "text-[#4F46E5] font-black" : "text-amber-700 font-bold"}>
                           {alt.price_difference_percent > 0 ? `+${alt.price_difference_percent}%` : `${alt.price_difference_percent}%`}
                         </span>
                       </div>
                       <div className="pt-2 border-t border-slate-200 text-[10px] text-slate-700 font-sans flex items-center gap-1 font-semibold">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[#16A765]" />
+                        <CheckCircle2 className="w-3.5 h-3.5 text-[#4F46E5]" />
                         <span>{alt.bioequivalence_rating}</span>
                       </div>
                     </div>
@@ -178,7 +178,7 @@ export const GenericAlternativesFinder: React.FC<GenericAlternativesFinderProps>
                         ]);
                       }
                     }}
-                    className="w-full py-2.5 rounded-2xl bg-[#16A765] hover:bg-[#087F4D] text-white font-extrabold text-xs flex items-center justify-center gap-1.5 transition-all shadow-md active:scale-[0.98]"
+                    className="w-full py-2.5 rounded-2xl bg-[#4F46E5] hover:bg-[#4338CA] text-white font-extrabold text-xs flex items-center justify-center gap-1.5 transition-all shadow-md active:scale-[0.98]"
                   >
                     <span>Swap & Add to Order Cart</span>
                     <ArrowRight className="w-3.5 h-3.5" />

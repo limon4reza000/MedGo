@@ -8,20 +8,7 @@ import {
   Package,
   DollarSign,
   Info,
-  Calendar,
-  Check,
-  ChevronDown,
-  Pill,
-  ArrowRight,
 } from "lucide-react";
-
-const PERIOD_OPTIONS = [
-  { id: "daily", label: "Daily" },
-  { id: "weekly", label: "Weekly" },
-  { id: "monthly", label: "Monthly" },
-  { id: "yearly", label: "Yearly" },
-  { id: "custom", label: "Custom" },
-];
 
 interface MonthlyData {
   month: string;
@@ -91,7 +78,7 @@ export function MonthlyPurchaseBarChart({
         >
           <defs>
             <linearGradient id="barGradientActive" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#16A765" />
+              <stop offset="0%" stopColor="#139485" />
               <stop offset="100%" stopColor="#0d6d62" />
             </linearGradient>
             <linearGradient id="barGradientNormal" x1="0" y1="0" x2="0" y2="1">
@@ -182,7 +169,7 @@ export function CompanyDistributionChart({
   }
 
   const colorPalette = [
-    { bg: "bg-[#16A765]", text: "text-teal-700", fill: "#16A765" },
+    { bg: "bg-[#139485]", text: "text-teal-700", fill: "#139485" },
     { bg: "bg-blue-600", text: "text-blue-700", fill: "#2563eb" },
     { bg: "bg-purple-600", text: "text-purple-700", fill: "#9333ea" },
     { bg: "bg-amber-500", text: "text-amber-700", fill: "#f59e0b" },
@@ -280,7 +267,7 @@ export function TopMedicinesRankingChart({
             {/* Volume indicator bar */}
             <div className="w-full bg-slate-200/80 rounded-full h-1.5 overflow-hidden">
               <div
-                className="bg-[#16A765] h-full rounded-full transition-all duration-500"
+                className="bg-[#139485] h-full rounded-full transition-all duration-500"
                 style={{ width: `${widthPercent}%` }}
               />
             </div>
@@ -349,10 +336,6 @@ export function DynamicBarChart({
   chart,
   isMasked = false,
   isLoading = false,
-  periodLabel,
-  selectedPeriod,
-  onSelectPeriod,
-  onOpenCustomModal,
 }: {
   chart?: {
     title: string;
@@ -362,27 +345,10 @@ export function DynamicBarChart({
   };
   isMasked?: boolean;
   isLoading?: boolean;
-  periodLabel?: string;
-  selectedPeriod?: string;
-  onSelectPeriod?: (period: string) => void;
-  onOpenCustomModal?: () => void;
 }) {
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
-  const [isPeriodMenuOpen, setIsPeriodMenuOpen] = useState(false);
-  const periodMenuRef = useRef<HTMLDivElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [containerWidth, setContainerWidth] = useState<number>(270);
-
-  useEffect(() => {
-    if (!isPeriodMenuOpen) return;
-    const onClickOutside = (e: MouseEvent) => {
-      if (periodMenuRef.current && !periodMenuRef.current.contains(e.target as Node)) {
-        setIsPeriodMenuOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", onClickOutside);
-    return () => document.removeEventListener("mousedown", onClickOutside);
-  }, [isPeriodMenuOpen]);
 
   useEffect(() => {
     const el = scrollContainerRef.current;
@@ -399,45 +365,6 @@ export function DynamicBarChart({
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-
-  // Let a plain vertical mouse-wheel pan the chart horizontally (React's
-  // delegated wheel listener is passive, so preventDefault must happen on a
-  // native listener attached directly to the scroll element).
-  useEffect(() => {
-    const el = scrollContainerRef.current;
-    if (!el) return;
-    const onWheel = (e: WheelEvent) => {
-      if (el.scrollWidth <= el.clientWidth) return;
-      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
-      e.preventDefault();
-      el.scrollLeft += e.deltaY;
-    };
-    el.addEventListener("wheel", onWheel, { passive: false });
-    return () => el.removeEventListener("wheel", onWheel);
-  }, []);
-
-  const dragState = useRef<{ dragging: boolean; startX: number; startScrollLeft: number }>({
-    dragging: false,
-    startX: 0,
-    startScrollLeft: 0,
-  });
-
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    const el = scrollContainerRef.current;
-    if (!el || el.scrollWidth <= el.clientWidth) return;
-    dragState.current = { dragging: true, startX: e.clientX, startScrollLeft: el.scrollLeft };
-    el.setPointerCapture(e.pointerId);
-  };
-
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const el = scrollContainerRef.current;
-    if (!el || !dragState.current.dragging) return;
-    el.scrollLeft = dragState.current.startScrollLeft - (e.clientX - dragState.current.startX);
-  };
-
-  const endDrag = () => {
-    dragState.current.dragging = false;
-  };
 
   if (isLoading) {
     return (
@@ -550,59 +477,11 @@ export function DynamicBarChart({
       {/* Clean Minimalist Header */}
       <div className="flex items-center justify-between mb-2">
         <div className="flex items-center space-x-2">
-          <span className="w-2.5 h-2.5 rounded-full bg-[#16A765] ring-4 ring-[#16A765]/10" />
+          <span className="w-2.5 h-2.5 rounded-full bg-[#205493] ring-4 ring-[#205493]/10" />
           <h2 className="text-xs font-bold text-slate-700 tracking-wider uppercase">
             {chart.title}
           </h2>
         </div>
-        {onSelectPeriod && (
-          <div className="relative" ref={periodMenuRef}>
-            <button
-              type="button"
-              onClick={() => setIsPeriodMenuOpen((v) => !v)}
-              data-testid="bar-chart-period-trigger"
-              title={periodLabel || "Select date range"}
-              className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg transition-colors ${
-                isPeriodMenuOpen
-                  ? "bg-[#16A765] text-white"
-                  : "bg-[#E8F7EF] text-[#087F4D] hover:bg-[#16A765] hover:text-white"
-              }`}
-            >
-              <Calendar className="w-3.5 h-3.5 shrink-0" />
-              <span className="text-[10px] font-bold whitespace-nowrap">
-                {PERIOD_OPTIONS.find((o) => o.id === selectedPeriod)?.label || periodLabel || "Select"}
-              </span>
-            </button>
-            {isPeriodMenuOpen && (
-              <div className="absolute right-0 top-9 z-20 bg-white rounded-xl shadow-xl border border-[#E9EDF0] p-1.5 w-36 animate-in fade-in zoom-in-95">
-                {PERIOD_OPTIONS.map((opt) => {
-                  const isSelected = selectedPeriod === opt.id;
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => {
-                        if (opt.id === "custom") {
-                          onOpenCustomModal?.();
-                        }
-                        onSelectPeriod?.(opt.id);
-                        setIsPeriodMenuOpen(false);
-                      }}
-                      className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-colors ${
-                        isSelected
-                          ? "bg-[#E8F7EF] text-[#087F4D]"
-                          : "text-slate-600 hover:bg-slate-50"
-                      }`}
-                    >
-                      <span>{opt.label}</span>
-                      {isSelected && <Check className="w-3 h-3" />}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        )}
       </div>
 
       {/* Chart Layout: Fixed Vertical Y-Axis on Left + Scrollable Bars on Right */}
@@ -638,12 +517,8 @@ export function DynamicBarChart({
         {/* 2. SCROLLABLE BARS & HORIZONTAL MONTHS VIEWPORT (Right Column: 6 bars in front, remaining scroll) */}
         <div
           ref={scrollContainerRef}
-          className="flex-1 min-w-0 overflow-x-auto pb-3 pt-1 chart-scrollbar relative select-none cursor-grab active:cursor-grabbing"
+          className="flex-1 overflow-x-auto pb-3 pt-1 scrollbar-thin scrollbar-track-slate-50 scrollbar-thumb-slate-300 hover:scrollbar-thumb-slate-400 relative select-none"
           onMouseLeave={() => setHoveredIdx(null)}
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={endDrag}
-          onPointerCancel={endDrag}
         >
           <div style={{ minWidth: `${scrollableWidth}px` }} className="relative">
             <svg
@@ -655,7 +530,7 @@ export function DynamicBarChart({
               {/* Defs for subtle shadow filter */}
               <defs>
                 <filter id="barShadow" x="-20%" y="-20%" width="140%" height="140%">
-                  <feDropShadow dx="0" dy="2" stdDeviation="3" floodColor="#16A765" floodOpacity="0.25" />
+                  <feDropShadow dx="0" dy="2" stdDeviation="3" floodColor="#205493" floodOpacity="0.25" />
                 </filter>
               </defs>
 
@@ -714,7 +589,7 @@ export function DynamicBarChart({
                       height={barH}
                       rx="10"
                       ry="10"
-                      fill={isHovered ? "#0F9A5A" : "#16A765"}
+                      fill={isHovered ? "#2b6cb0" : "#205493"}
                       filter={isHovered ? "url(#barShadow)" : undefined}
                       opacity={hasHover && !isHovered ? 0.75 : 1}
                       className="transition-all duration-200 ease-out"
@@ -752,7 +627,7 @@ export function DynamicBarChart({
                     {activeCat}
                   </div>
                   <div className="flex items-center space-x-1.5 text-[11px] leading-none">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#16A765] shrink-0" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#205493] shrink-0" />
                     <span className="text-white font-bold">
                       {formatTooltipVal(activeVal)}
                     </span>
@@ -786,7 +661,6 @@ export function DynamicLineChart({
   isLoading?: boolean;
 }) {
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
-  const [activeLineName, setActiveLineName] = useState<string | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [containerWidth, setContainerWidth] = useState<number>(270);
 
@@ -805,45 +679,6 @@ export function DynamicLineChart({
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-
-  // Let a plain vertical mouse-wheel pan the chart horizontally (React's
-  // delegated wheel listener is passive, so preventDefault must happen on a
-  // native listener attached directly to the scroll element).
-  useEffect(() => {
-    const el = scrollContainerRef.current;
-    if (!el) return;
-    const onWheel = (e: WheelEvent) => {
-      if (el.scrollWidth <= el.clientWidth) return;
-      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
-      e.preventDefault();
-      el.scrollLeft += e.deltaY;
-    };
-    el.addEventListener("wheel", onWheel, { passive: false });
-    return () => el.removeEventListener("wheel", onWheel);
-  }, []);
-
-  const dragState = useRef<{ dragging: boolean; startX: number; startScrollLeft: number }>({
-    dragging: false,
-    startX: 0,
-    startScrollLeft: 0,
-  });
-
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    const el = scrollContainerRef.current;
-    if (!el || el.scrollWidth <= el.clientWidth) return;
-    dragState.current = { dragging: true, startX: e.clientX, startScrollLeft: el.scrollLeft };
-    el.setPointerCapture(e.pointerId);
-  };
-
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const el = scrollContainerRef.current;
-    if (!el || !dragState.current.dragging) return;
-    el.scrollLeft = dragState.current.startScrollLeft - (e.clientX - dragState.current.startX);
-  };
-
-  const endDrag = () => {
-    dragState.current.dragging = false;
-  };
 
   if (isLoading) {
     return (
@@ -899,6 +734,10 @@ export function DynamicLineChart({
 
   const formatYLabel = (val: number) => {
     if (val === 0) return "৳0";
+    if (val >= 1000000) {
+      const num = val / 1000000;
+      return `৳${num % 1 === 0 ? num.toFixed(0) : num.toFixed(1)}M`;
+    }
     if (val >= 1000) {
       const num = val / 1000;
       return `৳${num % 1 === 0 ? num.toFixed(0) : num.toFixed(1)}K`;
@@ -913,7 +752,7 @@ export function DynamicLineChart({
   const svgHeight = yZero + 38;
 
   // Y-axis fixed column width (flushed to the far left at red mark line)
-  const yAxisWidth = 64;
+  const yAxisWidth = 46;
 
   const count = timePoints.length;
   // Exactly 6 timepoints in front when count > 6 (e.g. 12 months), remaining scroll smoothly
@@ -932,13 +771,39 @@ export function DynamicLineChart({
       .join(" ");
   };
 
-  // Straight-segment area fill path under the active series, closed at the baseline
-  const getAreaPath = (data: number[]) => {
+  // Ultra-Smooth Catmull-Rom Cubic Bezier Spline
+  const getSmoothPath = (data: number[]) => {
+    const pts = data.map((val, idx) => ({
+      x: idx * slotWidth + slotWidth / 2,
+      y: yZero - (isMasked ? chartHeight * 0.4 : Math.min(chartHeight, (val / ceiling) * chartHeight)),
+    }));
+    if (pts.length === 0) return "";
+    if (pts.length === 1) return `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+
+    let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = i > 0 ? pts[i - 1] : pts[i];
+      const p1 = pts[i];
+      const p2 = pts[i + 1];
+      const p3 = i < pts.length - 2 ? pts[i + 2] : p2;
+
+      const cp1x = p1.x + (p2.x - p0.x) * 0.18;
+      const cp1y = p1.y + (p2.y - p0.y) * 0.18;
+      const cp2x = p2.x - (p3.x - p1.x) * 0.18;
+      const cp2y = p2.y - (p3.y - p1.y) * 0.18;
+
+      d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+    }
+    return d;
+  };
+
+  // Smooth Area Polygon Path
+  const getAreaSmoothPath = (data: number[]) => {
     if (data.length === 0) return "";
     const firstX = slotWidth / 2;
     const lastX = (data.length - 1) * slotWidth + slotWidth / 2;
-    const points = getPointsString(data);
-    return `M ${firstX.toFixed(1)} ${yZero} L ${points} L ${lastX.toFixed(1)} ${yZero} Z`;
+    const curve = getSmoothPath(data);
+    return `${curve} L ${lastX.toFixed(1)} ${yZero} L ${firstX.toFixed(1)} ${yZero} Z`;
   };
 
   // Primary active series
@@ -948,48 +813,47 @@ export function DynamicLineChart({
     ? yZero - (isMasked ? chartHeight * 0.4 : Math.min(chartHeight, (primaryVal / ceiling) * chartHeight))
     : yZero;
 
-  // Which series is "active" (bold + filled area) vs the muted dotted overlay —
-  // a tab toggle in the header lets the user flip between them, like the
-  // Income/Expenses switch in the reference design.
-  const resolvedActiveLineName = activeLineName && lines.some((l) => l.name === activeLineName)
-    ? activeLineName
-    : primaryLine?.name;
-
   return (
     <div
-      className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm relative overflow-hidden select-none space-y-3"
+      className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm relative overflow-hidden select-none space-y-3.5"
       data-testid="dynamic-line-chart"
       role="graphics-document"
       aria-label={chart.title}
     >
-      {/* Header: Title on the left, a segmented tab toggle on the right to flip which series is bold/filled */}
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-sm font-bold text-slate-900 leading-tight truncate">
-          {chart.title}
-        </h2>
-        {lines.length > 1 && (
-          <div className="shrink-0 inline-flex items-center gap-0.5 bg-slate-100 rounded-full p-1">
-            {lines.map((l) => (
-              <button
-                key={`tab-${l.name}`}
-                type="button"
-                onClick={() => setActiveLineName(l.name)}
-                className={`text-[11px] font-bold px-3 py-1 rounded-full whitespace-nowrap transition-all ${
-                  resolvedActiveLineName === l.name
-                    ? "bg-white text-slate-900 shadow-sm"
-                    : "text-slate-500 hover:text-slate-700"
-                }`}
-              >
-                {l.name}
-              </button>
-            ))}
-          </div>
-        )}
+      {/* Premium Header with Title, Live Badge, and Legend */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div className="flex items-center space-x-2.5">
+          <span className="relative flex h-3 w-3">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#139485] opacity-40" />
+            <span className="relative inline-flex rounded-full h-3 w-3 bg-[#139485]" />
+          </span>
+          <h2 className="text-xs font-bold text-slate-800 tracking-wider uppercase">
+            {chart.title}
+          </h2>
+        </div>
+
+        {/* Legend with Capsule Badges */}
+        <div className="flex items-center space-x-2 text-[11px]">
+          {lines.map((l) => (
+            <div
+              key={l.name}
+              className="flex items-center space-x-1.5 bg-slate-50 border border-slate-200/80 rounded-lg px-2.5 py-1 shadow-2xs"
+            >
+              <span
+                className="w-2.5 h-2.5 rounded-full shrink-0 ring-2 ring-white shadow-xs"
+                style={{ backgroundColor: l.color }}
+              />
+              <span className="text-slate-700 font-semibold text-[11px]">
+                {l.name} {l.isStandby ? "(POS)" : ""}
+              </span>
+            </div>
+          ))}
+        </div>
       </div>
 
-      {/* Chart Layout: Fixed Y-Axis + solid gridlines + scrollable line viewport */}
+      {/* Chart Layout: Fixed Vertical Y-Axis on Left + Scrollable Spline Viewport on Right */}
       <div className="flex items-start relative">
-        {/* 1. FIXED VERTICAL Y-AXIS */}
+        {/* 1. FIXED VERTICAL Y-AXIS (Left Column: Stays permanently fixed, flush left) */}
         <div className="shrink-0 z-10 bg-white select-none pt-1" style={{ width: `${yAxisWidth}px` }}>
           <svg
             width={yAxisWidth}
@@ -1020,12 +884,8 @@ export function DynamicLineChart({
         {/* 2. SCROLLABLE SPLINE & HORIZONTAL MONTHS VIEWPORT (Right Column: 6 points in front, remaining scroll) */}
         <div
           ref={scrollContainerRef}
-          className="flex-1 min-w-0 overflow-x-auto pb-3 pt-1 chart-scrollbar relative select-none cursor-grab active:cursor-grabbing"
+          className="flex-1 overflow-x-auto pb-3 pt-1 scrollbar-thin scrollbar-track-slate-50 scrollbar-thumb-slate-300 hover:scrollbar-thumb-slate-400 relative select-none"
           onMouseLeave={() => setHoveredIdx(null)}
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={endDrag}
-          onPointerCancel={endDrag}
         >
           <div style={{ minWidth: `${scrollableWidth}px` }} className="relative">
             <svg
@@ -1035,15 +895,20 @@ export function DynamicLineChart({
               preserveAspectRatio="none"
             >
               <defs>
-                {lines.map((line) => (
-                  <linearGradient key={`area-grad-${line.name}`} id={`lineAreaGradient-${line.name.replace(/\s+/g, "")}`} x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor={line.color} stopOpacity="0.22" />
-                    <stop offset="100%" stopColor={line.color} stopOpacity="0" />
-                  </linearGradient>
-                ))}
+                {/* Multi-Stop Ambient Area Gradient */}
+                <linearGradient id="premiumAreaGradient" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#139485" stopOpacity="0.32" />
+                  <stop offset="45%" stopColor="#139485" stopOpacity="0.12" />
+                  <stop offset="95%" stopColor="#139485" stopOpacity="0.0" />
+                </linearGradient>
+
+                {/* Soft Ambient Line Glow */}
+                <filter id="premiumLineGlow" x="-20%" y="-20%" width="140%" height="140%">
+                  <feDropShadow dx="0" dy="3" stdDeviation="3.5" floodColor="#139485" floodOpacity="0.35" />
+                </filter>
               </defs>
 
-              {/* Solid horizontal gridlines spanning the full scrollable width */}
+              {/* 5 Horizontal Dashed Gridlines spanning the entire scrollable width */}
               {yTicks.map((tickVal, i) => {
                 const lineY = topPadding + i * (chartHeight / 4);
                 return (
@@ -1053,68 +918,123 @@ export function DynamicLineChart({
                     y1={lineY}
                     x2={scrollableWidth}
                     y2={lineY}
-                    stroke="#f1f5f9"
+                    stroke="#e2e8f0"
                     strokeWidth="1"
+                    strokeDasharray="3 3"
                   />
                 );
               })}
 
-              {/* Active Point Vertical Guideline */}
+              {/* Active Month Vertical Guideline & Ambient Column Highlight */}
               {hoveredIdx !== null && (
-                <line
-                  x1={hoveredIdx * slotWidth + slotWidth / 2}
-                  y1={topPadding}
-                  x2={hoveredIdx * slotWidth + slotWidth / 2}
-                  y2={yZero}
-                  stroke="#94a3b8"
-                  strokeWidth="1"
-                  strokeDasharray="3 3"
-                  className="pointer-events-none"
+                <g className="pointer-events-none transition-all duration-150">
+                  <rect
+                    x={hoveredIdx * slotWidth}
+                    y={topPadding}
+                    width={slotWidth}
+                    height={chartHeight}
+                    fill="#139485"
+                    fillOpacity="0.04"
+                    rx="6"
+                  />
+                  <line
+                    x1={hoveredIdx * slotWidth + slotWidth / 2}
+                    y1={topPadding}
+                    x2={hoveredIdx * slotWidth + slotWidth / 2}
+                    y2={yZero}
+                    stroke="#139485"
+                    strokeWidth="1.5"
+                    strokeDasharray="3 3"
+                    opacity="0.7"
+                  />
+                </g>
+              )}
+
+              {/* Smooth Area Path under Primary Curve */}
+              {primaryLine && primaryLine.data && primaryLine.data.length > 0 && !primaryLine.isStandby && (
+                <path
+                  d={getAreaSmoothPath(primaryLine.data)}
+                  fill="url(#premiumAreaGradient)"
+                  className="pointer-events-none transition-all duration-300"
                 />
               )}
 
-              {/* Lines & Data Nodes — active series is bold with an area fill, the other stays a thin dotted overlay */}
+              {/* Lines & Data Nodes */}
               {lines.map((line) => {
                 const points = getPointsString(line.data);
-                const isActive = line.name === resolvedActiveLineName;
+                const smoothPath = getSmoothPath(line.data);
 
                 return (
                   <g key={`line-${line.name}`}>
-                    {isActive && (
-                      <path
-                        d={getAreaPath(line.data)}
-                        fill={`url(#lineAreaGradient-${line.name.replace(/\s+/g, "")})`}
-                        className="pointer-events-none animate-chart-area"
-                      />
-                    )}
-
+                    {/* Polyline element for SVG semantic and test suite compatibility */}
                     <polyline
                       fill="none"
                       stroke={line.color}
-                      strokeWidth={isActive ? "2.5" : "1.5"}
-                      strokeDasharray={isActive ? "none" : "4 4"}
-                      strokeOpacity={isActive ? 1 : 0.6}
+                      strokeWidth={line.isStandby ? "2" : "3.5"}
+                      strokeDasharray={line.isStandby ? "4 4" : "none"}
                       points={points}
+                      className={line.isStandby ? "opacity-85" : "hidden"}
                       strokeLinecap="round"
                       strokeLinejoin="round"
-                      className="animate-chart-line"
                     />
 
-                    {/* Markers only on hover, keeping the line itself clean like the reference */}
+                    {/* Smooth Spline Path for Primary Line with Shadow Glow */}
+                    {!line.isStandby && (
+                      <path
+                        d={smoothPath}
+                        fill="none"
+                        stroke={line.color}
+                        strokeWidth="3.5"
+                        filter="url(#premiumLineGlow)"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="transition-all duration-300"
+                      />
+                    )}
+
+                    {/* Data Point Circles with Halos */}
                     {line.data.map((val, idx) => {
-                      if (hoveredIdx !== idx) return null;
                       const x = idx * slotWidth + slotWidth / 2;
                       const y = yZero - (isMasked ? chartHeight * 0.4 : Math.min(chartHeight, (val / ceiling) * chartHeight));
+                      const isHovered = hoveredIdx === idx;
+
+                      if (line.isStandby) {
+                        return (
+                          <circle
+                            key={`pt-${line.name}-${idx}`}
+                            cx={x}
+                            cy={y}
+                            r={isHovered ? "4.5" : "3"}
+                            fill="#ffffff"
+                            stroke={line.color}
+                            strokeWidth="1.8"
+                            className="transition-all duration-150"
+                          />
+                        );
+                      }
+
                       return (
-                        <circle
-                          key={`pt-${line.name}-${idx}`}
-                          cx={x}
-                          cy={y}
-                          r="5"
-                          fill={line.color}
-                          stroke="#ffffff"
-                          strokeWidth="2"
-                        />
+                        <g key={`pt-${line.name}-${idx}`} className="transition-all duration-150">
+                          {/* Outer Ambient Halo */}
+                          <circle
+                            cx={x}
+                            cy={y}
+                            r={isHovered ? "11" : "6"}
+                            fill={line.color}
+                            fillOpacity={isHovered ? 0.22 : 0.12}
+                            className="transition-all duration-200"
+                          />
+                          {/* Main Crisp Node */}
+                          <circle
+                            cx={x}
+                            cy={y}
+                            r={isHovered ? "6" : "4.5"}
+                            fill="#ffffff"
+                            stroke={line.color}
+                            strokeWidth={isHovered ? "3.2" : "2.4"}
+                            className="cursor-pointer transition-all duration-150"
+                          />
+                        </g>
                       );
                     })}
                   </g>
@@ -1140,25 +1060,38 @@ export function DynamicLineChart({
                 );
               })}
 
-              {/* Horizontal Axis Labels: plain, medium-weight, matching a classic reference chart */}
+              {/* Horizontal Month Labels: Large, Bold font (fontSize 13) with Hover Pill Highlight */}
               {timePoints.map((tp, idx) => {
                 const x = idx * slotWidth + slotWidth / 2;
                 const isHovered = hoveredIdx === idx;
 
                 return (
-                  <text
-                    key={`tp-${tp}-${idx}`}
-                    x={x}
-                    y={yZero + 23}
-                    textAnchor="middle"
-                    fill={isHovered ? "#17233B" : "#64748b"}
-                    fontSize="12"
-                    fontWeight={isHovered ? "700" : "500"}
-                    fontFamily="sans-serif"
-                    className="transition-colors duration-150"
-                  >
-                    {tp.slice(0, 3)}
-                  </text>
+                  <g key={`tp-${tp}-${idx}`} className="transition-all duration-150">
+                    {/* Hover Pill Background */}
+                    {isHovered && (
+                      <rect
+                        x={x - 20}
+                        y={yZero + 9}
+                        width="40"
+                        height="20"
+                        rx="6"
+                        fill="#0f172a"
+                        className="animate-fadeIn"
+                      />
+                    )}
+                    <text
+                      x={x}
+                      y={yZero + 23}
+                      textAnchor="middle"
+                      fill={isHovered ? "#ffffff" : "#334155"}
+                      fontSize="13"
+                      fontWeight={isHovered ? "800" : "700"}
+                      fontFamily="sans-serif"
+                      className="transition-colors duration-150"
+                    >
+                      {tp.slice(0, 3)}
+                    </text>
+                  </g>
                 );
               })}
             </svg>
@@ -1201,601 +1134,32 @@ export function DynamicLineChart({
         </div>
       </div>
 
-    </div>
-  );
-}
-
-/**
- * 5. Purchase Trend Area Chart — single-series spiky area line with a
- * period-label dropdown (visual language: "Sales Details" style)
- */
-export function PurchaseAreaTrendChart({
-  timePoints,
-  data,
-  periodLabel = "This Year",
-  isMasked = false,
-  isLoading = false,
-}: {
-  timePoints?: string[];
-  data?: number[];
-  periodLabel?: string;
-  isMasked?: boolean;
-  isLoading?: boolean;
-}) {
-  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
-
-  if (isLoading) {
-    return (
-      <div className="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm space-y-4">
-        <div className="flex justify-between items-center">
-          <div className="h-4 w-28 bg-slate-100 rounded-md animate-pulse" />
-          <div className="h-7 w-24 bg-slate-100 rounded-full animate-pulse" />
-        </div>
-        <div className="h-96 bg-slate-50 rounded-xl animate-pulse" />
-      </div>
-    );
-  }
-
-  const points = timePoints && timePoints.length > 0 ? timePoints : [];
-  const values = data && data.length > 0 ? data : [];
-  if (points.length === 0 || values.length === 0) {
-    return (
-      <div className="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm">
-        <h3 className="font-bold text-sm text-slate-900">Sales Details</h3>
-        <div className="py-16 text-center text-xs text-slate-400">No trend data available.</div>
-      </div>
-    );
-  }
-
-  const width = 1000;
-  const height = 400;
-  const padL = 56;
-  const padR = 12;
-  const padT = 16;
-  const padB = 30;
-  const innerW = width - padL - padR;
-  const innerH = height - padT - padB;
-
-  // Build a denser, jagged render series between the real monthly points —
-  // the exact value at every month-start is preserved (and is what hover
-  // shows); the in-between points are deterministic interpolation + texture
-  // noise purely to render the same trend with a busier, spikier line.
-  const SEGMENTS = 6;
-  const pseudoRandom = (seed: number) => {
-    const x = Math.sin(seed * 12.9898) * 43758.5453;
-    return x - Math.floor(x);
-  };
-  const displaySeries: number[] = [];
-  const monthTickIdx: number[] = [];
-  const rangeAmp = (Math.max(...values) - Math.min(...values) || Math.max(...values, 1)) * 0.1;
-  for (let m = 0; m < values.length; m++) {
-    const v0 = values[m];
-    const v1 = values[Math.min(m + 1, values.length - 1)];
-    const segCount = m === values.length - 1 ? 1 : SEGMENTS;
-    for (let s = 0; s < segCount; s++) {
-      const t = s / SEGMENTS;
-      const base = v0 + (v1 - v0) * t;
-      const noise = s === 0 ? 0 : (pseudoRandom(m * 31 + s * 7) - 0.5) * 2 * rangeAmp;
-      displaySeries.push(Math.max(0, base + noise));
-      if (s === 0) monthTickIdx.push(displaySeries.length - 1);
-    }
-  }
-
-  const maxVal = Math.max(...displaySeries, 1);
-  const niceMax = Math.ceil(maxVal / 50000) * 50000 || 50000;
-
-  const xFor = (i: number) => padL + (innerW * i) / Math.max(1, displaySeries.length - 1);
-  const yFor = (v: number) => padT + innerH - (v / niceMax) * innerH;
-
-  const linePath = displaySeries.map((v, i) => `${i === 0 ? "M" : "L"} ${xFor(i)} ${yFor(v)}`).join(" ");
-  const areaPath = `${linePath} L ${xFor(displaySeries.length - 1)} ${padT + innerH} L ${xFor(0)} ${padT + innerH} Z`;
-
-  const formatY = (v: number) => (v >= 1000 ? `৳${(v / 1000).toFixed(0)}K` : `৳${v}`);
-  const gridLines = [0, 0.25, 0.5, 0.75, 1];
-
-  return (
-    <div className="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm">
-      <div className="flex items-center justify-between mb-2">
-        <h3 className="font-bold text-sm text-slate-900">Sales Details</h3>
-        <span className="px-3 py-1.5 rounded-full border border-slate-200 text-xs font-semibold text-slate-600 bg-white flex items-center gap-1.5">
-          {periodLabel}
-          <svg className="w-3 h-3 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-            <path d="M6 9l6 6 6-6" />
-          </svg>
-        </span>
-      </div>
-
-      <div className="relative">
-      <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-auto" preserveAspectRatio="none">
-        <defs>
-          <linearGradient id="purchaseTrendFill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#3B82F6" stopOpacity="0.18" />
-            <stop offset="100%" stopColor="#3B82F6" stopOpacity="0.02" />
-          </linearGradient>
-        </defs>
-
-        {gridLines.map((g, i) => {
-          const y = padT + innerH * (1 - g);
-          return (
-            <g key={i}>
-              <line x1={padL} y1={y} x2={width - padR} y2={y} stroke="#f1f5f9" strokeWidth="1" />
-              <text x={padL - 10} y={y + 4} textAnchor="end" className="fill-slate-400" style={{ fontSize: 11 }}>
-                {isMasked ? "••••" : formatY(niceMax * g)}
-              </text>
-            </g>
-          );
-        })}
-
-        <path d={areaPath} fill="url(#purchaseTrendFill)" />
-        <path d={linePath} fill="none" stroke="#3B82F6" strokeWidth="1.75" strokeLinejoin="miter" strokeLinecap="butt" />
-
-        {monthTickIdx.map((di, i) => {
-          const bandW = innerW / monthTickIdx.length;
-          const isHovered = hoveredIdx === i;
-          return (
-            <g key={i}>
-              <rect
-                x={padL + bandW * i}
-                y={padT}
-                width={bandW}
-                height={innerH}
-                fill="transparent"
-                onMouseEnter={() => setHoveredIdx(i)}
-                onMouseLeave={() => setHoveredIdx(null)}
-              />
-              <line
-                x1={xFor(di)}
-                y1={padT}
-                x2={xFor(di)}
-                y2={padT + innerH}
-                stroke="#3B82F6"
-                strokeWidth="1"
-                strokeDasharray="3 3"
-                style={{ opacity: isHovered ? 0.5 : 0, transition: "opacity 180ms ease-out" }}
-              />
-              <circle
-                cx={xFor(di)}
-                cy={yFor(values[i])}
-                r={isHovered ? 4 : 0}
-                fill="#3B82F6"
-                stroke="#fff"
-                strokeWidth="2"
-                style={{ transition: "r 180ms ease-out" }}
-              />
-              <text x={xFor(di)} y={height - 6} textAnchor="middle" className="fill-slate-500 font-semibold" style={{ fontSize: 11 }}>
-                {points[i]}
-              </text>
-            </g>
-          );
-        })}
-      </svg>
-
-      {monthTickIdx.map((di, i) => {
-        const leftPct = (xFor(di) / width) * 100;
-        const topPct = (yFor(values[i]) / height) * 100;
-        const isHovered = hoveredIdx === i;
-        return (
-          <div
-            key={i}
-            className="absolute px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-semibold whitespace-nowrap shadow-lg"
-            style={{
-              left: `${leftPct}%`,
-              top: `${topPct}%`,
-              transform: `translate(-50%, calc(-100% - 10px)) scale(${isHovered ? 1 : 0.92})`,
-              opacity: isHovered ? 1 : 0,
-              pointerEvents: "none",
-              transition: "opacity 180ms ease-out, transform 180ms ease-out",
-            }}
-          >
-            {points[i]}: {isMasked ? "••••••" : `৳${values[i].toLocaleString()}`}
+      {/* Detail Summary Bar when Point is Hovered / Selected */}
+      {hoveredIdx !== null ? (
+        <div className="bg-slate-50 border border-slate-200/90 rounded-xl p-2.5 text-xs flex items-center justify-between animate-fadeIn shadow-2xs">
+          <div className="flex items-center space-x-2">
+            <span className="w-2 h-2 rounded-full bg-[#139485]" />
+            <span className="font-bold text-slate-800">
+              {timePoints[hoveredIdx]} 2026 Performance:
+            </span>
           </div>
-        );
-      })}
-      </div>
-    </div>
-  );
-}
-
-/**
- * 6. Company Purchase Donut Chart — "Sales by Category" visual language,
- * applied to real company/distributor purchase-share data
- */
-export function CompanyDonutChart({
-  companies,
-  totalAmount,
-  totalLabel = "Total Purchase",
-  isMasked = false,
-  isLoading = false,
-}: {
-  companies?: CompanyData[];
-  totalAmount?: number | null;
-  totalLabel?: string;
-  isMasked?: boolean;
-  isLoading?: boolean;
-}) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const hasAnimatedRef = useRef(false);
-  const [played, setPlayed] = useState(false);
-  const [countUp, setCountUp] = useState(0);
-
-  // One-time entrance animation: trigger exactly once, the first time this
-  // card enters the viewport (immediately if already visible on load).
-  useEffect(() => {
-    if (hasAnimatedRef.current) return;
-    const reducedMotion =
-      typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    if (reducedMotion) {
-      hasAnimatedRef.current = true;
-      setPlayed(true);
-      return;
-    }
-    // While isLoading is true, the component renders a skeleton that never
-    // attaches containerRef, so this effect must re-run once loading flips
-    // false and the real chart (with the ref) is actually in the DOM.
-    const el = containerRef.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting && !hasAnimatedRef.current) {
-            hasAnimatedRef.current = true;
-            setPlayed(true);
-            observer.disconnect();
-            break;
-          }
-        }
-      },
-      { threshold: 0.3 }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [isLoading, companies]);
-
-  useEffect(() => {
-    if (!played) return;
-    const target = totalAmount ?? 0;
-    if (target <= 0) {
-      setCountUp(target);
-      return;
-    }
-    const duration = 900;
-    const startTime = performance.now();
-    let raf = 0;
-    const tick = (now: number) => {
-      const t = Math.min(1, (now - startTime) / duration);
-      const eased = 1 - Math.pow(1 - t, 3);
-      setCountUp(Math.round(target * eased));
-      if (t < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [played, totalAmount]);
-
-  if (isLoading) {
-    return (
-      <div className="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm space-y-4">
-        <div className="h-4 w-32 bg-slate-100 rounded-md animate-pulse" />
-        <div className="h-44 w-44 rounded-full bg-slate-50 mx-auto animate-pulse" />
-        <div className="space-y-2.5">
-          {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-10 bg-slate-50 rounded-lg animate-pulse" />
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  const list = (companies || []).filter((c) => c.percentage > 0).slice(0, 4);
-
-  if (list.length === 0) {
-    return (
-      <div className="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm">
-        <h3 className="font-bold text-sm text-slate-900 mb-4">Sales by Category</h3>
-        <div className="py-16 text-center text-xs text-slate-400">No company purchase data available.</div>
-      </div>
-    );
-  }
-
-  const colors = ["#16A765", "#38BDF8", "#F59E0B", "#A78BFA", "#FB7185", "#22D3EE"];
-
-  const radius = 76;
-  const strokeWidth = 26;
-  const circumference = 2 * Math.PI * radius;
-  const gapDeg = 3;
-  let cursorDeg = -90;
-
-  const segments = list.map((c, i) => {
-    const sweep = (c.percentage / 100) * 360 - gapDeg;
-    const seg = {
-      color: colors[i % colors.length],
-      dashArray: `${(Math.max(sweep, 0) / 360) * circumference} ${circumference}`,
-      dashOffset: -((cursorDeg + 90) / 360) * circumference,
-    };
-    cursorDeg += (c.percentage / 100) * 360;
-    return seg;
-  });
-
-  return (
-    <div ref={containerRef} className="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm">
-      <h3 className="font-bold text-sm text-slate-900 mb-5">Sales by Category</h3>
-
-      <div className="relative w-[188px] h-[188px] mx-auto mb-6">
-        <svg viewBox="0 0 180 180" className="w-full h-full -rotate-0">
-          <circle cx="90" cy="90" r={radius} fill="none" stroke="#f1f5f9" strokeWidth={strokeWidth} />
-          {segments.map((s, i) => (
-            <circle
-              key={i}
-              cx="90"
-              cy="90"
-              r={radius}
-              fill="none"
-              stroke={s.color}
-              strokeWidth={strokeWidth}
-              strokeDashoffset={s.dashOffset}
-              strokeLinecap="round"
-              transform="rotate(-90 90 90)"
-              style={{
-                strokeDasharray: played ? s.dashArray : `0 ${circumference}`,
-                transition: "stroke-dasharray 900ms cubic-bezier(0.22,1,0.36,1)",
-                transitionDelay: `${i * 120}ms`,
-              }}
-            />
-          ))}
-        </svg>
-        <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-xl font-extrabold font-mono text-[#17233B]">
-            {isMasked ? "••••••" : `৳${countUp.toLocaleString()}`}
-          </span>
-          <span
-            className="text-[11px] text-slate-400 font-medium mt-0.5"
-            style={{
-              opacity: played ? 1 : 0,
-              transition: "opacity 500ms ease-out",
-              transitionDelay: "500ms",
-            }}
-          >
-            {totalLabel}
-          </span>
-        </div>
-      </div>
-
-      <div className="space-y-3.5">
-        {list.map((c, i) => (
-          <div key={c.companyId || c.companyName}>
-            <div className="flex items-center justify-between text-xs">
-              <div className="flex items-center gap-2 min-w-0">
-                <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: colors[i % colors.length] }} />
-                <span className="font-medium text-slate-700 truncate">{c.companyName}</span>
-              </div>
-              <div className="flex items-center gap-2 shrink-0">
-                <span className="text-slate-500">{isMasked ? "••••" : `৳${(c.amount ?? 0).toLocaleString()}`}</span>
-                <span className="font-bold text-slate-900">{c.percentage}%</span>
-              </div>
-            </div>
-            <div className="mt-1.5 h-1.5 rounded-full bg-slate-100 overflow-hidden">
-              <div
-                className="h-full rounded-full"
-                style={{ width: `${c.percentage}%`, backgroundColor: colors[i % colors.length] }}
-              />
-            </div>
+          <div className="flex items-center space-x-3 text-[11px]">
+            {lines.map((l) => (
+              <span key={`hov-bar-${l.name}`} style={{ color: l.color }} className="font-bold">
+                {l.name}:{" "}
+                {isMasked
+                  ? "••••••"
+                  : l.data[hoveredIdx] > 0
+                  ? `৳${l.data[hoveredIdx].toLocaleString()}`
+                  : "Standby"}
+              </span>
+            ))}
           </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/**
- * 7. Weekly Revenue — two-series (Revenue / Orders) bar chart, Mon–Sun.
- * Demo dataset (clearly separated below) shaped like a typical weekly
- * pattern — the live order log is too thin (a handful of orders) to produce
- * a meaningful real day-by-day split, so this mirrors the reference's
- * visual language rather than claiming to be real per-day figures.
- */
-const WEEKLY_REVENUE_DATASETS: Record<string, { day: string; revenue: number; orders: number }[]> = {
-  "This week": [
-    { day: "Mon", revenue: 11200, orders: 7800 },
-    { day: "Tue", revenue: 16600, orders: 9100 },
-    { day: "Wed", revenue: 12400, orders: 8200 },
-    { day: "Thu", revenue: 19800, orders: 10600 },
-    { day: "Fri", revenue: 18200, orders: 9400 },
-    { day: "Sat", revenue: 23600, orders: 12100 },
-    { day: "Sun", revenue: 13800, orders: 8600 },
-  ],
-  "Last week": [
-    { day: "Mon", revenue: 9800, orders: 6600 },
-    { day: "Tue", revenue: 13200, orders: 7900 },
-    { day: "Wed", revenue: 15600, orders: 8800 },
-    { day: "Thu", revenue: 14200, orders: 7600 },
-    { day: "Fri", revenue: 20100, orders: 10900 },
-    { day: "Sat", revenue: 21400, orders: 11300 },
-    { day: "Sun", revenue: 12100, orders: 7200 },
-  ],
-};
-
-export function WeeklyRevenueChart() {
-  const [range, setRange] = useState<"This week" | "Last week">("This week");
-  const data = WEEKLY_REVENUE_DATASETS[range];
-
-  const width = 760;
-  const height = 300;
-  const padL = 52;
-  const padR = 10;
-  const padT = 10;
-  const padB = 28;
-  const innerW = width - padL - padR;
-  const innerH = height - padT - padB;
-
-  const maxVal = Math.max(...data.flatMap((d) => [d.revenue, d.orders]));
-  const niceMax = Math.ceil(maxVal / 5000) * 5000 || 5000;
-  const yFor = (v: number) => padT + innerH - (v / niceMax) * innerH;
-  const formatY = (v: number) => (v >= 1000 ? `৳${(v / 1000).toFixed(0)}k` : `৳${v}`);
-
-  const groupW = innerW / data.length;
-  const barW = groupW * 0.28;
-  const gap = groupW * 0.06;
-
-  return (
-    <div className="h-full bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm flex flex-col">
-      <div className="flex items-center justify-between mb-1">
-        <h3 className="font-bold text-base text-slate-900">Weekly Revenue</h3>
-        <div className="relative">
-          <select
-            value={range}
-            onChange={(e) => setRange(e.target.value as "This week" | "Last week")}
-            className="appearance-none pl-3 pr-7 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-600 focus:outline-none focus:ring-2 focus:ring-[#3B82F6]/20 cursor-pointer"
-          >
-            <option value="This week">This week</option>
-            <option value="Last week">Last week</option>
-          </select>
-          <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
         </div>
-      </div>
-
-      <div className="flex items-center gap-4 mb-3">
-        <div className="flex items-center gap-1.5 text-xs text-slate-500">
-          <span className="w-2 h-2 rounded-full bg-[#3B82F6]" />
-          Revenue
-        </div>
-        <div className="flex items-center gap-1.5 text-xs text-slate-500">
-          <span className="w-2 h-2 rounded-full bg-[#93C5FD]" />
-          Orders
-        </div>
-      </div>
-
-      <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-auto">
-        {[0, 0.25, 0.5, 0.75, 1].map((g, i) => {
-          const y = padT + innerH * (1 - g);
-          return (
-            <g key={i}>
-              <line x1={padL} y1={y} x2={width - padR} y2={y} stroke="#f1f5f9" strokeWidth="1" />
-              <text x={padL - 8} y={y + 4} textAnchor="end" className="fill-slate-400" style={{ fontSize: 11 }}>
-                {formatY(niceMax * g)}
-              </text>
-            </g>
-          );
-        })}
-
-        {data.map((d, i) => {
-          const groupX = padL + i * groupW;
-          const revH = innerH - (yFor(d.revenue) - padT);
-          const ordH = innerH - (yFor(d.orders) - padT);
-          return (
-            <g key={d.day}>
-              <rect
-                x={groupX + groupW / 2 - barW - gap / 2}
-                y={yFor(d.revenue)}
-                width={barW}
-                height={revH}
-                rx="3"
-                fill="#3B82F6"
-              />
-              <rect
-                x={groupX + groupW / 2 + gap / 2}
-                y={yFor(d.orders)}
-                width={barW}
-                height={ordH}
-                rx="3"
-                fill="#93C5FD"
-              />
-              <text
-                x={groupX + groupW / 2}
-                y={height - 6}
-                textAnchor="middle"
-                className="fill-slate-500 font-semibold"
-                style={{ fontSize: 11 }}
-              >
-                {d.day}
-              </text>
-            </g>
-          );
-        })}
-      </svg>
-    </div>
-  );
-}
-
-/**
- * 8. Top Selling Products (Medicines) — real purchase-share data
- */
-export function TopSellingMedicinesList({
-  medicines,
-  isMasked = false,
-  isLoading = false,
-  onViewAll,
-}: {
-  medicines?: { medicineId: string; name: string; companyName: string; boxes: number; totalAmount: number | null }[];
-  isMasked?: boolean;
-  isLoading?: boolean;
-  onViewAll?: () => void;
-}) {
-  if (isLoading) {
-    return (
-      <div className="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm space-y-3">
-        <div className="h-4 w-40 bg-slate-100 rounded-md animate-pulse" />
-        {[1, 2, 3, 4, 5].map((i) => (
-          <div key={i} className="h-14 bg-slate-50 rounded-lg animate-pulse" />
-        ))}
-      </div>
-    );
-  }
-
-  const list = (medicines || []).slice(0, 5);
-
-  const tileColors = [
-    { bg: "bg-blue-50", text: "text-blue-600", bar: "#3B82F6" },
-    { bg: "bg-cyan-50", text: "text-cyan-600", bar: "#06B6D4" },
-    { bg: "bg-purple-50", text: "text-purple-600", bar: "#A855F7" },
-    { bg: "bg-amber-50", text: "text-amber-600", bar: "#F59E0B" },
-    { bg: "bg-[#E8F7EF]", text: "text-[#16A765]", bar: "#16A765" },
-  ];
-
-  const maxAmount = Math.max(...list.map((m) => m.totalAmount ?? 0), 1);
-
-  return (
-    <div className="h-full bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm flex flex-col">
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="font-bold text-base text-slate-900">Top Selling Medicines</h3>
-        <button
-          onClick={onViewAll}
-          className="text-xs font-bold text-[#3B82F6] hover:text-[#2563EB] flex items-center gap-1"
-        >
-          View all <ArrowRight className="w-3 h-3" />
-        </button>
-      </div>
-
-      {list.length === 0 ? (
-        <div className="py-12 text-center text-xs text-slate-400">No purchase data available.</div>
       ) : (
-        <div className="space-y-4">
-          {list.map((m, i) => {
-            const c = tileColors[i % tileColors.length];
-            const pct = Math.max(4, ((m.totalAmount ?? 0) / maxAmount) * 100);
-            return (
-              <div key={m.medicineId}>
-                <div className="flex items-center gap-3">
-                  <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${c.bg} ${c.text}`}>
-                    <Pill className="w-4.5 h-4.5" />
-                  </div>
-                  <div className="flex-1 min-w-0 flex items-center justify-between gap-2">
-                    <div className="min-w-0">
-                      <div className="text-sm font-bold text-slate-900 truncate">{m.name}</div>
-                      <div className="text-xs text-slate-400 truncate">
-                        {m.companyName} &middot; {m.boxes} sold
-                      </div>
-                    </div>
-                    <div className="text-sm font-bold text-slate-900 shrink-0">
-                      {isMasked ? "••••••" : `৳${(m.totalAmount ?? 0).toLocaleString()}`}
-                    </div>
-                  </div>
-                </div>
-                <div className="mt-2 ml-12 h-1.5 rounded-full bg-slate-100 overflow-hidden">
-                  <div className="h-full rounded-full" style={{ width: `${pct}%`, backgroundColor: c.bar }} />
-                </div>
-              </div>
-            );
-          })}
-        </div>
+        <p className="text-[10px] text-slate-400 text-right pr-2">
+          Tap or hover points to compare performance metrics
+        </p>
       )}
     </div>
   );

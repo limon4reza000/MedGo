@@ -65,7 +65,7 @@ export const DistributorDashboard: React.FC = () => {
     <div className="space-y-6 animate-in fade-in duration-300">
       
       {/* Depot Command Hero */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gradient-to-r from-[#087F4D] via-[#087F4D] to-[#087F4D] text-white p-6 rounded-3xl shadow-lg border border-indigo-500/30">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gradient-to-r from-[#241B52] via-[#2E236C] to-[#4338CA] text-white p-6 rounded-3xl shadow-lg border border-indigo-500/30">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#FB923C] text-white flex items-center gap-1 shadow-sm">
@@ -86,7 +86,7 @@ export const DistributorDashboard: React.FC = () => {
         <div className="flex items-center gap-2.5 self-start md:self-center">
           <Link
             href="/inventory/batches"
-            className="px-4 py-2.5 rounded-2xl bg-[#16A765] hover:bg-[#087F4D] text-white font-black text-xs transition-all flex items-center gap-2 shadow-md hover:scale-105"
+            className="px-4 py-2.5 rounded-2xl bg-[#4F46E5] hover:bg-[#4338CA] text-white font-black text-xs transition-all flex items-center gap-2 shadow-md hover:scale-105"
           >
             <Layers className="w-4 h-4" />
             <span>FEFO Batch Inspector</span>
@@ -102,7 +102,7 @@ export const DistributorDashboard: React.FC = () => {
       </div>
 
       {orderActionNotice && (
-        <div className="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-300 text-[#087F4D] text-xs font-bold flex items-center gap-2.5 animate-in slide-in-from-top-2">
+        <div className="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-300 text-[#241B52] text-xs font-bold flex items-center gap-2.5 animate-in slide-in-from-top-2">
           <CheckCircle2 className="w-4 h-4 text-indigo-700 shrink-0" />
           <span>{orderActionNotice}</span>
         </div>
@@ -183,7 +183,7 @@ export const DistributorDashboard: React.FC = () => {
           onClick={() => setActiveTab("ORDERS")}
           className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
             activeTab === "ORDERS"
-              ? "bg-[#16A765] text-white shadow-sm"
+              ? "bg-[#4F46E5] text-white shadow-sm"
               : "text-slate-600 hover:bg-slate-100"
           }`}
         >
@@ -193,7 +193,7 @@ export const DistributorDashboard: React.FC = () => {
           onClick={() => setActiveTab("INVENTORY")}
           className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
             activeTab === "INVENTORY"
-              ? "bg-[#16A765] text-white shadow-sm"
+              ? "bg-[#4F46E5] text-white shadow-sm"
               : "text-slate-600 hover:bg-slate-100"
           }`}
         >
@@ -203,7 +203,7 @@ export const DistributorDashboard: React.FC = () => {
           onClick={() => setActiveTab("DISPATCH")}
           className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
             activeTab === "DISPATCH"
-              ? "bg-[#16A765] text-white shadow-sm"
+              ? "bg-[#4F46E5] text-white shadow-sm"
               : "text-slate-600 hover:bg-slate-100"
           }`}
         >
@@ -213,7 +213,7 @@ export const DistributorDashboard: React.FC = () => {
           onClick={() => setActiveTab("CREDIT")}
           className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
             activeTab === "CREDIT"
-              ? "bg-[#16A765] text-white shadow-sm"
+              ? "bg-[#4F46E5] text-white shadow-sm"
               : "text-slate-600 hover:bg-slate-100"
           }`}
         >
@@ -294,13 +294,13 @@ export const DistributorDashboard: React.FC = () => {
                             <>
                               <button
                                 onClick={() => handleApproveOrder(order.orderNumber)}
-                                className="px-2.5 py-1 rounded-lg bg-[#16A765] hover:bg-[#3730A3] text-white text-[11px] font-bold shadow-xs transition-all flex items-center gap-1"
+                                className="px-2.5 py-1 rounded-lg bg-[#4F46E5] hover:bg-[#3730A3] text-white text-[11px] font-bold shadow-xs transition-all flex items-center gap-1"
                               >
                                 <Check className="w-3 h-3" /> Approve
                               </button>
                               <button
                                 onClick={() => handleDispatchOrder(order.orderNumber)}
-                                className="px-2.5 py-1 rounded-lg bg-[#16A765] hover:bg-[#087F4D] text-white text-[11px] font-bold shadow-xs transition-all flex items-center gap-1"
+                                className="px-2.5 py-1 rounded-lg bg-[#4F46E5] hover:bg-[#4338CA] text-white text-[11px] font-bold shadow-xs transition-all flex items-center gap-1"
                               >
                                 <Send className="w-3 h-3" /> Pack & Dispatch
                               </button>

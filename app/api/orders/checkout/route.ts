@@ -5,6 +5,7 @@ import { CreditLedgerEngine } from "@/services/creditLedgerEngine";
 import { PackagingEngine } from "@/services/packagingEngine";
 import { StockLockEngine } from "@/services/stockLockEngine";
 import { serverCartStore } from "@/lib/cart/cartStore";
+import { requireAuthenticatedUser, resolvePharmacyScope, requireActiveBusiness } from "@/lib/auth/guards";
 import {
   CheckoutPayload,
   CheckoutResponseData,
@@ -19,13 +20,23 @@ export async function POST(req: NextRequest) {
   let lockToken = "";
 
   try {
+    const authResult = requireAuthenticatedUser(req);
+    if ("errorResponse" in authResult) return authResult.errorResponse;
+
+    const activeCheck = requireActiveBusiness(authResult.user);
+    if ("errorResponse" in activeCheck) return activeCheck.errorResponse;
+
     const body: CheckoutPayload = await req.json();
-    const { pharmacyId, depotId, salesRepId, items, deliveryNotes } = body;
+    const { depotId, salesRepId, items, deliveryNotes } = body;
+
+    const scope = resolvePharmacyScope(authResult.user, body.pharmacyId);
+    if ("errorResponse" in scope) return scope.errorResponse;
+    const { pharmacyId } = scope;
 
     // 1. Validation of request parameters
-    if (!pharmacyId || !items || !Array.isArray(items) || items.length === 0) {
+    if (!items || !Array.isArray(items) || items.length === 0) {
       return NextResponse.json(
-        { error: "Invalid checkout payload. Must include pharmacyId and at least one item." },
+        { error: "Invalid checkout payload. Must include at least one item." },
         { status: 400 }
       );
     }

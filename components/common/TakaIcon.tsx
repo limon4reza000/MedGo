@@ -53,7 +53,7 @@ export const TakaIcon: React.FC<TakaIconProps> = ({
         {/* Gradient 2: Royal blue to indigo for upward growth arrow */}
         <linearGradient id={gradArrowId} x1="0%" y1="100%" x2="100%" y2="0%">
           <stop offset="0%" stopColor="#0066ff" />
-          <stop offset="100%" stopColor="#16A765" />
+          <stop offset="100%" stopColor="#4f46e5" />
         </linearGradient>
 
         {/* Cutout mask for Taka symbol (৳) inside circular coin */}

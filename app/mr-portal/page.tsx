@@ -143,7 +143,7 @@ export default function MrPortalPage() {
 
             <button
               type="submit"
-              className="w-full py-3.5 rounded-2xl bg-[#087F4D] hover:bg-[#087F4D] text-white font-black text-xs shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full py-3.5 rounded-2xl bg-[#2E236C] hover:bg-[#044a40] text-white font-black text-xs shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
               <Unlock className="w-4 h-4" />
               <span>Verify & Unlock Portal</span>
@@ -170,7 +170,7 @@ export default function MrPortalPage() {
     <div className="space-y-6 animate-in fade-in duration-300">
       
       {/* Top Banner with Lock Security Button */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-slate-900 via-slate-800 to-[#087F4D] p-5 rounded-3xl text-white shadow-xl">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-slate-900 via-slate-800 to-[#044a40] p-5 rounded-3xl text-white shadow-xl">
         <div>
           <div className="flex items-center gap-2">
             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-rose-500/20 text-rose-300 border border-rose-500/30">
@@ -268,7 +268,7 @@ export default function MrPortalPage() {
 
         <div className="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden p-0.5 border border-slate-200">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-indigo-600 via-teal-500 to-[#16A765] transition-all duration-500"
+            className="h-full rounded-full bg-gradient-to-r from-indigo-600 via-teal-500 to-[#4F46E5] transition-all duration-500"
             style={{ width: `${percentAchieved}%` }}
           />
         </div>
@@ -285,7 +285,7 @@ export default function MrPortalPage() {
         <button
           onClick={() => setActiveTab("VISITS")}
           className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
-            activeTab === "VISITS" ? "bg-[#087F4D] text-white shadow-sm" : "text-slate-600 hover:bg-slate-100"
+            activeTab === "VISITS" ? "bg-[#2E236C] text-white shadow-sm" : "text-slate-600 hover:bg-slate-100"
           }`}
         >
           <Calendar className="w-4 h-4" />
@@ -295,7 +295,7 @@ export default function MrPortalPage() {
         <button
           onClick={() => setActiveTab("ORDERS")}
           className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
-            activeTab === "ORDERS" ? "bg-[#087F4D] text-white shadow-sm" : "text-slate-600 hover:bg-slate-100"
+            activeTab === "ORDERS" ? "bg-[#2E236C] text-white shadow-sm" : "text-slate-600 hover:bg-slate-100"
           }`}
         >
           <FileText className="w-4 h-4" />
@@ -417,7 +417,7 @@ export default function MrPortalPage() {
       {isLogVisitOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in">
           <div className="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
-            <div className="p-5 bg-gradient-to-r from-slate-900 to-[#087F4D] text-white flex items-center justify-between">
+            <div className="p-5 bg-gradient-to-r from-slate-900 to-[#044a40] text-white flex items-center justify-between">
               <h3 className="font-black text-base">Log Field Visit to Pharmacy</h3>
               <button onClick={() => setIsLogVisitOpen(false)}>
                 <Lock className="w-5 h-5 text-white/80" />
@@ -502,7 +502,7 @@ export default function MrPortalPage() {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-[#16A765] hover:bg-[#087F4D] text-white font-bold"
+                  className="px-5 py-2 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white font-bold"
                 >
                   Save Visit Log
                 </button>

@@ -1308,21 +1308,6 @@ export const initialNotifications: INotification[] = [
 ];
 
 
-/**
- * Deterministic 0..1 hash from a string seed — same inputs always produce
- * the same output (no Math.random), used to give each depot a stable,
- * distinct (but not fabricated-as-real) price/stock variance for a given
- * medicine so cross-depot comparisons aren't just the same number repeated.
- */
-function seededUnitFraction(seed: string): number {
-  let hash = 0;
-  for (let i = 0; i < seed.length; i++) {
-    hash = (hash << 5) - hash + seed.charCodeAt(i);
-    hash |= 0;
-  }
-  return (Math.abs(hash) % 10000) / 10000;
-}
-
 // In-Memory Database Singleton with O(1) Map indexing for high performance
 class MemoryDatabase {
   public medicines: IMedicine[] = [...initialMedicines];
@@ -1711,17 +1696,10 @@ class MemoryDatabase {
         // Calculate stock metrics for target medicine at this depot
         const batches = this.getBatchesForMedicine(targetMedicine.id);
         const activeOffer = this.getOfferForMedicine(targetMedicine.id);
-        const basePieces = batches.reduce((acc, b) => acc + b.availableLooseUnits, 0);
+        const pieces = batches.reduce((acc, b) => acc + b.availableLooseUnits, 0);
         const piecesPerStrip = targetMedicine.piecesPerStrip || 10;
         const stripsPerBox = targetMedicine.stripsPerBox || 10;
         const totalPiecesPerBox = piecesPerStrip * stripsPerBox;
-
-        // Stable per-depot variance (not random, not fabricated-as-"live"
-        // data) so the same medicine doesn't show the exact same price/
-        // stock at every depot — each depot's figure is fixed every time.
-        const stockSeed = seededUnitFraction(`${dist.id}:${targetMedicine.id}:stock`);
-        const priceSeed = seededUnitFraction(`${dist.id}:${targetMedicine.id}:price`);
-        const pieces = Math.max(0, Math.round(basePieces * (0.4 + stockSeed * 1.3)));
         const boxes = Math.floor(pieces / totalPiecesPerBox);
         const strips = Math.floor(pieces / piecesPerStrip);
 
@@ -1730,8 +1708,7 @@ class MemoryDatabase {
           continue;
         }
 
-        const priceMultiplier = 0.94 + priceSeed * 0.12; // ±6% band across depots
-        const tradePricePerPiece = Number((targetMedicine.tradePricePerPiece * priceMultiplier).toFixed(2));
+        const tradePricePerPiece = targetMedicine.tradePricePerPiece;
         const tradePricePerBox = Number((tradePricePerPiece * totalPiecesPerBox).toFixed(2));
         const mrpPerPiece = targetMedicine.mrpPerPiece;
         const mrpPerBox = Number((mrpPerPiece * totalPiecesPerBox).toFixed(2));
@@ -1807,42 +1784,6 @@ class MemoryDatabase {
   }
 
   /**
-   * Finds other registered pharmacies near a given location — the peer
-   * network usable for emergency stock borrowing. Does not fabricate
-   * per-SKU stock for other pharmacies (batches are only tracked for the
-   * signed-in pharmacy in this dataset); callers should treat the result
-   * as "nearby pharmacy, contact to check stock" rather than a live
-   * inventory feed.
-   */
-  public searchNearbyPharmacies(
-    userLat: number,
-    userLng: number,
-    radiusKm: number = 20,
-    excludePharmacyId?: string
-  ): { pharmacy: IPharmacy; distanceKm: number }[] {
-    const results: { pharmacy: IPharmacy; distanceKm: number }[] = [];
-
-    for (const pharmacy of this.pharmacies) {
-      if (excludePharmacyId && pharmacy.id === excludePharmacyId) continue;
-      if (pharmacy.latitude == null || pharmacy.longitude == null) continue;
-
-      const distanceKm = GeoRoutingEngine.calculateHaversineDistance(
-        userLat,
-        userLng,
-        pharmacy.latitude,
-        pharmacy.longitude
-      );
-
-      if (radiusKm > 0 && distanceKm > radiusKm) continue;
-
-      results.push({ pharmacy, distanceKm: Number(distanceKm.toFixed(2)) });
-    }
-
-    results.sort((a, b) => a.distanceKm - b.distanceKm);
-    return results;
-  }
-
-  /**
    * Retrieves full authorized catalog inventory stocked by a specific distributor depot.
    */
   public getDistributorInventory(
@@ -1868,20 +1809,14 @@ class MemoryDatabase {
     for (const med of meds.slice(0, limit)) {
       const batches = this.getBatchesForMedicine(med.id);
       const activeOffer = this.getOfferForMedicine(med.id);
-      const basePieces = batches.reduce((acc, b) => acc + b.availableLooseUnits, 0);
+      const pieces = batches.reduce((acc, b) => acc + b.availableLooseUnits, 0);
       const piecesPerStrip = med.piecesPerStrip || 10;
       const stripsPerBox = med.stripsPerBox || 10;
       const totalPiecesPerBox = piecesPerStrip * stripsPerBox;
-
-      // Stable per-depot variance — see searchNearbyDistributors for why.
-      const stockSeed = seededUnitFraction(`${depotId}:${med.id}:stock`);
-      const priceSeed = seededUnitFraction(`${depotId}:${med.id}:price`);
-      const pieces = Math.max(0, Math.round(basePieces * (0.4 + stockSeed * 1.3)));
       const boxes = Math.floor(pieces / totalPiecesPerBox);
       const strips = Math.floor(pieces / piecesPerStrip);
 
-      const priceMultiplier = 0.94 + priceSeed * 0.12;
-      const tradePricePerPiece = Number((med.tradePricePerPiece * priceMultiplier).toFixed(2));
+      const tradePricePerPiece = med.tradePricePerPiece;
       const tradePricePerBox = Number((tradePricePerPiece * totalPiecesPerBox).toFixed(2));
       const mrpPerPiece = med.mrpPerPiece;
       const mrpPerBox = Number((mrpPerPiece * totalPiecesPerBox).toFixed(2));

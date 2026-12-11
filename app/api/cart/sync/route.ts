@@ -1,12 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
 import { serverCartStore, ICartItemPayload } from "@/lib/cart/cartStore";
+import { requireAuthenticatedUser, resolvePharmacyScope } from "@/lib/auth/guards";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
   try {
+    const authResult = requireAuthenticatedUser(req);
+    if ("errorResponse" in authResult) return authResult.errorResponse;
+
     const body = await req.json();
-    const { pharmacyId = "pharm-01", items } = body;
+    const { items } = body;
+
+    const scope = resolvePharmacyScope(authResult.user, body.pharmacyId);
+    if ("errorResponse" in scope) return scope.errorResponse;
+    const { pharmacyId } = scope;
 
     if (!Array.isArray(items)) {
       return NextResponse.json(

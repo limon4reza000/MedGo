@@ -1,8 +1,7 @@
 // MedSupplyBD Mobile PWA Service Worker
-const CACHE_NAME = 'medsupply-v1.4';
+const CACHE_NAME = 'medsupply-v1.2';
 const STATIC_ASSETS = [
-  '/dashboard',
-  '/mobile',
+  '/',
   '/manifest.json',
   '/icons/icon.svg',
   '/icons/icon-192x192.png',

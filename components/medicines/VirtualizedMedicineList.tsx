@@ -251,7 +251,7 @@ export const VirtualizedMedicineList: React.FC<VirtualizedMedicineListProps> = (
                     )}
                   </div>
 
-                  <div className="w-8 h-8 rounded-xl bg-slate-50 group-hover:bg-[#16A765] group-hover:text-white text-slate-600 flex items-center justify-center border border-slate-200 group-hover:border-indigo-600 transition-all shrink-0">
+                  <div className="w-8 h-8 rounded-xl bg-slate-50 group-hover:bg-[#4F46E5] group-hover:text-white text-slate-600 flex items-center justify-center border border-slate-200 group-hover:border-indigo-600 transition-all shrink-0">
                     <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                   </div>
                 </div>

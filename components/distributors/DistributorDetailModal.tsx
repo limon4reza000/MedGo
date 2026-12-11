@@ -121,9 +121,9 @@ export const DistributorDetailModal: React.FC<DistributorDetailModalProps> = ({
       <div className="relative w-full max-w-3xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh] animate-in zoom-in-95 duration-200">
         
         {/* Header */}
-        <div className="relative bg-gradient-to-r from-[#087F4D] via-[#087F4D] to-[#087F4D] text-white p-5 sm:p-6 flex items-start justify-between">
+        <div className="relative bg-gradient-to-r from-[#241B52] via-[#2E236C] to-[#4338CA] text-white p-5 sm:p-6 flex items-start justify-between">
           <div className="flex items-start gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-white text-[#087F4D] flex items-center justify-center shadow-lg font-black text-2xl shrink-0">
+            <div className="w-14 h-14 rounded-2xl bg-white text-[#241B52] flex items-center justify-center shadow-lg font-black text-2xl shrink-0">
               🏢
             </div>
             <div>
@@ -161,7 +161,7 @@ export const DistributorDetailModal: React.FC<DistributorDetailModalProps> = ({
             onClick={() => setActiveTab("overview")}
             className={`pb-3 px-3 text-xs sm:text-sm font-bold flex items-center gap-1.5 border-b-2 transition-all ${
               activeTab === "overview"
-                ? "border-indigo-700 text-[#087F4D] font-black"
+                ? "border-indigo-700 text-[#241B52] font-black"
                 : "border-transparent text-slate-500 hover:text-slate-800"
             }`}
           >
@@ -173,7 +173,7 @@ export const DistributorDetailModal: React.FC<DistributorDetailModalProps> = ({
             onClick={() => setActiveTab("inventory")}
             className={`pb-3 px-3 text-xs sm:text-sm font-bold flex items-center gap-1.5 border-b-2 transition-all ${
               activeTab === "inventory"
-                ? "border-indigo-700 text-[#087F4D] font-black"
+                ? "border-indigo-700 text-[#241B52] font-black"
                 : "border-transparent text-slate-500 hover:text-slate-800"
             }`}
           >
@@ -195,9 +195,9 @@ export const DistributorDetailModal: React.FC<DistributorDetailModalProps> = ({
             <div className="space-y-4">
               
               {/* Distance & Travel Metrics Banner */}
-              <div className="p-4 rounded-2xl bg-gradient-to-r from-teal-50 via-white to-slate-50 border border-teal-200/80 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="p-4 rounded-2xl bg-gradient-to-r from-indigo-50 via-teal-50 to-slate-50 border border-indigo-200/80 flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#16A765] text-white flex items-center justify-center shrink-0 shadow-md">
+                  <div className="w-10 h-10 rounded-xl bg-[#4F46E5] text-white flex items-center justify-center shrink-0 shadow-md">
                     <Navigation className="w-5 h-5" />
                   </div>
                   <div>
@@ -219,7 +219,7 @@ export const DistributorDetailModal: React.FC<DistributorDetailModalProps> = ({
                       onRequestRoute();
                       onClose();
                     }}
-                    className="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-[#16A765] hover:bg-[#1E1743] text-white font-bold text-xs transition-all shadow-sm flex items-center justify-center gap-1.5 active:scale-95"
+                    className="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-[#4F46E5] hover:bg-[#1E1743] text-white font-bold text-xs transition-all shadow-sm flex items-center justify-center gap-1.5 active:scale-95"
                   >
                     <Navigation className="w-3.5 h-3.5 text-indigo-300" />
                     <span>Show Map Route</span>
@@ -232,10 +232,10 @@ export const DistributorDetailModal: React.FC<DistributorDetailModalProps> = ({
                 <div className="p-4 rounded-2xl bg-indigo-50/60 border border-indigo-300/80 space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded-md bg-[#16A765] text-white text-[10px] font-black uppercase">
+                      <span className="px-2 py-0.5 rounded-md bg-[#4F46E5] text-white text-[10px] font-black uppercase">
                         Matched Medicine Search
                       </span>
-                      <span className="font-black text-sm text-[#087F4D]">
+                      <span className="font-black text-sm text-[#241B52]">
                         {distributorData.targetMedicineStock.brandName} ({distributorData.targetMedicineStock.strength})
                       </span>
                     </div>
@@ -325,7 +325,7 @@ export const DistributorDetailModal: React.FC<DistributorDetailModalProps> = ({
 
                       <button
                         onClick={() => handleOrderAndCheckout(distributorData.targetMedicineStock!)}
-                        className="px-5 py-2 rounded-xl bg-[#16A765] hover:bg-indigo-600 text-white font-black text-xs transition-all shadow-md flex items-center gap-1.5 active:scale-95"
+                        className="px-5 py-2 rounded-xl bg-[#4F46E5] hover:bg-indigo-600 text-white font-black text-xs transition-all shadow-md flex items-center gap-1.5 active:scale-95"
                       >
                         <span>Place B2B Order Now</span>
                         <ArrowRight className="w-3.5 h-3.5" />
@@ -485,7 +485,7 @@ export const DistributorDetailModal: React.FC<DistributorDetailModalProps> = ({
 
                         <button
                           onClick={() => handleAddToCart(item)}
-                          className="px-3 py-1.5 rounded-lg bg-[#16A765] hover:bg-indigo-600 text-white font-bold text-xs transition-all shadow-xs flex items-center gap-1 active:scale-95"
+                          className="px-3 py-1.5 rounded-lg bg-[#4F46E5] hover:bg-indigo-600 text-white font-bold text-xs transition-all shadow-xs flex items-center gap-1 active:scale-95"
                         >
                           <ShoppingCart className="w-3.5 h-3.5" />
                           <span>
@@ -524,7 +524,7 @@ export const DistributorDetailModal: React.FC<DistributorDetailModalProps> = ({
                 onClose();
                 router.push("/cart");
               }}
-              className="px-4 py-2 rounded-xl bg-[#16A765] hover:bg-[#1E1743] text-white font-bold transition-all shadow-sm flex items-center gap-1.5"
+              className="px-4 py-2 rounded-xl bg-[#4F46E5] hover:bg-[#1E1743] text-white font-bold transition-all shadow-sm flex items-center gap-1.5"
             >
               <ShoppingCart className="w-3.5 h-3.5 text-indigo-300" />
               <span>Go to Checkout</span>

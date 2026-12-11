@@ -20,11 +20,6 @@ import {
   Tag,
   DollarSign,
   PackageCheck,
-  Pill,
-  Droplet,
-  Syringe,
-  Package,
-  X,
 } from "lucide-react";
 import { useApp } from "@/lib/context/AppContext";
 import { IMedicine, PackagingUnit } from "@/types/domain";
@@ -53,16 +48,6 @@ export default function InventoryPage() {
   const [isAddBatchOpen, setIsAddBatchOpen] = useState(false);
   const [selectedMedForBatch, setSelectedMedForBatch] = useState<string | undefined>();
   const [reorderSuccessMsg, setReorderSuccessMsg] = useState<string | null>(null);
-
-  // Dosage form → color accent map (for colorful badges in the catalog table)
-  const FORM_STYLE: Record<string, { icon: typeof Pill; chip: string; text: string; dot: string }> = {
-    TABLET: { icon: Pill, chip: "bg-blue-50", text: "text-blue-700", dot: "bg-blue-500" },
-    CAPSULE: { icon: Pill, chip: "bg-purple-50", text: "text-purple-700", dot: "bg-purple-500" },
-    SYRUP: { icon: Droplet, chip: "bg-amber-50", text: "text-amber-700", dot: "bg-amber-500" },
-    INJECTION: { icon: Syringe, chip: "bg-rose-50", text: "text-rose-700", dot: "bg-rose-500" },
-  };
-  const getFormStyle = (form: string) =>
-    FORM_STYLE[form] || { icon: Package, chip: "bg-slate-100", text: "text-slate-600", dot: "bg-slate-400" };
 
   // Expiry Threshold: 90 days (3 months)
   const today = new Date();
@@ -183,32 +168,28 @@ export default function InventoryPage() {
     <div className="space-y-6 animate-in fade-in duration-300">
       
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-[#16A765] via-[#0EA5A4] to-[#0891B2] p-5 rounded-3xl text-white shadow-lg">
-        <div className="flex items-center gap-3.5">
-          <span className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm border border-white/30 flex items-center justify-center shrink-0">
-            <Boxes className="w-6 h-6" />
-          </span>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-white/15 text-white border border-white/25">
-                DGDA Compliant · FEFO Active
-              </span>
-            </div>
-            <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white mt-1">
-              Medicine Database & Stock Control
-            </h1>
-            <p className="text-xs text-white/80">
-              Brand/generic directory, expiry tracking, low-stock alerts & automated reorder suggestions.
-            </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-[#241B52] via-[#2E236C] to-[#4338CA] p-5 rounded-3xl text-white shadow-xl">
+        <div>
+          <div className="flex items-center gap-2">
+            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-indigo-400/20 text-indigo-200 border border-indigo-400/30">
+              Inventory & Lot Warehouse
+            </span>
+            <span className="text-xs text-indigo-100 font-mono">DGDA Compliant • FEFO Active</span>
           </div>
+          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white mt-1">
+            Medicine Database & Stock Control
+          </h1>
+          <p className="text-xs text-indigo-100/80">
+            Brand/generic directory, expiry tracking, near-expiry alerts, automated reorder suggestions, and barcode scanning.
+          </p>
         </div>
 
         <div className="flex items-center gap-2.5 flex-wrap shrink-0">
           <button
             onClick={() => setIsScannerOpen(true)}
-            className="px-4 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs border border-white/25 backdrop-blur-md transition-all flex items-center gap-2"
+            className="px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs border border-white/20 backdrop-blur-md transition-all flex items-center gap-2 hover:scale-102"
           >
-            <Scan className="w-4 h-4" />
+            <Scan className="w-4 h-4 text-indigo-200" />
             <span>Scan Barcode</span>
           </button>
 
@@ -217,7 +198,7 @@ export default function InventoryPage() {
               setSelectedMedForBatch(undefined);
               setIsAddBatchOpen(true);
             }}
-            className="px-4 py-2.5 rounded-2xl bg-[#17233B] hover:bg-[#0F172A] text-white font-black text-xs shadow-md transition-all flex items-center gap-2"
+            className="px-4 py-2.5 rounded-2xl bg-[#4F46E5] hover:bg-[#4338CA] text-white font-black text-xs shadow-md transition-all flex items-center gap-2 hover:scale-102"
           >
             <Plus className="w-4 h-4 stroke-[3]" />
             <span>Inward Batch</span>
@@ -225,107 +206,110 @@ export default function InventoryPage() {
 
           <button
             onClick={() => setIsAddMedicineOpen(true)}
-            className="px-4 py-2.5 rounded-2xl bg-white text-[#087F4D] font-black text-xs shadow-md hover:bg-slate-100 transition-all flex items-center gap-2"
+            className="px-4 py-2.5 rounded-2xl bg-white text-[#241B52] font-black text-xs shadow-md hover:bg-slate-100 transition-all flex items-center gap-2 hover:scale-102"
           >
-            <Plus className="w-4 h-4 stroke-[3]" />
-            <span>Add Medicine</span>
+            <Boxes className="w-4 h-4 text-[#4F46E5]" />
+            <span>+ Add Medicine</span>
           </button>
         </div>
       </div>
 
-      {/* KPI Alert Summary Cards — colorful, click to filter */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <button
+      {/* KPI Alert Summary Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+        <div
           onClick={() => setActiveTab("ALL")}
-          className={`text-left p-4 rounded-2xl border-2 transition-all bg-gradient-to-br from-blue-50 to-blue-100/40 ${
-            activeTab === "ALL" ? "border-blue-500 shadow-md" : "border-blue-200/60 hover:border-blue-300"
+          className={`p-5 rounded-3xl border transition-all cursor-pointer ${
+            activeTab === "ALL"
+              ? "bg-white border-indigo-500 shadow-md ring-2 ring-indigo-500/20"
+              : "bg-white border-slate-200/80 hover:border-slate-300"
           }`}
         >
-          <div className="flex items-center justify-between">
-            <span className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm">
-              <Layers className="w-4.5 h-4.5" />
-            </span>
-            {activeTab === "ALL" && <CheckCircle2 className="w-4 h-4 text-blue-600" />}
-          </div>
-          <div className="text-xl font-black font-mono text-blue-900 mt-2.5">{medicines.length}</div>
-          <div className="text-[10px] font-bold text-blue-500 uppercase tracking-wide">Total SKUs</div>
-          <div className="text-[11px] text-blue-700/70 mt-0.5">{batches.length} active batches</div>
-        </button>
+          <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total SKUs in Catalog</div>
+          <div className="text-2xl font-black font-mono text-slate-900 mt-1">{medicines.length} Medicines</div>
+          <div className="text-[11px] text-slate-500 mt-1">{batches.length} Active Batches Tracked</div>
+        </div>
 
-        <button
+        <div
           onClick={() => setActiveTab("NEAR_EXPIRY")}
-          className={`text-left p-4 rounded-2xl border-2 transition-all bg-gradient-to-br from-amber-50 to-amber-100/40 ${
-            activeTab === "NEAR_EXPIRY" ? "border-amber-500 shadow-md" : "border-amber-200/60 hover:border-amber-300"
+          className={`p-5 rounded-3xl border transition-all cursor-pointer ${
+            activeTab === "NEAR_EXPIRY"
+              ? "bg-amber-50/60 border-amber-500 shadow-md ring-2 ring-amber-500/20"
+              : "bg-white border-slate-200/80 hover:border-amber-300"
           }`}
         >
-          <div className="flex items-center justify-between">
-            <span className="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-sm">
-              <AlertTriangle className="w-4.5 h-4.5" />
-            </span>
-            {activeTab === "NEAR_EXPIRY" && <CheckCircle2 className="w-4 h-4 text-amber-600" />}
+          <div className="text-[10px] font-bold text-amber-700 uppercase tracking-wider flex items-center gap-1">
+            <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
+            <span>Near Expiry Alert (&lt; 90 Days)</span>
           </div>
-          <div className="text-xl font-black font-mono text-amber-900 mt-2.5">{nearExpiryBatches.length}</div>
-          <div className="text-[10px] font-bold text-amber-600 uppercase tracking-wide">Near Expiry (&lt;90d)</div>
-          <div className="text-[11px] text-amber-700/70 mt-0.5">{nearExpiryMedicineIds.size} SKUs need FEFO priority</div>
-        </button>
+          <div className="text-2xl font-black font-mono text-amber-900 mt-1">
+            {nearExpiryBatches.length} Batches
+          </div>
+          <div className="text-[11px] text-amber-700 font-semibold mt-1">
+            {nearExpiryMedicineIds.size} SKUs need priority FEFO dispensing
+          </div>
+        </div>
 
-        <button
+        <div
           onClick={() => setActiveTab("LOW_STOCK")}
-          className={`text-left p-4 rounded-2xl border-2 transition-all bg-gradient-to-br from-rose-50 to-rose-100/40 ${
-            activeTab === "LOW_STOCK" ? "border-rose-500 shadow-md" : "border-rose-200/60 hover:border-rose-300"
+          className={`p-5 rounded-3xl border transition-all cursor-pointer ${
+            activeTab === "LOW_STOCK"
+              ? "bg-rose-50/60 border-rose-500 shadow-md ring-2 ring-rose-500/20"
+              : "bg-white border-slate-200/80 hover:border-rose-300"
           }`}
         >
-          <div className="flex items-center justify-between">
-            <span className="w-9 h-9 rounded-xl bg-rose-500 text-white flex items-center justify-center shrink-0 shadow-sm">
-              <TrendingDown className="w-4.5 h-4.5" />
-            </span>
-            {activeTab === "LOW_STOCK" && <CheckCircle2 className="w-4 h-4 text-rose-600" />}
+          <div className="text-[10px] font-bold text-rose-700 uppercase tracking-wider flex items-center gap-1">
+            <TrendingDown className="w-3.5 h-3.5 text-rose-600" />
+            <span>Low Stock Alert</span>
           </div>
-          <div className="text-xl font-black font-mono text-rose-900 mt-2.5">{lowStockMedicines.length}</div>
-          <div className="text-[10px] font-bold text-rose-600 uppercase tracking-wide">Low Stock Alert</div>
-          <div className="text-[11px] text-rose-700/70 mt-0.5">Below safety threshold (&lt;200 pcs)</div>
-        </button>
+          <div className="text-2xl font-black font-mono text-rose-900 mt-1">
+            {lowStockMedicines.length} SKUs
+          </div>
+          <div className="text-[11px] text-rose-700 font-semibold mt-1">
+            Stock under safety threshold (&lt;200 pcs)
+          </div>
+        </div>
 
-        <button
+        <div
           onClick={() => setActiveTab("REORDER")}
-          className={`text-left p-4 rounded-2xl border-2 transition-all bg-gradient-to-br from-emerald-50 to-emerald-100/40 ${
-            activeTab === "REORDER" ? "border-[#16A765] shadow-md" : "border-emerald-200/60 hover:border-emerald-300"
+          className={`p-5 rounded-3xl border transition-all cursor-pointer ${
+            activeTab === "REORDER"
+              ? "bg-blue-50/60 border-blue-500 shadow-md ring-2 ring-blue-500/20"
+              : "bg-white border-slate-200/80 hover:border-blue-300"
           }`}
         >
-          <div className="flex items-center justify-between">
-            <span className="w-9 h-9 rounded-xl bg-[#16A765] text-white flex items-center justify-center shrink-0 shadow-sm">
-              <RefreshCw className="w-4.5 h-4.5" />
-            </span>
-            {activeTab === "REORDER" && <CheckCircle2 className="w-4 h-4 text-[#16A765]" />}
+          <div className="text-[10px] font-bold text-blue-700 uppercase tracking-wider flex items-center gap-1">
+            <RefreshCw className="w-3.5 h-3.5 text-blue-600" />
+            <span>Reorder Suggestions</span>
           </div>
-          <div className="text-xl font-black font-mono text-emerald-900 mt-2.5">
-            {reorderSuggestions.filter((r) => r.daysOfSupply <= 14).length}
+          <div className="text-2xl font-black font-mono text-blue-900 mt-1">
+            {reorderSuggestions.filter((r) => r.daysOfSupply <= 14).length} Urgent
           </div>
-          <div className="text-[10px] font-bold text-emerald-600 uppercase tracking-wide">Urgent Reorders</div>
-          <div className="text-[11px] text-emerald-700/70 mt-0.5">Predicted from sales run-rate</div>
-        </button>
+          <div className="text-[11px] text-blue-700 font-semibold mt-1">
+            Predicted from daily sales run-rate
+          </div>
+        </div>
       </div>
 
       {/* Success Notification */}
       {reorderSuccessMsg && (
-        <div className="p-4 rounded-2xl bg-[#E8F7EF] border border-[#16A765]/30 text-[#087F4D] text-xs font-bold flex items-center gap-2 animate-in fade-in">
-          <CheckCircle2 className="w-5 h-5 text-[#16A765] shrink-0" />
+        <div className="p-4 rounded-2xl bg-indigo-100 border border-indigo-300 text-indigo-900 text-xs font-bold flex items-center gap-2 animate-in fade-in">
+          <CheckCircle2 className="w-5 h-5 text-indigo-700 shrink-0" />
           <span>{reorderSuccessMsg}</span>
         </div>
       )}
 
       {/* Filter and Tab Controller */}
-      <div className="bg-white rounded-2xl p-3.5 border border-slate-200/90 shadow-sm space-y-3">
+      <div className="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-
+          
           {/* Main Tab Pills */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
             <button
               onClick={() => setActiveTab("ALL")}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
                 activeTab === "ALL"
-                  ? "bg-blue-600 text-white shadow-sm"
-                  : "bg-blue-50 text-blue-700 hover:bg-blue-100"
+                  ? "bg-[#2E236C] text-white shadow-sm"
+                  : "bg-slate-100 text-slate-700 hover:bg-slate-200"
               }`}
             >
               All Medicines ({medicines.length})
@@ -333,34 +317,34 @@ export default function InventoryPage() {
 
             <button
               onClick={() => setActiveTab("NEAR_EXPIRY")}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 ${
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 ${
                 activeTab === "NEAR_EXPIRY"
-                  ? "bg-amber-500 text-white shadow-sm"
-                  : "bg-amber-50 text-amber-700 hover:bg-amber-100"
+                  ? "bg-amber-600 text-white shadow-sm"
+                  : "bg-amber-100 text-amber-900 hover:bg-amber-200"
               }`}
             >
               <AlertTriangle className="w-3.5 h-3.5" />
-              <span>Near Expiry ({nearExpiryBatches.length})</span>
+              <span>Near Expiry Alerts ({nearExpiryBatches.length})</span>
             </button>
 
             <button
               onClick={() => setActiveTab("LOW_STOCK")}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 ${
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 ${
                 activeTab === "LOW_STOCK"
-                  ? "bg-rose-500 text-white shadow-sm"
-                  : "bg-rose-50 text-rose-700 hover:bg-rose-100"
+                  ? "bg-rose-600 text-white shadow-sm"
+                  : "bg-rose-100 text-rose-900 hover:bg-rose-200"
               }`}
             >
               <TrendingDown className="w-3.5 h-3.5" />
-              <span>Low Stock ({lowStockMedicines.length})</span>
+              <span>Low Stock Alerts ({lowStockMedicines.length})</span>
             </button>
 
             <button
               onClick={() => setActiveTab("REORDER")}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 ${
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 ${
                 activeTab === "REORDER"
-                  ? "bg-[#16A765] text-white shadow-sm"
-                  : "bg-[#E8F7EF] text-[#087F4D] hover:bg-[#d7f0e3]"
+                  ? "bg-blue-600 text-white shadow-sm"
+                  : "bg-blue-100 text-blue-900 hover:bg-blue-200"
               }`}
             >
               <RefreshCw className="w-3.5 h-3.5" />
@@ -387,20 +371,15 @@ export default function InventoryPage() {
         </div>
 
         {/* Search Bar */}
-        <div className="flex items-center gap-2 bg-slate-50 rounded-xl px-3 py-2.5">
-          <Search className="w-4 h-4 text-slate-400 shrink-0" />
+        <div className="relative">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Search catalog by Brand, Generic, Formulation, or Manufacturer..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="flex-1 bg-transparent outline-none text-xs font-medium text-slate-900 placeholder:text-slate-400"
+            className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
-          {searchQuery && (
-            <button onClick={() => setSearchQuery("")} className="text-slate-400 hover:text-slate-700 shrink-0">
-              <X className="w-4 h-4" />
-            </button>
-          )}
         </div>
       </div>
 
@@ -408,18 +387,16 @@ export default function InventoryPage() {
       {/* TAB 1: REORDER SUGGESTIONS ENGINE VIEW                              */}
       {/* =================================================================== */}
       {activeTab === "REORDER" ? (
-        <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm space-y-4">
+        <div className="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-            <div className="flex items-center gap-2.5">
-              <span className="w-9 h-9 rounded-xl bg-[#E8F7EF] text-[#16A765] flex items-center justify-center shrink-0">
-                <RefreshCw className="w-4.5 h-4.5" />
-              </span>
-              <div>
-                <h3 className="font-black text-sm text-slate-900">Automated Reorder Suggestions Engine</h3>
-                <p className="text-[11px] text-slate-500">
-                  Calculated from 7-day sales velocity and stock depletion rates.
-                </p>
-              </div>
+            <div>
+              <h3 className="font-black text-base text-slate-900 flex items-center gap-2">
+                <RefreshCw className="w-4 h-4 text-blue-600" />
+                <span>Automated Reorder Suggestions Engine</span>
+              </h3>
+              <p className="text-xs text-slate-500">
+                Calculated based on 7-day sales velocity and stock depletion rates. Direct order generation to company MRs.
+              </p>
             </div>
           </div>
 
@@ -443,13 +420,8 @@ export default function InventoryPage() {
                   const isModerate = sug.daysOfSupply <= 15 && !isUrgent;
 
                   return (
-                    <tr
-                      key={sug.medicine.id}
-                      className={`hover:bg-slate-50/80 transition-colors border-l-4 ${
-                        isUrgent ? "border-l-rose-400" : isModerate ? "border-l-amber-400" : "border-l-transparent"
-                      }`}
-                    >
-                      <td className="py-3 pl-2">
+                    <tr key={sug.medicine.id} className="hover:bg-slate-50/80 transition-colors">
+                      <td className="py-3">
                         <span className="font-bold text-slate-900 block">{sug.medicine.brandName}</span>
                         <span className="text-[10px] text-slate-400">{sug.medicine.genericName} ({sug.medicine.strength})</span>
                       </td>
@@ -470,14 +442,14 @@ export default function InventoryPage() {
                               ? "bg-rose-100 text-rose-800"
                               : isModerate
                               ? "bg-amber-100 text-amber-800"
-                              : "bg-[#E8F7EF] text-[#087F4D]"
+                              : "bg-indigo-100 text-indigo-800"
                           }`}
                         >
                           {sug.daysOfSupply} Days Left
                         </span>
                       </td>
                       <td className="py-3">
-                        <strong className="font-mono text-[#087F4D] text-sm">
+                        <strong className="font-mono text-blue-700 text-sm">
                           {sug.suggestedBoxes} Boxes
                         </strong>
                         <span className="text-[10px] text-slate-400 block">
@@ -490,7 +462,7 @@ export default function InventoryPage() {
                       <td className="py-3 text-right">
                         <button
                           onClick={() => handleCreateReorderToDistributor(sug)}
-                          className="px-3 py-1.5 rounded-xl bg-[#16A765] hover:bg-[#087F4D] text-white font-bold text-[11px] shadow-sm transition-all flex items-center gap-1 ml-auto"
+                          className="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-[11px] shadow-sm transition-all flex items-center gap-1 ml-auto"
                         >
                           <ShoppingCart className="w-3.5 h-3.5" />
                           <span>Order Now</span>
@@ -507,12 +479,12 @@ export default function InventoryPage() {
         /* =================================================================== */
         /* TAB 2, 3, 4: MEDICINE DIRECTORY & BATCH LOTS TABLE                  */
         /* =================================================================== */
-        <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm space-y-4">
+        <div className="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm space-y-4">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-slate-200 text-slate-400 uppercase text-[10px] font-bold">
-                  <th className="pb-3 pl-2">Medicine & Strength</th>
+                  <th className="pb-3">Medicine & Strength</th>
                   <th className="pb-3">Generic Name</th>
                   <th className="pb-3">Company</th>
                   <th className="pb-3">Form</th>
@@ -524,21 +496,11 @@ export default function InventoryPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 font-medium">
-                {filteredMedicines.length === 0 && (
-                  <tr>
-                    <td colSpan={9} className="py-10 text-center text-slate-400">
-                      No medicines match this filter.
-                    </td>
-                  </tr>
-                )}
                 {filteredMedicines.map((med) => {
                   const medBatches = batches.filter((b) => b.medicineId === med.id);
                   const totalUnits = medBatches.reduce((acc, b) => acc + b.availableLooseUnits, 0);
                   const boxPieces = med.piecesPerStrip * med.stripsPerBox;
                   const availableBoxes = (totalUnits / boxPieces).toFixed(1);
-                  const isOutOfStock = totalUnits <= 0;
-                  const isLowStock = totalUnits < 200 && !isOutOfStock;
-                  const formStyle = getFormStyle(med.dosageForm);
 
                   // Check nearest expiring batch
                   const sortedBatches = [...medBatches].sort(
@@ -552,15 +514,10 @@ export default function InventoryPage() {
                     : 999;
 
                   return (
-                    <tr
-                      key={med.id}
-                      className={`hover:bg-slate-50/80 transition-colors border-l-4 ${
-                        isOutOfStock ? "border-l-rose-400" : isLowStock ? "border-l-amber-400" : "border-l-transparent"
-                      }`}
-                    >
-                      <td className="py-3 pl-2">
+                    <tr key={med.id} className="hover:bg-slate-50/80 transition-colors">
+                      <td className="py-3">
                         <span className="font-bold text-slate-900 block">{med.brandName}</span>
-                        <span className="text-[10px] font-mono text-[#087F4D] bg-[#E8F7EF] px-1.5 py-0.5 rounded inline-block mt-0.5">
+                        <span className="text-[10px] font-mono text-indigo-800 bg-indigo-50 px-1.5 py-0.5 rounded inline-block mt-0.5">
                           {med.strength}
                         </span>
                       </td>
@@ -572,8 +529,7 @@ export default function InventoryPage() {
                       <td className="py-3 text-slate-600">{med.manufacturer}</td>
 
                       <td className="py-3">
-                        <span className={`px-2 py-0.5 rounded-md ${formStyle.chip} ${formStyle.text} text-[10px] font-bold flex items-center gap-1 w-fit`}>
-                          <formStyle.icon className="w-3 h-3" />
+                        <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-bold">
                           {med.dosageForm}
                         </span>
                       </td>
@@ -583,7 +539,7 @@ export default function InventoryPage() {
                         <span className="text-[10px] text-slate-400 font-normal"> / pcs</span>
                       </td>
 
-                      <td className="py-3 font-mono font-bold text-blue-700">
+                      <td className="py-3 font-mono font-bold text-indigo-700">
                         ৳{med.mrpPerPiece.toFixed(2)}
                         <span className="text-[10px] text-slate-400 font-normal"> / pcs</span>
                       </td>
@@ -611,11 +567,7 @@ export default function InventoryPage() {
                       </td>
 
                       <td className="py-3">
-                        <div
-                          className={`font-mono font-black ${
-                            isOutOfStock ? "text-rose-600" : isLowStock ? "text-amber-600" : "text-slate-900"
-                          }`}
-                        >
+                        <div className="font-mono font-black text-slate-900">
                           {totalUnits} pcs
                         </div>
                         <span className="text-[10px] text-slate-400">
@@ -638,7 +590,7 @@ export default function InventoryPage() {
 
                           <Link
                             href={`/pos`}
-                            className="px-2.5 py-1.5 rounded-xl bg-[#16A765] hover:bg-[#087F4D] text-white text-[11px] font-bold shadow-sm transition-all"
+                            className="px-2.5 py-1.5 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-[11px] font-bold shadow-sm transition-all"
                             title="Sell in POS"
                           >
                             POS

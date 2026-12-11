@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requirePermission, enforceTenantBoundary } from "@/lib/auth/guards";
+import { requirePermission, resolvePharmacyScope } from "@/lib/auth/guards";
 import { Permission } from "@/lib/auth/rbac";
 import { initialPharmacies } from "@/lib/mockDb";
 
@@ -16,15 +16,9 @@ export async function GET(req: NextRequest) {
 
     // 2. Multi-tenant target isolation
     const url = new URL(req.url);
-    const targetPharmacyId = url.searchParams.get("pharmacyId") || user.pharmacyId || "pharm-01";
-
-    const tenantCheck = enforceTenantBoundary(user, { pharmacyId: targetPharmacyId });
-    if (!tenantCheck.isAllowed) {
-      return NextResponse.json(
-        { success: false, error: tenantCheck.error, code: "TENANT_VIOLATION" },
-        { status: 403 }
-      );
-    }
+    const scope = resolvePharmacyScope(user, url.searchParams.get("pharmacyId"));
+    if ("errorResponse" in scope) return scope.errorResponse;
+    const targetPharmacyId = scope.pharmacyId;
 
     const pharmacy = initialPharmacies.find((p) => p.id === targetPharmacyId);
     if (!pharmacy) {

@@ -124,7 +124,7 @@ export const DocumentUploadBox: React.FC<DocumentUploadBoxProps> = ({
         // Uploaded Preview Card
         <div className="p-3 bg-indigo-50/40 rounded-xl border border-indigo-200 flex items-center justify-between gap-3 animate-in fade-in">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-lg bg-[#16A765] text-white flex items-center justify-center shrink-0 shadow-xs font-bold">
+            <div className="w-9 h-9 rounded-lg bg-[#4F46E5] text-white flex items-center justify-center shrink-0 shadow-xs font-bold">
               {currentDoc.mimeType === "application/pdf" ? (
                 <FileText className="w-5 h-5" />
               ) : (
@@ -146,7 +146,7 @@ export const DocumentUploadBox: React.FC<DocumentUploadBoxProps> = ({
               <button
                 type="button"
                 onClick={() => setShowPreviewModal(true)}
-                className="p-1.5 rounded-lg text-slate-600 hover:text-[#16A765] hover:bg-white border border-transparent hover:border-slate-200 transition-all"
+                className="p-1.5 rounded-lg text-slate-600 hover:text-[#4F46E5] hover:bg-white border border-transparent hover:border-slate-200 transition-all"
                 title="Preview image"
               >
                 <Eye className="w-4 h-4" />
@@ -171,16 +171,16 @@ export const DocumentUploadBox: React.FC<DocumentUploadBoxProps> = ({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-indigo-400 text-xs font-bold text-slate-800 hover:text-[#16A765] flex items-center gap-1.5 shadow-2xs transition-all active:scale-95"
+              className="px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-indigo-400 text-xs font-bold text-slate-800 hover:text-[#4F46E5] flex items-center gap-1.5 shadow-2xs transition-all active:scale-95"
             >
-              <Upload className="w-3.5 h-3.5 text-[#16A765]" />
+              <Upload className="w-3.5 h-3.5 text-[#4F46E5]" />
               <span>Browse File</span>
             </button>
 
             <button
               type="button"
               onClick={() => cameraInputRef.current?.click()}
-              className="px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-indigo-400 text-xs font-bold text-slate-800 hover:text-[#16A765] flex items-center gap-1.5 shadow-2xs transition-all active:scale-95"
+              className="px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-indigo-400 text-xs font-bold text-slate-800 hover:text-[#4F46E5] flex items-center gap-1.5 shadow-2xs transition-all active:scale-95"
             >
               <Camera className="w-3.5 h-3.5 text-[#FB923C]" />
               <span>Camera Capture</span>

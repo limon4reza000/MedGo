@@ -110,7 +110,7 @@ export default function ReportsPage() {
   // Company Sales Breakdown (Pie Chart Data)
   const companySalesData = useMemo(() => {
     const palette = [
-      "#16A765", "#3B82F6", "#8B5CF6", "#F59E0B", "#EF4444", "#06B6D4"
+      "#4F46E5", "#3B82F6", "#8B5CF6", "#F59E0B", "#EF4444", "#06B6D4"
     ];
 
     const distribution = [
@@ -174,7 +174,7 @@ export default function ReportsPage() {
     <div className="space-y-6 animate-in fade-in duration-300">
       
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-[#087F4D] via-[#087F4D] to-[#087F4D] p-5 rounded-3xl text-white shadow-xl">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-[#241B52] via-[#2E236C] to-[#4338CA] p-5 rounded-3xl text-white shadow-xl">
         <div>
           <div className="flex items-center gap-2">
             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-indigo-400/20 text-indigo-200 border border-indigo-400/30">
@@ -201,7 +201,7 @@ export default function ReportsPage() {
 
           <button
             onClick={handlePrintPdf}
-            className="px-4 py-2.5 rounded-2xl bg-[#16A765] hover:bg-[#087F4D] text-white font-black text-xs shadow-md transition-all flex items-center gap-2 hover:scale-102"
+            className="px-4 py-2.5 rounded-2xl bg-[#4F46E5] hover:bg-[#4338CA] text-white font-black text-xs shadow-md transition-all flex items-center gap-2 hover:scale-102"
           >
             <Printer className="w-4 h-4" />
             <span>Print Report (PDF)</span>
@@ -296,7 +296,7 @@ export default function ReportsPage() {
         </div>
 
         {/* Net Profit */}
-        <div className="bg-gradient-to-br from-[#087F4D] via-[#087F4D] to-[#087F4D] text-white rounded-3xl p-5 shadow-lg">
+        <div className="bg-gradient-to-br from-[#241B52] via-[#2E236C] to-[#4338CA] text-white rounded-3xl p-5 shadow-lg">
           <div className="text-[10px] font-bold text-indigo-200 uppercase tracking-wider">Net Profit (Final)</div>
           <div className="text-xl sm:text-2xl font-black font-mono text-white mt-1">
             ৳{netProfit.toLocaleString("en-BD", { minimumFractionDigits: 2 })}
@@ -340,8 +340,8 @@ export default function ReportsPage() {
           <svg className="w-full h-full overflow-visible" viewBox="0 0 800 200" preserveAspectRatio="none">
             <defs>
               <linearGradient id="revenueFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#16A765" stopOpacity="0.25" />
-                <stop offset="100%" stopColor="#16A765" stopOpacity="0.0" />
+                <stop offset="0%" stopColor="#4F46E5" stopOpacity="0.25" />
+                <stop offset="100%" stopColor="#4F46E5" stopOpacity="0.0" />
               </linearGradient>
             </defs>
 
@@ -372,7 +372,7 @@ export default function ReportsPage() {
                 })
                 .join(" ")}
               fill="none"
-              stroke="#16A765"
+              stroke="#4F46E5"
               strokeWidth="3.5"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -405,7 +405,7 @@ export default function ReportsPage() {
                   cy={y}
                   r="4.5"
                   fill="#FFFFFF"
-                  stroke="#16A765"
+                  stroke="#4F46E5"
                   strokeWidth="3"
                   className="hover:r-6 transition-all cursor-pointer"
                 />

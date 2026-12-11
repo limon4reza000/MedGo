@@ -1,5 +1,40 @@
 import { UserRole } from "@/types/domain";
+import { hashPassword } from "./password";
 export { UserRole };
+
+/**
+ * Canonical 4-role model for the B2B platform (SUPER_ADMIN, PHARMACY_OWNER,
+ * COMPANY_ADMIN, DEPOT_MANAGER). `types/domain.ts`'s `UserRole` enum still
+ * carries 8 legacy values because dashboards/components key off them (that
+ * UI-facing consolidation is deferred to Phase 5 per the agreed roadmap in
+ * docs/IMPLEMENTATION_AUDIT.md) — this mapping is the single authoritative
+ * place authorization decisions reconcile every legacy role to one of the 4.
+ */
+export enum CanonicalRole {
+  SUPER_ADMIN = "SUPER_ADMIN",
+  PHARMACY_OWNER = "PHARMACY_OWNER",
+  COMPANY_ADMIN = "COMPANY_ADMIN",
+  DEPOT_MANAGER = "DEPOT_MANAGER",
+}
+
+export function toCanonicalRole(role: UserRole): CanonicalRole {
+  switch (role) {
+    case UserRole.ADMIN:
+    case UserRole.SUPER_ADMIN:
+      return CanonicalRole.SUPER_ADMIN;
+    case UserRole.PHARMACY_OWNER:
+    case UserRole.RETAIL_PHARMACY:
+      return CanonicalRole.PHARMACY_OWNER;
+    case UserRole.PHARMA_COMPANY:
+    case UserRole.SALES_REP: // MPO is company-scoped; no canonical equivalent — bucketed with its company
+      return CanonicalRole.COMPANY_ADMIN;
+    case UserRole.DISTRIBUTOR:
+    case UserRole.DEPOT_MANAGER:
+      return CanonicalRole.DEPOT_MANAGER;
+    default:
+      return CanonicalRole.PHARMACY_OWNER;
+  }
+}
 
 export enum Permission {
   VIEW_CATALOG = "VIEW_CATALOG",
@@ -233,3 +268,20 @@ export const SEED_USERS: IAuthUser[] = [
     isVerified: true,
   },
 ];
+
+/**
+ * Demo-only credential store for the seed accounts above. Real persistence
+ * (Prisma `User.passwordHash`) lands in Phase 2 alongside registration;
+ * until then this is the single source of truth `login` checks against.
+ * Every seed account shares the same development password, documented here
+ * and in the Phase 1 report — this is local/demo data, never production
+ * credentials.
+ */
+const DEMO_PASSWORD = "MedGo@2026";
+export const SEED_CREDENTIALS: Record<string, string> = SEED_USERS.reduce(
+  (acc, u) => {
+    acc[u.id] = hashPassword(DEMO_PASSWORD);
+    return acc;
+  },
+  {} as Record<string, string>
+);

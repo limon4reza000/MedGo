@@ -153,17 +153,17 @@ export const MobileDrawer: React.FC = () => {
       <div className="relative w-full max-w-xs sm:max-w-sm bg-white h-full shadow-2xl flex flex-col z-50 text-slate-900 animate-in slide-in-from-left duration-250">
         
         {/* Header with User and Pharmacy Info */}
-        <div className="p-4 bg-gradient-to-b from-[#087F4D] to-[#087F4D] text-white">
+        <div className="p-4 bg-gradient-to-b from-[#014232] to-[#4338CA] text-white">
           <div className="flex items-center justify-between pb-3 border-b border-indigo-600/30">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-indigo-400 flex items-center justify-center text-[#087F4D] font-bold">
+              <div className="w-8 h-8 rounded-lg bg-indigo-400 flex items-center justify-center text-[#241B52] font-bold">
                 <Package className="w-5 h-5" />
               </div>
               <span className="font-black text-lg tracking-tight">MedSupply<span className="text-indigo-300">BD</span></span>
             </div>
             <button
               onClick={closeDrawer}
-              className="p-1.5 rounded-lg text-indigo-200 hover:text-white hover:bg-[#087F4D]/60 transition-colors"
+              className="p-1.5 rounded-lg text-indigo-200 hover:text-white hover:bg-[#4338CA]/60 transition-colors"
             >
               <X className="w-5 h-5" />
             </button>
@@ -206,7 +206,7 @@ export const MobileDrawer: React.FC = () => {
                       onClick={closeDrawer}
                       className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all ${
                         isActive
-                          ? "bg-indigo-50 text-[#087F4D] font-bold border border-indigo-200 shadow-sm"
+                          ? "bg-indigo-50 text-[#241B52] font-bold border border-indigo-200 shadow-sm"
                           : item.highlight
                           ? "bg-teal-50/70 text-teal-900 hover:bg-teal-100/70 border border-teal-200/60"
                           : "text-slate-700 hover:bg-slate-100 hover:text-slate-900"
@@ -226,7 +226,7 @@ export const MobileDrawer: React.FC = () => {
                       </div>
                       <div className="flex items-center gap-1.5">
                         {item.badge && (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#16A765] text-white">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#4F46E5] text-white">
                             {item.badge}
                           </span>
                         )}
@@ -245,7 +245,7 @@ export const MobileDrawer: React.FC = () => {
           {/* Language Toggle Button */}
           <button
             onClick={toggleLanguage}
-            className="flex items-center justify-between w-full px-3 py-2.5 rounded-xl bg-white hover:bg-indigo-50 text-slate-700 hover:text-[#087F4D] text-xs font-bold transition-all border border-slate-200 hover:border-indigo-300 shadow-sm group"
+            className="flex items-center justify-between w-full px-3 py-2.5 rounded-xl bg-white hover:bg-indigo-50 text-slate-700 hover:text-[#241B52] text-xs font-bold transition-all border border-slate-200 hover:border-indigo-300 shadow-sm group"
             title={`Switch to ${language === "en" ? "Bangla" : "English"}`}
           >
             <div className="flex items-center gap-2">
