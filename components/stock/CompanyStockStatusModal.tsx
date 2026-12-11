@@ -115,7 +115,7 @@ export const CompanyStockStatusModal: React.FC<CompanyStockStatusModalProps> = (
         {/* Header */}
         <div className="p-4 sm:p-5 bg-gradient-to-r from-teal-50 via-sky-50 to-emerald-50 border-b border-teal-100/60 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#139485] flex items-center justify-center text-white shadow-md">
+            <div className="w-10 h-10 rounded-2xl bg-[#16A765] flex items-center justify-center text-white shadow-md">
               <Warehouse className="w-5 h-5 stroke-[2.2]" />
             </div>
             <div>
@@ -148,13 +148,13 @@ export const CompanyStockStatusModal: React.FC<CompanyStockStatusModalProps> = (
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && fetchStock()}
-                className="w-full pl-9 pr-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:outline-hidden focus:ring-2 focus:ring-[#139485]"
+                className="w-full pl-9 pr-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:outline-hidden focus:ring-2 focus:ring-[#16A765]"
               />
             </div>
             <button
               type="button"
               onClick={fetchStock}
-              className="px-3 py-1.5 rounded-xl bg-[#139485] text-white text-xs font-bold flex items-center gap-1 shadow-xs"
+              className="px-3 py-1.5 rounded-xl bg-[#16A765] text-white text-xs font-bold flex items-center gap-1 shadow-xs"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>Search</span>
@@ -173,7 +173,7 @@ export const CompanyStockStatusModal: React.FC<CompanyStockStatusModalProps> = (
                   onClick={() => setSelectedCompany(comp)}
                   className={`px-2.5 py-1 rounded-lg font-bold text-[11px] whitespace-nowrap transition-all ${
                     isSelected
-                      ? "bg-[#139485] text-white shadow-xs"
+                      ? "bg-[#16A765] text-white shadow-xs"
                       : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100"
                   }`}
                 >
@@ -211,7 +211,7 @@ export const CompanyStockStatusModal: React.FC<CompanyStockStatusModalProps> = (
         <div className="p-4 overflow-y-auto space-y-3 flex-1">
           {isLoading ? (
             <div className="py-12 flex flex-col items-center justify-center gap-2 text-slate-400">
-              <div className="w-7 h-7 border-3 border-[#139485] border-t-transparent rounded-full animate-spin" />
+              <div className="w-7 h-7 border-3 border-[#16A765] border-t-transparent rounded-full animate-spin" />
               <span className="text-xs font-semibold">Scanning central depot warehouses...</span>
             </div>
           ) : items.length === 0 ? (
@@ -281,7 +281,7 @@ export const CompanyStockStatusModal: React.FC<CompanyStockStatusModalProps> = (
                         className={`px-3 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 transition-all shadow-xs active:scale-95 ${
                           isAdded
                             ? "bg-emerald-600 text-white"
-                            : "bg-[#139485] hover:bg-teal-700 text-white"
+                            : "bg-[#16A765] hover:bg-teal-700 text-white"
                         }`}
                       >
                         {isAdded ? (

@@ -216,7 +216,7 @@ export const BarcodeScannerModal: React.FC<BarcodeScannerModalProps> = ({
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     onClick={() => handleApplyStockUpdate("ADD")}
-                    className="py-2 px-3 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-bold transition-colors flex items-center justify-center gap-1"
+                    className="py-2 px-3 rounded-xl bg-[#16A765] hover:bg-[#087F4D] text-white text-xs font-bold transition-colors flex items-center justify-center gap-1"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Inward +{adjustmentAmount}</span>

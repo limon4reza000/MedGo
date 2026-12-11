@@ -117,7 +117,7 @@ export const LiveTrackingModal: React.FC<LiveTrackingModalProps> = ({
 
               <a
                 href={`tel:${vehicle.driverPhone}`}
-                className="px-3 py-1.5 rounded-xl bg-[#4F46E5] hover:bg-indigo-600 text-white font-bold text-xs transition-all shadow-xs flex items-center gap-1.5"
+                className="px-3 py-1.5 rounded-xl bg-[#16A765] hover:bg-indigo-600 text-white font-bold text-xs transition-all shadow-xs flex items-center gap-1.5"
               >
                 <Phone className="w-3.5 h-3.5" />
                 <span>Call Driver</span>
@@ -150,7 +150,7 @@ export const LiveTrackingModal: React.FC<LiveTrackingModalProps> = ({
                 onFocusOnMap(vehicle.currentLatitude, vehicle.currentLongitude);
                 onClose();
               }}
-              className="px-3 py-1.5 rounded-xl bg-[#4F46E5] hover:bg-[#1E1743] text-white font-bold text-xs flex items-center gap-1.5 shadow-xs"
+              className="px-3 py-1.5 rounded-xl bg-[#16A765] hover:bg-[#1E1743] text-white font-bold text-xs flex items-center gap-1.5 shadow-xs"
             >
               <Navigation className="w-3 h-3 text-indigo-300" />
               <span>Locate on Map</span>

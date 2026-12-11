@@ -203,7 +203,7 @@ export default function SettingsPage() {
 
       {/* Global Toast Alert */}
       {isSaved && (
-        <div className="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-300 text-[#241B52] text-xs font-bold flex items-center gap-2.5 shadow-lg animate-in slide-in-from-top">
+        <div className="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-300 text-[#087F4D] text-xs font-bold flex items-center gap-2.5 shadow-lg animate-in slide-in-from-top">
           <CheckCircle2 className="w-5 h-5 text-indigo-700 shrink-0" />
           <span>{savedMessage}</span>
         </div>
@@ -231,7 +231,7 @@ export default function SettingsPage() {
                   }}
                   className={`w-full text-left p-3 rounded-xl transition-all flex items-start gap-3 group ${
                     isCurrent
-                      ? "bg-[#4F46E5] text-white shadow-md font-bold"
+                      ? "bg-[#16A765] text-white shadow-md font-bold"
                       : "hover:bg-indigo-50/70 text-slate-700"
                   }`}
                 >
@@ -307,7 +307,7 @@ export default function SettingsPage() {
                   <button
                     onClick={() => setTwoFactorAuth(!twoFactorAuth)}
                     className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                      twoFactorAuth ? "bg-[#4338CA] text-white" : "bg-slate-200 text-slate-700"
+                      twoFactorAuth ? "bg-[#087F4D] text-white" : "bg-slate-200 text-slate-700"
                     }`}
                   >
                     {twoFactorAuth ? "ENABLED" : "DISABLED"}
@@ -347,7 +347,7 @@ export default function SettingsPage() {
 
               <button
                 onClick={() => handleSave("Account security settings updated!")}
-                className="px-6 py-2.5 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-bold shadow-md flex items-center gap-2"
+                className="px-6 py-2.5 rounded-xl bg-[#16A765] hover:bg-[#087F4D] text-white text-xs font-bold shadow-md flex items-center gap-2"
               >
                 <CheckCircle2 className="w-4 h-4" />
                 <span>Save Account Settings</span>
@@ -436,7 +436,7 @@ export default function SettingsPage() {
 
               <button
                 onClick={() => handleSave("Pharmacy organization profile saved!")}
-                className="px-6 py-2.5 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-bold shadow-md flex items-center gap-2"
+                className="px-6 py-2.5 rounded-xl bg-[#16A765] hover:bg-[#087F4D] text-white text-xs font-bold shadow-md flex items-center gap-2"
               >
                 <CheckCircle2 className="w-4 h-4" />
                 <span>Save Organization Details</span>
@@ -495,7 +495,7 @@ export default function SettingsPage() {
 
               <button
                 onClick={() => handleSave("Procurement preferences saved!")}
-                className="px-6 py-2.5 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-bold shadow-md flex items-center gap-2"
+                className="px-6 py-2.5 rounded-xl bg-[#16A765] hover:bg-[#087F4D] text-white text-xs font-bold shadow-md flex items-center gap-2"
               >
                 <CheckCircle2 className="w-4 h-4" />
                 <span>Save Procurement Rules</span>
@@ -519,7 +519,7 @@ export default function SettingsPage() {
               <div className="space-y-4 text-xs">
                 <div className="p-4 rounded-xl bg-indigo-50/70 border border-indigo-200 flex items-center justify-between">
                   <div>
-                    <div className="font-bold text-[#241B52] flex items-center gap-1.5">
+                    <div className="font-bold text-[#087F4D] flex items-center gap-1.5">
                       <ShieldCheck className="w-4 h-4 text-indigo-700" />
                       <span>Enforce Strict FEFO Allocation Engine</span>
                     </div>
@@ -555,7 +555,7 @@ export default function SettingsPage() {
 
               <button
                 onClick={() => handleSave("FEFO inventory policies updated!")}
-                className="px-6 py-2.5 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-bold shadow-md flex items-center gap-2"
+                className="px-6 py-2.5 rounded-xl bg-[#16A765] hover:bg-[#087F4D] text-white text-xs font-bold shadow-md flex items-center gap-2"
               >
                 <CheckCircle2 className="w-4 h-4" />
                 <span>Save Inventory Rules</span>
@@ -592,7 +592,7 @@ export default function SettingsPage() {
 
               <button
                 onClick={() => handleSave("Finance preferences updated!")}
-                className="px-6 py-2.5 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-bold shadow-md flex items-center gap-2"
+                className="px-6 py-2.5 rounded-xl bg-[#16A765] hover:bg-[#087F4D] text-white text-xs font-bold shadow-md flex items-center gap-2"
               >
                 <CheckCircle2 className="w-4 h-4" />
                 <span>Save Finance Settings</span>
@@ -649,7 +649,7 @@ export default function SettingsPage() {
 
               <button
                 onClick={() => handleSave("AI Engine configurations updated!")}
-                className="px-6 py-2.5 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-bold shadow-md flex items-center gap-2"
+                className="px-6 py-2.5 rounded-xl bg-[#16A765] hover:bg-[#087F4D] text-white text-xs font-bold shadow-md flex items-center gap-2"
               >
                 <CheckCircle2 className="w-4 h-4" />
                 <span>Save AI Engine Settings</span>
@@ -700,7 +700,7 @@ export default function SettingsPage() {
 
               <button
                 onClick={() => handleSave("Notification alerts preferences saved!")}
-                className="px-6 py-2.5 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-bold shadow-md flex items-center gap-2"
+                className="px-6 py-2.5 rounded-xl bg-[#16A765] hover:bg-[#087F4D] text-white text-xs font-bold shadow-md flex items-center gap-2"
               >
                 <CheckCircle2 className="w-4 h-4" />
                 <span>Save Notification Settings</span>
@@ -750,7 +750,7 @@ export default function SettingsPage() {
 
               <button
                 onClick={() => handleSave("Appearance settings saved!")}
-                className="px-6 py-2.5 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-bold shadow-md flex items-center gap-2"
+                className="px-6 py-2.5 rounded-xl bg-[#16A765] hover:bg-[#087F4D] text-white text-xs font-bold shadow-md flex items-center gap-2"
               >
                 <CheckCircle2 className="w-4 h-4" />
                 <span>Save Appearance</span>
@@ -801,7 +801,7 @@ export default function SettingsPage() {
 
               <button
                 onClick={() => handleSave("Integration configurations saved!")}
-                className="px-6 py-2.5 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-bold shadow-md flex items-center gap-2"
+                className="px-6 py-2.5 rounded-xl bg-[#16A765] hover:bg-[#087F4D] text-white text-xs font-bold shadow-md flex items-center gap-2"
               >
                 <CheckCircle2 className="w-4 h-4" />
                 <span>Save Integrations</span>
@@ -874,7 +874,7 @@ export default function SettingsPage() {
 
               <button
                 onClick={() => handleSave("Audit log report generated!")}
-                className="px-6 py-2.5 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-bold shadow-md flex items-center gap-2"
+                className="px-6 py-2.5 rounded-xl bg-[#16A765] hover:bg-[#087F4D] text-white text-xs font-bold shadow-md flex items-center gap-2"
               >
                 <CheckCircle2 className="w-4 h-4" />
                 <span>Save Audit Log Preferences</span>
@@ -925,7 +925,7 @@ export default function SettingsPage() {
                       URL.revokeObjectURL(url);
                       handleSave("Database backup JSON downloaded successfully!");
                     }}
-                    className="px-4 py-2.5 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white font-bold flex items-center justify-center gap-2 shadow-sm"
+                    className="px-4 py-2.5 rounded-xl bg-[#16A765] hover:bg-[#087F4D] text-white font-bold flex items-center justify-center gap-2 shadow-sm"
                   >
                     <Download className="w-4 h-4" />
                     <span>Download JSON Backup</span>

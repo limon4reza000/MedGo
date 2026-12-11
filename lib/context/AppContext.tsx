@@ -133,6 +133,7 @@ interface AppContextType {
   selectedPharmacyId: string;
   currentPharmacy: IPharmacy;
   orders: AppOrder[];
+  updateOrderStatus: (orderId: string, status: OrderStatus) => void;
   ledgerEntries: LedgerEntry[];
   notifications: AppNotification[];
   currentUser: {
@@ -350,7 +351,7 @@ const initialNotificationsSeed: AppNotification[] = [
     message: "Napa Extra Batch BN-2024-NAPA-01 expires in 53 days. Prioritize dispensing.",
     type: "EXPIRY",
     timestamp: "10 mins ago",
-    isRead: false,
+    isRead: true,
     link: "/inventory/batches",
   },
   {
@@ -359,7 +360,7 @@ const initialNotificationsSeed: AppNotification[] = [
     message: "Zimax 500 has only 120 pieces remaining. Reorder suggested.",
     type: "STOCK",
     timestamp: "1 hour ago",
-    isRead: false,
+    isRead: true,
     link: "/inventory",
   },
   {
@@ -368,7 +369,7 @@ const initialNotificationsSeed: AppNotification[] = [
     message: "Al-Amin Hossain has an outstanding balance of ৳8,400 overdue.",
     type: "DUE",
     timestamp: "3 hours ago",
-    isRead: false,
+    isRead: true,
     link: "/customer-due",
   },
   {
@@ -377,7 +378,7 @@ const initialNotificationsSeed: AppNotification[] = [
     message: "Habibur Rahman submitted a sick leave request for Oct 12-13.",
     type: "LEAVE",
     timestamp: "5 hours ago",
-    isRead: false,
+    isRead: true,
     link: "/employees",
   },
 ];
@@ -537,9 +538,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const [currentUser, setCurrentUser] = useState(DEMO_PERSONAS[UserRole.PHARMACY_OWNER]);
 
   // Cart State (B2B Procurement)
-  const [cart, setCart] = useState<CartItem[]>([
-    { medicineId: "med-01", orderedUnit: PackagingUnit.BOX, orderedQty: 2 },
-  ]);
+  const [cart, setCart] = useState<CartItem[]>([]);
 
   // Modals & Navigation
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -1288,6 +1287,10 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     }
   };
 
+  const updateOrderStatus = (orderId: string, status: OrderStatus) => {
+    setOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, status } : o)));
+  };
+
   const markNotificationRead = (id: string) => {
     setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, isRead: true } : n)));
   };
@@ -1376,6 +1379,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         selectedPharmacyId,
         currentPharmacy,
         orders,
+        updateOrderStatus,
         ledgerEntries,
         notifications,
         currentUser,

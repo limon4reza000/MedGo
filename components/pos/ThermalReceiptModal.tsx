@@ -105,7 +105,7 @@ export const ThermalReceiptModal: React.FC<ThermalReceiptModalProps> = ({ sale, 
         <div className="p-3 bg-slate-100 border-b border-slate-200 flex items-center justify-between gap-2 shrink-0 print:hidden">
           <button
             onClick={handlePrint}
-            className="flex-1 py-2 px-3 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition-all"
+            className="flex-1 py-2 px-3 rounded-xl bg-[#16A765] hover:bg-[#087F4D] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition-all"
           >
             <Printer className="w-4 h-4" />
             <span>Print Receipt</span>

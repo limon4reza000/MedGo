@@ -84,7 +84,7 @@ export default function MyOrdersPage() {
                 onClick={() => setSelectedTab(tab.id)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 ${
                   selectedTab === tab.id
-                    ? "bg-[#4F46E5] text-white shadow-sm"
+                    ? "bg-[#16A765] text-white shadow-sm"
                     : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                 }`}
               >
@@ -175,7 +175,7 @@ export default function MyOrdersPage() {
 
                     <Link
                       href={`/orders/${order.id}`}
-                      className="px-4 py-2 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm"
+                      className="px-4 py-2 rounded-xl bg-[#16A765] hover:bg-[#087F4D] text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm"
                     >
                       <span>Order Timeline & Batches</span>
                       <ChevronRight className="w-4 h-4" />

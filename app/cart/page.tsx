@@ -110,7 +110,7 @@ export default function CartPage() {
               <div className="pt-3 flex items-center gap-3">
                 <Link
                   href={`/orders/${successOrder.id}`}
-                  className="px-4 py-2 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm"
+                  className="px-4 py-2 rounded-xl bg-[#16A765] hover:bg-[#087F4D] text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm"
                 >
                   <FileText className="w-4 h-4" />
                   <span>View Order & Invoice</span>
@@ -149,7 +149,7 @@ export default function CartPage() {
           <div className="flex justify-center gap-3 pt-2">
             <Link
               href="/products"
-              className="px-4 py-2.5 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-bold transition-all shadow-md"
+              className="px-4 py-2.5 rounded-xl bg-[#16A765] hover:bg-[#087F4D] text-white text-xs font-bold transition-all shadow-md"
             >
               Browse Medicine Catalog
             </Link>
@@ -347,7 +347,7 @@ export default function CartPage() {
                     ? "bg-slate-300 text-slate-600 cursor-not-allowed"
                     : !isCreditSufficient
                     ? "bg-rose-600 text-white cursor-not-allowed opacity-90"
-                    : "bg-[#4F46E5] hover:bg-[#4338CA] text-white hover:scale-105 active:scale-95"
+                    : "bg-[#16A765] hover:bg-[#087F4D] text-white hover:scale-105 active:scale-95"
                 }`}
               >
                 {isProcessing ? (

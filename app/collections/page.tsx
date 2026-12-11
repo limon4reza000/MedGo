@@ -158,7 +158,7 @@ export default function CollectionsPage() {
             <button
               type="submit"
               disabled={isSubmitting || amount <= 0}
-              className="w-full py-3 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white font-bold transition-all shadow-md flex items-center justify-center gap-2"
+              className="w-full py-3 rounded-xl bg-[#16A765] hover:bg-[#087F4D] text-white font-bold transition-all shadow-md flex items-center justify-center gap-2"
             >
               {isSubmitting ? (
                 <>

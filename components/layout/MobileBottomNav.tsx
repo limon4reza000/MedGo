@@ -77,13 +77,13 @@ export const MobileBottomNav: React.FC = () => {
               >
                 <div className={`w-11 h-11 rounded-full flex items-center justify-center shadow-lg transition-all ${
                   item.isActive
-                    ? "bg-gradient-to-tr from-[#1A56DB] to-[#059669] text-white ring-4 ring-emerald-100"
-                    : "bg-gradient-to-tr from-[#1A56DB] to-[#2563EB] text-white hover:from-[#1E40AF] hover:to-[#1A56DB]"
+                    ? "bg-gradient-to-tr from-[#16A765] to-[#087F4D] text-white ring-4 ring-emerald-100"
+                    : "bg-gradient-to-tr from-[#16A765] to-[#2563EB] text-white hover:from-[#1E40AF] hover:to-[#16A765]"
                 }`}>
                   <Icon className="w-5 h-5 stroke-[2.2]" />
                 </div>
                 <span className={`text-[10px] font-bold ${
-                  item.isActive ? "text-[#1A56DB]" : "text-slate-600"
+                  item.isActive ? "text-[#16A765]" : "text-slate-600"
                 }`}>
                   {item.label}
                 </span>
@@ -97,14 +97,14 @@ export const MobileBottomNav: React.FC = () => {
               href={item.href}
               className={`flex flex-col items-center gap-0.5 py-1 px-2.5 rounded-xl transition-all ${
                 item.isActive
-                  ? "text-[#1A56DB] font-extrabold"
+                  ? "text-[#16A765] font-extrabold"
                   : "text-slate-500 hover:text-slate-900"
               }`}
             >
               <div className="relative">
                 <Icon className={`w-5 h-5 ${item.isActive ? "stroke-[2.4]" : "stroke-[1.8]"}`} />
                 {item.badge !== undefined && (
-                  <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-[#059669] text-white text-[9px] font-black flex items-center justify-center ring-2 ring-white shadow-xs">
+                  <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-[#087F4D] text-white text-[9px] font-black flex items-center justify-center ring-2 ring-white shadow-xs">
                     {item.badge}
                   </span>
                 )}

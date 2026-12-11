@@ -29,7 +29,7 @@ export const RoleSelectionCards: React.FC<RoleSelectionCardsProps> = ({
       role: UserRole.PHARMACY_OWNER,
       title: "Pharmacy Owner",
       badge: "Wholesale & Credit Line",
-      badgeColor: "bg-indigo-50 text-[#4F46E5] border-indigo-200",
+      badgeColor: "bg-indigo-50 text-[#16A765] border-indigo-200",
       icon: Store,
       description:
         "For licensed retail chains & community pharmacy owners applying for revolving credit lines, direct depot delivery, and wholesale trade bonuses.",
@@ -80,7 +80,7 @@ export const RoleSelectionCards: React.FC<RoleSelectionCardsProps> = ({
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
       <div className="text-center max-w-xl mx-auto space-y-2">
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-indigo-50 text-[#4F46E5] border border-indigo-200">
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-indigo-50 text-[#16A765] border border-indigo-200">
           <ShieldCheck className="w-3.5 h-3.5" />
           Step 1: Choose Registration Role
         </span>
@@ -103,12 +103,12 @@ export const RoleSelectionCards: React.FC<RoleSelectionCardsProps> = ({
               onClick={() => onSelectRole(item.role)}
               className={`relative cursor-pointer rounded-2xl sm:rounded-3xl p-5 border-2 transition-all duration-200 flex flex-col justify-between ${
                 isSelected
-                  ? "border-[#4F46E5] bg-indigo-50/40 shadow-xl shadow-indigo-500/10 scale-[1.02]"
+                  ? "border-[#16A765] bg-indigo-50/40 shadow-xl shadow-indigo-500/10 scale-[1.02]"
                   : "border-slate-200 bg-white hover:border-indigo-300 hover:shadow-md"
               }`}
             >
               {isSelected && (
-                <div className="absolute top-4 right-4 w-6 h-6 rounded-full bg-[#4F46E5] text-white flex items-center justify-center shadow-md animate-in zoom-in-75">
+                <div className="absolute top-4 right-4 w-6 h-6 rounded-full bg-[#16A765] text-white flex items-center justify-center shadow-md animate-in zoom-in-75">
                   <Check className="w-3.5 h-3.5 stroke-[3]" />
                 </div>
               )}
@@ -118,7 +118,7 @@ export const RoleSelectionCards: React.FC<RoleSelectionCardsProps> = ({
                   <div
                     className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 transition-all ${
                       isSelected
-                        ? "bg-[#4F46E5] text-white shadow-md shadow-indigo-500/30"
+                        ? "bg-[#16A765] text-white shadow-md shadow-indigo-500/30"
                         : "bg-slate-100 text-slate-700"
                     }`}
                   >
@@ -168,7 +168,7 @@ export const RoleSelectionCards: React.FC<RoleSelectionCardsProps> = ({
           disabled={!selectedRole}
           className={`px-8 py-3.5 rounded-2xl font-black text-sm transition-all flex items-center gap-2 shadow-lg ${
             selectedRole
-              ? "bg-[#4F46E5] hover:bg-[#4338CA] text-white shadow-indigo-500/25 hover:scale-105 active:scale-95"
+              ? "bg-[#16A765] hover:bg-[#087F4D] text-white shadow-indigo-500/25 hover:scale-105 active:scale-95"
               : "bg-slate-200 text-slate-400 cursor-not-allowed"
           }`}
         >

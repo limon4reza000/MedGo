@@ -56,7 +56,7 @@ export const InvoicePdfModal: React.FC<InvoicePdfModalProps> = ({ order, onClose
           <div className="flex items-center gap-2">
             <button
               onClick={handlePrint}
-              className="px-3.5 py-1.5 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-bold flex items-center gap-1.5 transition-colors"
+              className="px-3.5 py-1.5 rounded-xl bg-[#16A765] hover:bg-[#087F4D] text-white text-xs font-bold flex items-center gap-1.5 transition-colors"
             >
               <Printer className="w-4 h-4" />
               <span>Print / Download PDF</span>

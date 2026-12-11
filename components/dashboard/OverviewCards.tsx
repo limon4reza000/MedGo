@@ -54,9 +54,9 @@ export function OverviewCards({
 }: OverviewCardsProps) {
   if (!cards) {
     return (
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-1.5">
         {[1, 2, 3, 4].map((i) => (
-          <div key={i} className="h-20 bg-white rounded-xl animate-pulse border border-slate-200" />
+          <div key={i} className="h-24 bg-white rounded-2xl animate-pulse border border-[#E9EDF0]" />
         ))}
       </div>
     );
@@ -65,39 +65,42 @@ export function OverviewCards({
   const { totalPurchase, totalSales, outstandingBalance, inventory } = cards;
 
   return (
-    <div className="grid grid-cols-2 gap-2" data-testid="overview-cards-container">
+    <div className="grid grid-cols-2 gap-1.5" data-testid="overview-cards-container">
       {/* =========================================================================
           CARD 1: Total Purchase
           ========================================================================= */}
       <div
         onClick={() => onCardClick && onCardClick("purchase")}
-        className="bg-white rounded-xl p-2.5 border border-slate-200/90 shadow-xs relative overflow-hidden cursor-pointer hover:border-teal-400 hover:shadow-sm transition-all group flex flex-col justify-start"
+        className="relative bg-white rounded-2xl p-3 border border-[#E9EDF0] shadow-[0_2px_10px_-2px_rgba(23,35,59,0.06)] overflow-hidden cursor-pointer hover:shadow-[0_6px_18px_-4px_rgba(22,167,101,0.25)] hover:border-[#16A765]/40 hover:-translate-y-0.5 transition-all duration-200 group flex flex-col justify-start"
         data-testid="card-total-purchase"
       >
-        <div>
-          <div className="flex items-center justify-between text-[11px] text-slate-500 mb-0.5">
-            <span className="font-semibold text-slate-700">Total Purchase</span>
-            <div className="w-5 h-5 rounded-md bg-teal-50 flex items-center justify-center text-teal-600 group-hover:bg-teal-600 group-hover:text-white transition-colors">
-              <ShoppingBag className="w-3 h-3" />
+        <div className="absolute -right-5 -top-5 w-20 h-20 rounded-full bg-gradient-to-br from-[#16A765]/10 to-[#087F4D]/5 blur-[2px] pointer-events-none" />
+        <div className="relative">
+          <div className="flex items-start justify-between gap-1.5 mb-1.5">
+            <span className="text-[11px] font-bold text-[#7B8495] leading-tight min-w-0 break-words">Total Purchase</span>
+            <div className="w-7 h-7 rounded-xl bg-gradient-to-br from-[#16A765] to-[#087F4D] flex items-center justify-center text-white shadow-sm shadow-[#16A765]/30 group-hover:scale-110 transition-transform shrink-0">
+              <ShoppingBag className="w-3.5 h-3.5" />
             </div>
           </div>
-          <div className="text-base font-bold text-slate-900 tracking-tight leading-tight">
+          <div className="text-lg font-black text-[#17233B] tracking-tight leading-tight">
             {isMasked ? "••••••" : `৳${(totalPurchase?.amount ?? 0).toLocaleString()}`}
           </div>
-          <div className="flex items-center space-x-1.5 mt-1">
-            <span className="text-[9px] font-medium bg-teal-50 text-teal-700 px-1.5 py-0.5 rounded border border-teal-100 leading-none">
+          <div className="flex items-center space-x-1.5 mt-1.5">
+            <span className="text-[9px] font-bold bg-[#E8F7EF] text-[#087F4D] px-1.5 py-0.5 rounded-full leading-none">
               {totalPurchase?.periodLabel || "Period"}
             </span>
             {!isMasked && totalPurchase?.trendPercent !== null && totalPurchase?.trendPercent !== undefined && (
               <span
-                className={`text-[9px] font-semibold inline-flex items-center leading-none ${
-                  totalPurchase.trendPercent >= 0 ? "text-emerald-600" : "text-rose-600"
+                className={`text-[9px] font-bold inline-flex items-center gap-0.5 leading-none px-1.5 py-0.5 rounded-full ${
+                  totalPurchase.trendPercent >= 0
+                    ? "bg-emerald-50 text-emerald-600"
+                    : "bg-rose-50 text-rose-600"
                 }`}
               >
                 {totalPurchase.trendPercent >= 0 ? (
-                  <TrendingUp className="w-2 h-2 mr-0.5" />
+                  <TrendingUp className="w-2.5 h-2.5" />
                 ) : (
-                  <TrendingDown className="w-2 h-2 mr-0.5" />
+                  <TrendingDown className="w-2.5 h-2.5" />
                 )}
                 {Math.abs(totalPurchase.trendPercent)}%
               </span>
@@ -111,28 +114,29 @@ export function OverviewCards({
           ========================================================================= */}
       <div
         onClick={() => onCardClick && onCardClick("sales")}
-        className="bg-white rounded-xl p-2.5 border border-slate-200/90 shadow-xs relative overflow-hidden cursor-pointer hover:border-blue-400 hover:shadow-sm transition-all group flex flex-col justify-start"
+        className="relative bg-white rounded-2xl p-3 border border-[#E9EDF0] shadow-[0_2px_10px_-2px_rgba(23,35,59,0.06)] overflow-hidden cursor-pointer hover:shadow-[0_6px_18px_-4px_rgba(37,99,235,0.25)] hover:border-blue-400/40 hover:-translate-y-0.5 transition-all duration-200 group flex flex-col justify-start"
         data-testid="card-total-sales"
       >
-        <div>
-          <div className="flex items-center justify-between text-[11px] text-slate-500 mb-0.5">
-            <span className="font-semibold text-slate-700">Total Sales</span>
-            <div className="w-5 h-5 rounded-md bg-blue-50 flex items-center justify-center text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-colors">
-              <DollarSign className="w-3 h-3" />
+        <div className="absolute -right-5 -top-5 w-20 h-20 rounded-full bg-gradient-to-br from-blue-400/10 to-blue-600/5 blur-[2px] pointer-events-none" />
+        <div className="relative">
+          <div className="flex items-start justify-between gap-1.5 mb-1.5">
+            <span className="text-[11px] font-bold text-[#7B8495] leading-tight min-w-0 break-words">Total Sales</span>
+            <div className="w-7 h-7 rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white shadow-sm shadow-blue-500/30 group-hover:scale-110 transition-transform shrink-0">
+              <DollarSign className="w-3.5 h-3.5" />
             </div>
           </div>
-          <div className="text-sm font-bold text-slate-800 tracking-tight leading-tight flex items-center space-x-1.5">
+          <div className="text-lg font-black text-[#17233B] tracking-tight leading-tight flex items-center space-x-1.5">
             {totalSales?.isAvailable ? (
               <span>{isMasked ? "••••••" : `৳${(totalSales.amount ?? 0).toLocaleString()}`}</span>
             ) : (
-              <span className="text-slate-600 font-semibold text-xs">POS Standby</span>
+              <span className="text-[#7B8495] font-bold text-sm">POS Standby</span>
             )}
           </div>
-          <div className="flex items-center space-x-1.5 mt-1">
-            <span className="text-[9px] font-medium bg-blue-50 text-blue-700 px-1.5 py-0.5 rounded border border-blue-100 leading-none">
+          <div className="flex items-center space-x-1.5 mt-1.5">
+            <span className="text-[9px] font-bold bg-blue-50 text-blue-600 px-1.5 py-0.5 rounded-full leading-none">
               {totalSales?.periodLabel || "Period"}
             </span>
-            <span className="text-[9px] text-slate-400 font-medium leading-none">Counter Dispensing</span>
+            <span className="text-[9px] text-[#7B8495] font-semibold leading-none">Counter Dispensing</span>
           </div>
         </div>
       </div>
@@ -142,34 +146,35 @@ export function OverviewCards({
           ========================================================================= */}
       <div
         onClick={() => onCardClick && onCardClick("balance")}
-        className="bg-white rounded-xl p-2.5 border border-slate-200/90 shadow-xs relative overflow-hidden cursor-pointer hover:border-amber-400 hover:shadow-sm transition-all group flex flex-col justify-start"
+        className="relative bg-white rounded-2xl p-3 border border-[#E9EDF0] shadow-[0_2px_10px_-2px_rgba(23,35,59,0.06)] overflow-hidden cursor-pointer hover:shadow-[0_6px_18px_-4px_rgba(217,119,6,0.25)] hover:border-amber-400/40 hover:-translate-y-0.5 transition-all duration-200 group flex flex-col justify-start"
         data-testid="card-outstanding-balance"
       >
-        <div>
-          <div className="flex items-center justify-between text-[11px] text-slate-500 mb-0.5">
-            <span className="font-semibold text-slate-700">Outstanding Balance</span>
-            <div className="w-5 h-5 rounded-md bg-amber-50 flex items-center justify-center text-amber-600 group-hover:bg-amber-600 group-hover:text-white transition-colors">
-              <CreditCard className="w-3 h-3" />
+        <div className="absolute -right-5 -top-5 w-20 h-20 rounded-full bg-gradient-to-br from-amber-400/10 to-amber-600/5 blur-[2px] pointer-events-none" />
+        <div className="relative">
+          <div className="flex items-start justify-between gap-1.5 mb-1.5">
+            <span className="text-[11px] font-bold text-[#7B8495] leading-tight min-w-0 break-words">Outstanding Balance</span>
+            <div className="w-7 h-7 rounded-xl bg-gradient-to-br from-amber-400 to-amber-500 flex items-center justify-center text-white shadow-sm shadow-amber-500/30 group-hover:scale-110 transition-transform shrink-0">
+              <CreditCard className="w-3.5 h-3.5" />
             </div>
           </div>
-          <div className="text-base font-bold text-slate-900 tracking-tight leading-tight">
+          <div className="text-lg font-black text-[#17233B] tracking-tight leading-tight">
             {isMasked ? "••••••" : `৳${(outstandingBalance?.amount ?? 0).toLocaleString()}`}
           </div>
           {/* Credit limit / utilization progress */}
           {!isMasked && (
-            <div className="mt-1 space-y-0.5">
-              <div className="flex justify-between text-[8.5px] text-slate-500 font-medium leading-none">
+            <div className="mt-1.5 space-y-1">
+              <div className="flex justify-between text-[9px] text-[#7B8495] font-semibold leading-none">
                 <span>Utilized {outstandingBalance?.utilizationPercent ?? 0}%</span>
                 <span>Limit ৳{((outstandingBalance?.creditLimit ?? 0) / 1000).toFixed(0)}k</span>
               </div>
-              <div className="w-full bg-slate-100 rounded-full h-1 overflow-hidden">
+              <div className="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
                 <div
-                  className={`h-full rounded-full transition-all duration-500 ${
+                  className={`h-full rounded-full transition-all duration-700 ease-out bg-gradient-to-r ${
                     (outstandingBalance?.utilizationPercent ?? 0) > 80
-                      ? "bg-rose-500"
+                      ? "from-rose-400 to-rose-600"
                       : (outstandingBalance?.utilizationPercent ?? 0) > 50
-                      ? "bg-amber-500"
-                      : "bg-teal-500"
+                      ? "from-amber-400 to-amber-600"
+                      : "from-[#16A765] to-[#087F4D]"
                   }`}
                   style={{ width: `${Math.min(100, outstandingBalance?.utilizationPercent ?? 0)}%` }}
                 />
@@ -184,28 +189,31 @@ export function OverviewCards({
           ========================================================================= */}
       <div
         onClick={() => onCardClick && onCardClick("inventory")}
-        className="bg-white rounded-xl p-2.5 border border-slate-200/90 shadow-xs relative overflow-hidden cursor-pointer hover:border-indigo-400 hover:shadow-sm transition-all group flex flex-col justify-start"
+        className="relative bg-white rounded-2xl p-3 border border-[#E9EDF0] shadow-[0_2px_10px_-2px_rgba(23,35,59,0.06)] overflow-hidden cursor-pointer hover:shadow-[0_6px_18px_-4px_rgba(124,58,237,0.25)] hover:border-violet-400/40 hover:-translate-y-0.5 transition-all duration-200 group flex flex-col justify-start"
         data-testid="card-inventory"
       >
-        <div>
-          <div className="flex items-center justify-between text-[11px] text-slate-500 mb-0.5">
-            <span className="font-semibold text-slate-700">Inventory</span>
-            <div className="w-5 h-5 rounded-md bg-indigo-50 flex items-center justify-center text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
-              <Package className="w-3 h-3" />
+        <div className="absolute -right-5 -top-5 w-20 h-20 rounded-full bg-gradient-to-br from-violet-400/10 to-violet-600/5 blur-[2px] pointer-events-none" />
+        <div className="relative">
+          <div className="flex items-start justify-between gap-1.5 mb-1.5">
+            <span className="text-[11px] font-bold text-[#7B8495] leading-tight min-w-0 break-words">Inventory</span>
+            <div className="w-7 h-7 rounded-xl bg-gradient-to-br from-violet-500 to-violet-600 flex items-center justify-center text-white shadow-sm shadow-violet-500/30 group-hover:scale-110 transition-transform shrink-0">
+              <Package className="w-3.5 h-3.5" />
             </div>
           </div>
-          <div className="text-base font-bold text-slate-900 tracking-tight leading-tight flex items-baseline space-x-1">
+          <div className="text-lg font-black text-[#17233B] tracking-tight leading-tight flex items-baseline space-x-1">
             <span>{(inventory?.totalStockItems ?? 0).toLocaleString()}</span>
-            <span className="text-[10px] font-normal text-slate-500">Items</span>
+            <span className="text-[10px] font-semibold text-[#7B8495]">Items</span>
           </div>
-          <div className="flex items-center space-x-1 mt-1 text-[9px]">
+          <div className="flex items-center flex-wrap gap-1 mt-1.5 text-[9px]">
             {(inventory?.lowStockCount ?? 0) > 0 && (
-              <span className="bg-amber-50 text-amber-700 px-1 py-0.5 rounded border border-amber-200 font-semibold leading-none">
+              <span className="inline-flex items-center gap-1 bg-amber-50 text-amber-700 px-1.5 py-0.5 rounded-full font-bold leading-none">
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
                 {inventory.lowStockCount} Low
               </span>
             )}
             {(inventory?.nearExpiryCount ?? 0) > 0 && (
-              <span className="bg-rose-50 text-rose-700 px-1 py-0.5 rounded border border-rose-200 font-semibold leading-none">
+              <span className="inline-flex items-center gap-1 bg-rose-50 text-rose-700 px-1.5 py-0.5 rounded-full font-bold leading-none">
+                <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
                 {inventory.nearExpiryCount} Near Exp
               </span>
             )}
@@ -215,4 +223,3 @@ export function OverviewCards({
     </div>
   );
 }
-

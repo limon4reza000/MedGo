@@ -1020,7 +1020,7 @@ export const PharmacyOwnerDashboard: React.FC = () => {
                 <div className="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform">
                   <Box className="w-4 h-4 stroke-[2.5]" />
                 </div>
-                <div className="text-sm font-bold text-slate-800 group-hover:text-[#241B52] transition-colors leading-tight">
+                <div className="text-sm font-bold text-slate-800 group-hover:text-[#087F4D] transition-colors leading-tight">
                   Add Product
                 </div>
               </button>
@@ -1103,7 +1103,7 @@ export const PharmacyOwnerDashboard: React.FC = () => {
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm px-1">
           <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-lg bg-[#4F46E5] text-white flex items-center justify-center shrink-0 shadow-2xs">
+            <div className="w-7 h-7 rounded-lg bg-[#16A765] text-white flex items-center justify-center shrink-0 shadow-2xs">
               <ShieldCheck className="w-4 h-4" />
             </div>
             <div>
@@ -1140,8 +1140,8 @@ export const PharmacyOwnerDashboard: React.FC = () => {
               href: "/pos",
               btnText: "Open POS",
               image: "/images/module-pos.png",
-              iconBg: "bg-[#4F46E5]",
-              cardBg: "bg-[#EEF2FF] border-[#E0E7FF] hover:border-indigo-400 hover:shadow-indigo-100/50",
+              iconBg: "bg-[#16A765]",
+              cardBg: "bg-[#E8F7EF] border-[#E9EDF0] hover:border-indigo-400 hover:shadow-indigo-100/50",
               icon: ShoppingCart,
             },
             {

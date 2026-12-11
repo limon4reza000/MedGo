@@ -120,7 +120,7 @@ export const MedicineDetailModal: React.FC<MedicineDetailModalProps> = ({
           <div className="p-3 bg-slate-50 rounded-2xl border border-slate-200/80 space-y-2">
             <div className="flex items-center justify-between text-xs">
               <span className="font-bold text-slate-700 flex items-center gap-1.5">
-                <Layers className="w-4 h-4 text-[#139485]" />
+                <Layers className="w-4 h-4 text-[#16A765]" />
                 Standard Packaging Hierarchy
               </span>
               <span className="text-[11px] font-black px-2 py-0.5 rounded-full bg-teal-100/70 text-teal-900">
@@ -193,7 +193,7 @@ export const MedicineDetailModal: React.FC<MedicineDetailModalProps> = ({
                     onClick={() => setOrderUnit(unit)}
                     className={`px-2.5 py-1 rounded-lg text-xs font-black transition-all ${
                       orderUnit === unit
-                        ? "bg-[#139485] text-white shadow-xs"
+                        ? "bg-[#16A765] text-white shadow-xs"
                         : "text-slate-600 hover:bg-slate-100"
                     }`}
                   >
@@ -243,7 +243,7 @@ export const MedicineDetailModal: React.FC<MedicineDetailModalProps> = ({
             className={`flex-1 py-3 px-4 rounded-2xl text-xs font-black flex items-center justify-center gap-2 shadow-md transition-all active:scale-98 ${
               isAdded
                 ? "bg-emerald-600 text-white"
-                : "bg-[#139485] hover:bg-teal-700 text-white"
+                : "bg-[#16A765] hover:bg-teal-700 text-white"
             }`}
           >
             {isAdded ? (

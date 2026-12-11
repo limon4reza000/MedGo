@@ -41,7 +41,7 @@ export default function LoginPage() {
       <div className="w-full max-w-md premium-card p-8 space-y-6">
         
         <div className="text-center space-y-2">
-          <div className="w-12 h-12 rounded-2xl bg-[#4F46E5] text-white flex items-center justify-center mx-auto shadow-md">
+          <div className="w-12 h-12 rounded-2xl bg-[#16A765] text-white flex items-center justify-center mx-auto shadow-md">
             <Package className="w-6 h-6" />
           </div>
           <h1 className="text-2xl font-black tracking-tight text-slate-900">
@@ -66,7 +66,7 @@ export default function LoginPage() {
               }}
               className={`p-2 rounded-lg font-semibold transition-all ${
                 role === UserRole.PHARMACY_OWNER
-                  ? "bg-[#4F46E5] text-white"
+                  ? "bg-[#16A765] text-white"
                   : "bg-white border text-slate-700 hover:bg-slate-100"
               }`}
             >
@@ -80,7 +80,7 @@ export default function LoginPage() {
               }}
               className={`p-2 rounded-lg font-semibold transition-all ${
                 role === UserRole.RETAIL_PHARMACY
-                  ? "bg-[#4F46E5] text-white"
+                  ? "bg-[#16A765] text-white"
                   : "bg-white border text-slate-700 hover:bg-slate-100"
               }`}
             >
@@ -94,7 +94,7 @@ export default function LoginPage() {
               }}
               className={`p-2 rounded-lg font-semibold transition-all ${
                 role === UserRole.SALES_REP
-                  ? "bg-[#4F46E5] text-white"
+                  ? "bg-[#16A765] text-white"
                   : "bg-white border text-slate-700 hover:bg-slate-100"
               }`}
             >
@@ -108,7 +108,7 @@ export default function LoginPage() {
               }}
               className={`p-2 rounded-lg font-semibold transition-all ${
                 role === UserRole.DISTRIBUTOR || role === UserRole.DEPOT_MANAGER
-                  ? "bg-[#4F46E5] text-white"
+                  ? "bg-[#16A765] text-white"
                   : "bg-white border text-slate-700 hover:bg-slate-100"
               }`}
             >
@@ -122,7 +122,7 @@ export default function LoginPage() {
               }}
               className={`p-2 rounded-lg font-semibold transition-all ${
                 role === UserRole.PHARMA_COMPANY
-                  ? "bg-[#4F46E5] text-white"
+                  ? "bg-[#16A765] text-white"
                   : "bg-white border text-slate-700 hover:bg-slate-100"
               }`}
             >
@@ -136,7 +136,7 @@ export default function LoginPage() {
               }}
               className={`p-2 rounded-lg font-semibold transition-all ${
                 role === UserRole.SUPER_ADMIN || role === UserRole.ADMIN
-                  ? "bg-[#4F46E5] text-white"
+                  ? "bg-[#16A765] text-white"
                   : "bg-white border text-slate-700 hover:bg-slate-100"
               }`}
             >
@@ -182,7 +182,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full py-3.5 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white font-bold transition-all shadow-md flex items-center justify-center gap-2 hover:scale-105 active:scale-95"
+            className="w-full py-3.5 rounded-xl bg-[#16A765] hover:bg-[#087F4D] text-white font-bold transition-all shadow-md flex items-center justify-center gap-2 hover:scale-105 active:scale-95"
           >
             {isLoading ? (
               <span>Authenticating Session...</span>

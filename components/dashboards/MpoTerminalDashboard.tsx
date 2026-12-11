@@ -61,7 +61,7 @@ export const MpoTerminalDashboard: React.FC = () => {
     <div className="space-y-6 animate-in fade-in duration-300">
       
       {/* MPO Terminal Hero Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gradient-to-r from-[#241B52] via-[#2E236C] to-[#4338CA] text-white p-6 rounded-3xl shadow-lg border border-indigo-500/30">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gradient-to-r from-[#087F4D] via-[#087F4D] to-[#087F4D] text-white p-6 rounded-3xl shadow-lg border border-indigo-500/30">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#FB923C] text-white flex items-center gap-1 shadow-sm">
@@ -89,7 +89,7 @@ export const MpoTerminalDashboard: React.FC = () => {
           </Link>
           <button
             onClick={() => setActiveTab("ORDER_CUTTING")}
-            className="px-4 py-2.5 rounded-2xl bg-[#4F46E5] hover:bg-[#4338CA] text-white font-black text-xs transition-all flex items-center gap-2 shadow-md hover:scale-105"
+            className="px-4 py-2.5 rounded-2xl bg-[#16A765] hover:bg-[#087F4D] text-white font-black text-xs transition-all flex items-center gap-2 shadow-md hover:scale-105"
           >
             <ShoppingCart className="w-4 h-4" />
             <span>Cut New Order</span>
@@ -98,7 +98,7 @@ export const MpoTerminalDashboard: React.FC = () => {
       </div>
 
       {orderCutSuccess && (
-        <div className="p-4 rounded-2xl bg-indigo-50 border border-indigo-300 text-[#241B52] text-xs font-bold flex items-center justify-between animate-in slide-in-from-top-2">
+        <div className="p-4 rounded-2xl bg-indigo-50 border border-indigo-300 text-[#087F4D] text-xs font-bold flex items-center justify-between animate-in slide-in-from-top-2">
           <div className="flex items-center gap-2.5">
             <CheckCircle2 className="w-5 h-5 text-indigo-700 shrink-0" />
             <div>
@@ -108,7 +108,7 @@ export const MpoTerminalDashboard: React.FC = () => {
               </div>
             </div>
           </div>
-          <span className="px-2.5 py-1 rounded-xl bg-[#4338CA] text-white text-[10px] font-black uppercase">
+          <span className="px-2.5 py-1 rounded-xl bg-[#087F4D] text-white text-[10px] font-black uppercase">
             Sent to Depot
           </span>
         </div>
@@ -186,7 +186,7 @@ export const MpoTerminalDashboard: React.FC = () => {
       {/* Pharmacy Selector Strip */}
       <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#4F46E5] text-white flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-[#16A765] text-white flex items-center justify-center shrink-0">
             <Building2 className="w-5 h-5" />
           </div>
           <div>

@@ -165,7 +165,7 @@ export default function AiInsightsPage() {
                       <div className="text-slate-400">Predicted Demand:</div>
                       <div className="font-mono font-bold text-slate-900">{item.predicted_30_day_demand} pcs</div>
                     </div>
-                    <div className="p-2 rounded-lg bg-indigo-50 text-[#241B52] font-semibold">
+                    <div className="p-2 rounded-lg bg-indigo-50 text-[#087F4D] font-semibold">
                       <div className="text-indigo-700">Recommended Order:</div>
                       <div className="font-mono font-bold text-indigo-900">{item.recommended_order_boxes} Boxes</div>
                     </div>
@@ -176,7 +176,7 @@ export default function AiInsightsPage() {
                 <div className="shrink-0 pt-3 lg:pt-0 border-t lg:border-t-0 border-slate-100 flex flex-col items-end justify-center gap-2">
                   <button
                     onClick={() => handleOrderRecommendation(item)}
-                    className="w-full sm:w-auto px-5 py-3 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-bold transition-all shadow-md flex items-center justify-center gap-2 hover:scale-105 active:scale-95"
+                    className="w-full sm:w-auto px-5 py-3 rounded-xl bg-[#16A765] hover:bg-[#087F4D] text-white text-xs font-bold transition-all shadow-md flex items-center justify-center gap-2 hover:scale-105 active:scale-95"
                   >
                     <Plus className="w-4 h-4 stroke-[3]" />
                     <span>Order {item.recommended_order_boxes} Boxes</span>

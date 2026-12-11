@@ -160,7 +160,7 @@ export const OtpVerificationModal: React.FC<OtpVerificationModalProps> = ({
       <div className="relative w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden animate-in zoom-in-95 duration-200">
         
         {/* Top Header Bar */}
-        <div className="p-5 bg-gradient-to-r from-[#241B52] via-[#2E236C] to-[#4338CA] text-white flex items-center justify-between">
+        <div className="p-5 bg-gradient-to-r from-[#087F4D] via-[#087F4D] to-[#087F4D] text-white flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="w-10 h-10 rounded-2xl bg-white/10 flex items-center justify-center">
               {type === "phone" ? (
@@ -190,7 +190,7 @@ export const OtpVerificationModal: React.FC<OtpVerificationModalProps> = ({
         <div className="p-6 space-y-5 text-center">
           {isSuccess ? (
             <div className="py-6 space-y-2 animate-in zoom-in-90">
-              <CheckCircle2 className="w-12 h-12 text-[#4F46E5] mx-auto animate-bounce" />
+              <CheckCircle2 className="w-12 h-12 text-[#16A765] mx-auto animate-bounce" />
               <h4 className="font-extrabold text-base text-slate-900">Verification Successful!</h4>
               <p className="text-xs text-slate-500">Your contact credential has been cryptographically confirmed.</p>
             </div>
@@ -234,7 +234,7 @@ export const OtpVerificationModal: React.FC<OtpVerificationModalProps> = ({
                     value={digit}
                     onChange={(e) => handleDigitChange(idx, e.target.value)}
                     onKeyDown={(e) => handleKeyDown(idx, e)}
-                    className="w-11 h-12 text-center text-lg font-black font-mono text-slate-900 bg-slate-50 border-2 border-slate-200 rounded-xl focus:outline-none focus:border-[#4F46E5] focus:bg-white focus:ring-4 focus:ring-indigo-500/15 transition-all shadow-2xs"
+                    className="w-11 h-12 text-center text-lg font-black font-mono text-slate-900 bg-slate-50 border-2 border-slate-200 rounded-xl focus:outline-none focus:border-[#16A765] focus:bg-white focus:ring-4 focus:ring-indigo-500/15 transition-all shadow-2xs"
                   />
                 ))}
               </div>
@@ -254,7 +254,7 @@ export const OtpVerificationModal: React.FC<OtpVerificationModalProps> = ({
                     type="button"
                     onClick={handleSendOtp}
                     disabled={isSending}
-                    className="font-bold text-[#4F46E5] hover:underline flex items-center gap-1"
+                    className="font-bold text-[#16A765] hover:underline flex items-center gap-1"
                   >
                     <RefreshCw className={`w-3 h-3 ${isSending ? "animate-spin" : ""}`} />
                     Resend Code
@@ -273,7 +273,7 @@ export const OtpVerificationModal: React.FC<OtpVerificationModalProps> = ({
                 disabled={isVerifying || code.join("").length !== 6}
                 className={`w-full py-3.5 rounded-2xl font-black text-xs sm:text-sm transition-all flex items-center justify-center gap-2 shadow-md ${
                   code.join("").length === 6 && !isVerifying
-                    ? "bg-[#4F46E5] hover:bg-[#4338CA] text-white active:scale-98 shadow-indigo-500/25"
+                    ? "bg-[#16A765] hover:bg-[#087F4D] text-white active:scale-98 shadow-indigo-500/25"
                     : "bg-slate-200 text-slate-400 cursor-not-allowed"
                 }`}
               >

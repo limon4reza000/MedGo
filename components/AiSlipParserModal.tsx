@@ -114,7 +114,7 @@ export const AiSlipParserModal: React.FC<AiSlipParserModalProps> = ({
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center space-x-2.5">
-              <div className="w-9 h-9 rounded-2xl bg-gradient-to-br from-[#241B52] to-[#4338CA] flex items-center justify-center shadow-md">
+              <div className="w-9 h-9 rounded-2xl bg-gradient-to-br from-[#087F4D] to-[#087F4D] flex items-center justify-center shadow-md">
                 <Sparkles className="w-4 h-4 text-white" />
               </div>
               <h2 className="text-lg font-extrabold text-slate-900 tracking-tight">
@@ -152,7 +152,7 @@ export const AiSlipParserModal: React.FC<AiSlipParserModalProps> = ({
           <div className="premium-card p-5 space-y-3.5">
             <div className="flex items-center justify-between">
               <label className="text-xs font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-                <FileText className="w-3.5 h-3.5 text-[#4F46E5]" />
+                <FileText className="w-3.5 h-3.5 text-[#16A765]" />
                 Prescription / Memo Raw Text
               </label>
               <span className="text-[10px] text-slate-400 font-mono font-bold">
@@ -165,7 +165,7 @@ export const AiSlipParserModal: React.FC<AiSlipParserModalProps> = ({
               value={memoText}
               onChange={(e) => setMemoText(e.target.value)}
               placeholder="Paste doctor prescription text, memo notes, or WhatsApp order request here..."
-              className="w-full bg-slate-50 border border-slate-200 rounded-2xl p-4 text-xs text-slate-900 placeholder-slate-400 font-mono focus:outline-none focus:border-[#4F46E5] focus:ring-2 focus:ring-[#4F46E5]/10 transition-all resize-none leading-relaxed"
+              className="w-full bg-slate-50 border border-slate-200 rounded-2xl p-4 text-xs text-slate-900 placeholder-slate-400 font-mono focus:outline-none focus:border-[#16A765] focus:ring-2 focus:ring-[#16A765]/10 transition-all resize-none leading-relaxed"
             />
 
             {/* Action Buttons */}
@@ -173,7 +173,7 @@ export const AiSlipParserModal: React.FC<AiSlipParserModalProps> = ({
               <button
                 onClick={handleParse}
                 disabled={isParsing || !memoText.trim()}
-                className="flex-1 py-3.5 rounded-2xl bg-gradient-to-r from-[#4F46E5] to-[#4338CA] hover:from-[#4338CA] hover:to-[#3730A3] text-white font-extrabold text-xs shadow-lg shadow-indigo-500/20 flex items-center justify-center gap-2 disabled:opacity-50 transition-all active:scale-[0.99]"
+                className="flex-1 py-3.5 rounded-2xl bg-gradient-to-r from-[#16A765] to-[#087F4D] hover:from-[#087F4D] hover:to-[#3730A3] text-white font-extrabold text-xs shadow-lg shadow-indigo-500/20 flex items-center justify-center gap-2 disabled:opacity-50 transition-all active:scale-[0.99]"
               >
                 {isParsing ? (
                   <>
@@ -197,7 +197,7 @@ export const AiSlipParserModal: React.FC<AiSlipParserModalProps> = ({
             <div>
               <div className="flex items-center justify-between pb-3.5 border-b border-slate-100">
                 <h3 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#4F46E5]" />
+                  <CheckCircle2 className="w-4 h-4 text-[#16A765]" />
                   Structured Catalog Output ({parseResult?.parsed_items?.length || 0} Entities Found)
                 </h3>
 
@@ -205,7 +205,7 @@ export const AiSlipParserModal: React.FC<AiSlipParserModalProps> = ({
                   <div className="flex items-center gap-2">
                     <span className="text-[11px] text-slate-500 font-bold">
                       Confidence:{" "}
-                      <strong className="text-[#4F46E5] font-mono">
+                      <strong className="text-[#16A765] font-mono">
                         {Math.round(parseResult.overall_confidence * 100)}%
                       </strong>
                     </span>
@@ -257,7 +257,7 @@ export const AiSlipParserModal: React.FC<AiSlipParserModalProps> = ({
                               <span className="font-extrabold text-slate-900 text-sm">
                                 {item.brand_name}
                               </span>
-                              <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-[#4F46E5] text-white font-bold">
+                              <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-[#16A765] text-white font-bold">
                                 {item.qty} {item.packaging_type}
                               </span>
                             </div>
@@ -277,7 +277,7 @@ export const AiSlipParserModal: React.FC<AiSlipParserModalProps> = ({
                               {confidencePercent}% OCR Match
                             </span>
                             {item.unit_price ? (
-                              <p className="text-[10px] text-[#4F46E5] font-mono font-black mt-0.5">
+                              <p className="text-[10px] text-[#16A765] font-mono font-black mt-0.5">
                                 ৳{item.unit_price}/pc
                               </p>
                             ) : null}
@@ -308,7 +308,7 @@ export const AiSlipParserModal: React.FC<AiSlipParserModalProps> = ({
 
                 <button
                   onClick={handleTransferToCart}
-                  className="px-4 py-2.5 rounded-2xl bg-[#4F46E5] hover:bg-[#4338CA] text-white font-extrabold text-xs shadow-md shadow-[#4F46E5]/20 flex items-center gap-1.5 transition-all active:scale-[0.98]"
+                  className="px-4 py-2.5 rounded-2xl bg-[#16A765] hover:bg-[#087F4D] text-white font-extrabold text-xs shadow-md shadow-[#16A765]/20 flex items-center gap-1.5 transition-all active:scale-[0.98]"
                 >
                   <span>Import to Order Cutting POS</span>
                   <ArrowRight className="w-3.5 h-3.5" />

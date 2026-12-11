@@ -140,7 +140,7 @@ export const OffersHubModal: React.FC<OffersHubModalProps> = ({
         {/* Header */}
         <div className="p-4 sm:p-5 bg-gradient-to-r from-teal-50 via-sky-50 to-emerald-50 border-b border-teal-100/60 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#139485] flex items-center justify-center text-white shadow-md">
+            <div className="w-10 h-10 rounded-2xl bg-[#16A765] flex items-center justify-center text-white shadow-md">
               <Tag className="w-5 h-5 stroke-[2.2]" />
             </div>
             <div>
@@ -171,7 +171,7 @@ export const OffersHubModal: React.FC<OffersHubModalProps> = ({
               placeholder="Search by medicine, generic, or company..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:outline-hidden focus:ring-2 focus:ring-[#139485] focus:border-transparent"
+              className="w-full pl-9 pr-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:outline-hidden focus:ring-2 focus:ring-[#16A765] focus:border-transparent"
             />
           </div>
 
@@ -187,7 +187,7 @@ export const OffersHubModal: React.FC<OffersHubModalProps> = ({
                   onClick={() => setSelectedCompany(comp)}
                   className={`px-2.5 py-1 rounded-lg font-bold text-[11px] whitespace-nowrap transition-all ${
                     isSelected
-                      ? "bg-[#139485] text-white shadow-xs"
+                      ? "bg-[#16A765] text-white shadow-xs"
                       : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100"
                   }`}
                 >
@@ -227,7 +227,7 @@ export const OffersHubModal: React.FC<OffersHubModalProps> = ({
         <div className="p-3.5 sm:p-5 overflow-y-auto space-y-3.5 flex-1">
           {isLoading ? (
             <div className="py-12 flex flex-col items-center justify-center gap-2 text-slate-400">
-              <div className="w-7 h-7 border-3 border-[#139485] border-t-transparent rounded-full animate-spin" />
+              <div className="w-7 h-7 border-3 border-[#16A765] border-t-transparent rounded-full animate-spin" />
               <span className="text-xs font-semibold">Loading verified trade offers...</span>
             </div>
           ) : filteredOffers.length === 0 ? (
@@ -318,7 +318,7 @@ export const OffersHubModal: React.FC<OffersHubModalProps> = ({
                       className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95 shadow-xs ${
                         isClaimed
                           ? "bg-emerald-600 text-white"
-                          : "bg-[#139485] hover:bg-teal-700 text-white"
+                          : "bg-[#16A765] hover:bg-teal-700 text-white"
                       }`}
                     >
                       {isClaimed ? (

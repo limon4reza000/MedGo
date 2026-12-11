@@ -160,7 +160,7 @@ export default function DistributorOrdersPage() {
     <div className="space-y-6 animate-in fade-in duration-300">
       
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-[#241B52] via-[#2E236C] to-[#4338CA] p-5 rounded-3xl text-white shadow-xl">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-[#087F4D] via-[#087F4D] to-[#087F4D] p-5 rounded-3xl text-white shadow-xl">
         <div>
           <div className="flex items-center gap-2">
             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-indigo-400/20 text-indigo-200 border border-indigo-400/30">
@@ -343,7 +343,7 @@ export default function DistributorOrdersPage() {
 
                       <button
                         onClick={() => handleAddToCart(med)}
-                        className="px-3 py-1.5 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-bold shadow-sm transition-all flex items-center gap-1 active:scale-95"
+                        className="px-3 py-1.5 rounded-xl bg-[#16A765] hover:bg-[#087F4D] text-white text-xs font-bold shadow-sm transition-all flex items-center gap-1 active:scale-95"
                       >
                         <Plus className="w-3.5 h-3.5" />
                         <span>Add Box</span>
@@ -461,7 +461,7 @@ export default function DistributorOrdersPage() {
 
                 <button
                   onClick={handleConfirmOrder}
-                  className="w-full py-3 rounded-2xl bg-[#4F46E5] hover:bg-[#4338CA] text-white font-black text-xs shadow-md transition-all flex items-center justify-center gap-2"
+                  className="w-full py-3 rounded-2xl bg-[#16A765] hover:bg-[#087F4D] text-white font-black text-xs shadow-md transition-all flex items-center justify-center gap-2"
                 >
                   <CheckCircle2 className="w-4 h-4" />
                   <span>Confirm Purchase Order</span>

@@ -83,9 +83,9 @@ export const QuickOrderModal: React.FC = () => {
       <div className="relative w-full max-w-3xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden z-50 text-slate-900 animate-in fade-in zoom-in-95 duration-150">
         
         {/* Header */}
-        <div className="px-6 py-4 bg-gradient-to-r from-[#014232] to-[#4338CA] text-white flex items-center justify-between">
+        <div className="px-6 py-4 bg-gradient-to-r from-[#087F4D] to-[#087F4D] text-white flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-indigo-400 text-[#241B52] flex items-center justify-center font-bold">
+            <div className="w-8 h-8 rounded-lg bg-indigo-400 text-[#087F4D] flex items-center justify-center font-bold">
               <Zap className="w-5 h-5 fill-current" />
             </div>
             <div>
@@ -95,7 +95,7 @@ export const QuickOrderModal: React.FC = () => {
           </div>
           <button
             onClick={() => setIsQuickOrderOpen(false)}
-            className="p-1.5 rounded-lg text-indigo-200 hover:text-white hover:bg-[#4338CA]/60 transition-colors"
+            className="p-1.5 rounded-lg text-indigo-200 hover:text-white hover:bg-[#087F4D]/60 transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -184,7 +184,7 @@ export const QuickOrderModal: React.FC = () => {
           <button
             onClick={handleAddAllToCart}
             disabled={successMessage}
-            className="px-5 py-2.5 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-bold shadow-md hover:shadow-lg transition-all flex items-center gap-2"
+            className="px-5 py-2.5 rounded-xl bg-[#16A765] hover:bg-[#087F4D] text-white text-xs font-bold shadow-md hover:shadow-lg transition-all flex items-center gap-2"
           >
             {successMessage ? (
               <>

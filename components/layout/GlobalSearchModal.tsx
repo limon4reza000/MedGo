@@ -302,8 +302,8 @@ export const GlobalSearchModal: React.FC = () => {
                         onClick={() => handleQuickAdd(med, PackagingUnit.BOX)}
                         className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 transition-all shadow-sm ${
                           isAdded
-                            ? "bg-[#4F46E5] text-white"
-                            : "bg-[#4F46E5] hover:bg-[#4338CA] text-white hover:scale-105 active:scale-95"
+                            ? "bg-[#16A765] text-white"
+                            : "bg-[#16A765] hover:bg-[#087F4D] text-white hover:scale-105 active:scale-95"
                         }`}
                       >
                         {isAdded ? (

@@ -149,7 +149,7 @@ export default function RegisterPage() {
       {/* Top Breadcrumb & Status Lookup Toolbar */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
         <div className="flex items-center gap-2 text-xs font-bold text-slate-700">
-          <Link href="/" className="hover:text-[#4F46E5] transition-colors">
+          <Link href="/" className="hover:text-[#16A765] transition-colors">
             MedSupplyBD
           </Link>
           <span className="text-slate-300">/</span>
@@ -164,7 +164,7 @@ export default function RegisterPage() {
               value={lookupQuery}
               onChange={(e) => setLookupQuery(e.target.value)}
               placeholder="Check Status: REG-2026-XXXX or Phone"
-              className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-900 focus:outline-none focus:border-[#4F46E5] bg-slate-50"
+              className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-900 focus:outline-none focus:border-[#16A765] bg-slate-50"
             />
             <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
           </div>
@@ -201,7 +201,7 @@ export default function RegisterPage() {
             <div
               className={`p-2 rounded-xl transition-all font-bold ${
                 step === "SELECT_ROLE"
-                  ? "bg-[#4F46E5] text-white shadow-xs"
+                  ? "bg-[#16A765] text-white shadow-xs"
                   : "bg-slate-50 text-slate-700"
               }`}
             >
@@ -210,7 +210,7 @@ export default function RegisterPage() {
             <div
               className={`p-2 rounded-xl transition-all font-bold ${
                 step === "FILL_FORM"
-                  ? "bg-[#4F46E5] text-white shadow-xs"
+                  ? "bg-[#16A765] text-white shadow-xs"
                   : "bg-slate-50 text-slate-700"
               }`}
             >
@@ -219,7 +219,7 @@ export default function RegisterPage() {
             <div
               className={`p-2 rounded-xl transition-all font-bold ${
                 step === "REVIEW"
-                  ? "bg-[#4F46E5] text-white shadow-xs"
+                  ? "bg-[#16A765] text-white shadow-xs"
                   : "bg-slate-50 text-slate-700"
               }`}
             >
@@ -284,7 +284,7 @@ export default function RegisterPage() {
       <div className="pt-6 border-t border-slate-200 text-center text-xs text-slate-500 space-y-2">
         <p>
           Already have an authorized enterprise account?{" "}
-          <Link href="/login" className="font-bold text-[#4F46E5] hover:underline">
+          <Link href="/login" className="font-bold text-[#16A765] hover:underline">
             Sign In to your Terminal
           </Link>
         </p>

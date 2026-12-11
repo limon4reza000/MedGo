@@ -150,7 +150,7 @@ export default function AiOrderPage() {
           <button
             onClick={handleParseSlip}
             disabled={isParsing || !rawText.trim()}
-            className="w-full py-3.5 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-bold transition-all shadow-md flex items-center justify-center gap-2 hover:scale-105 active:scale-95"
+            className="w-full py-3.5 rounded-xl bg-[#16A765] hover:bg-[#087F4D] text-white text-xs font-bold transition-all shadow-md flex items-center justify-center gap-2 hover:scale-105 active:scale-95"
           >
             {isParsing ? (
               <>
@@ -245,7 +245,7 @@ export default function AiOrderPage() {
             <div className="pt-4 border-t border-slate-100">
               <button
                 onClick={handleExportAllToCart}
-                className="w-full py-3.5 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-bold transition-all shadow-md flex items-center justify-center gap-2 hover:scale-105 active:scale-95"
+                className="w-full py-3.5 rounded-xl bg-[#16A765] hover:bg-[#087F4D] text-white text-xs font-bold transition-all shadow-md flex items-center justify-center gap-2 hover:scale-105 active:scale-95"
               >
                 <ShoppingCart className="w-4 h-4" />
                 <span>Export All {parsedResults.length} Items Directly to Cart</span>

@@ -125,7 +125,7 @@ export default function SalesPharmaciesPage() {
 
                 <button
                   onClick={() => setIsQuickOrderOpen(true)}
-                  className="px-3 py-1.5 rounded-lg bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-bold"
+                  className="px-3 py-1.5 rounded-lg bg-[#16A765] hover:bg-[#087F4D] text-white text-xs font-bold"
                 >
                   Cut Order
                 </button>

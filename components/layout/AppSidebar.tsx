@@ -23,8 +23,10 @@ import {
   Factory,
   Store,
   Briefcase,
-  Smartphone,
   MapPin,
+  CreditCard,
+  Receipt,
+  RotateCcw,
 } from "lucide-react";
 import { useApp } from "@/lib/context/AppContext";
 import { UserRole } from "@/types/domain";
@@ -68,7 +70,7 @@ const MRPortalIcon: React.FC<{ className?: string }> = ({ className = "w-5 h-5" 
 
 export const AppSidebar: React.FC = () => {
   const pathname = usePathname();
-  const { currentPharmacy, language, setLanguage, currentUser, setIsGetAppOpen } = useApp();
+  const { currentPharmacy, language, setLanguage, currentUser } = useApp();
 
   const toggleLanguage = () => {
     setLanguage(language === "en" ? "bn" : "en");
@@ -81,6 +83,7 @@ export const AppSidebar: React.FC = () => {
       case UserRole.ADMIN:
         return [
           { label: "Governance Dashboard", href: "/", icon: LayoutGrid },
+          { label: "Delivery Routes", href: "/admin/delivery-routes", icon: Truck },
           { label: "RBAC Security Matrix", href: "/admin", icon: ShieldCheck },
           { label: "Medicine Catalog Master", href: "/inventory", icon: MedicineStockIcon },
           { label: "National Analytics & BI", href: "/reports", icon: BarChart3 },
@@ -105,6 +108,7 @@ export const AppSidebar: React.FC = () => {
           { label: "FEFO Batch Stock", href: "/inventory/batches", icon: MedicineStockIcon },
           { label: "Pharmacy Due Ledger", href: "/customer-due", icon: TakaIcon },
           { label: "Depot Logistics & Hub", href: "/depot", icon: Truck },
+          { label: "Delivery Routes", href: "/admin/delivery-routes", icon: MapPin },
           { label: "Staff & Payroll", href: "/employees", icon: Users },
           { label: "Expenses Tracking", href: "/expenses", icon: TakaIcon },
           { label: "Depot Reports & BI", href: "/reports", icon: BarChart3 },
@@ -134,15 +138,17 @@ export const AppSidebar: React.FC = () => {
       default:
         return [
           { label: "Dashboard", href: "/", icon: LayoutGrid },
+          { label: "Medicine Marketplace", href: "/medicines", icon: Store },
+          { label: "My Cart", href: "/cart", icon: ShoppingCart },
+          { label: "My Orders", href: "/my-orders", icon: PackageCheck },
           { label: "Nearby Depots (Map)", href: "/distributors", icon: MapPin },
-          { label: "Sales POS", href: "/pos", icon: ShoppingCart },
           { label: "Medicine Stock", href: "/inventory", icon: MedicineStockIcon },
-          { label: "Company Orders", href: "/distributor-orders", icon: Truck },
-          { label: "Customer Due", href: "/customer-due", icon: User },
-          { label: "Staff & Payroll", href: "/employees", icon: Users },
+          { label: "Sales POS", href: "/pos", icon: CreditCard },
+          { label: "Delivery Tracking", href: "/order-history", icon: Truck },
+          { label: "Payments & Invoices", href: "/transactions", icon: Receipt },
+          { label: "Returns & Refunds", href: "/inventory/returns", icon: RotateCcw },
           { label: "Reports & BI", href: "/reports", icon: BarChart3 },
           { label: "Expenses", href: "/expenses", icon: TakaIcon },
-          { label: "MR Portal", href: "/mr-portal", icon: MRPortalIcon },
         ];
     }
   };
@@ -154,15 +160,18 @@ export const AppSidebar: React.FC = () => {
     { label: "Help & Support", href: "/support", icon: Headphones },
   ];
 
-  const isItemActive = (href: string) => {
-    if (href === "/") {
-      return pathname === "/" || pathname === "/dashboard";
-    }
-    if (href === "/inventory") {
-      return pathname.startsWith("/inventory") || pathname.startsWith("/medicines");
-    }
-    return pathname.startsWith(href);
-  };
+  // Resolve the single best-matching nav href for the current path, so a
+  // more specific sub-route (e.g. /inventory/returns) doesn't also light up
+  // a broader sibling entry (e.g. Medicine Stock at /inventory).
+  const allHrefs = [...navItems, ...secondaryNavItems].map((i) => i.href);
+  const bestMatchHref = (() => {
+    if (pathname === "/" || pathname === "/dashboard") return "/";
+    const candidates = allHrefs.filter((h) => h !== "/" && pathname.startsWith(h));
+    if (candidates.length === 0) return null;
+    return candidates.reduce((longest, h) => (h.length > longest.length ? h : longest));
+  })();
+
+  const isItemActive = (href: string) => href === bestMatchHref;
 
   return (
     <aside className="hidden lg:flex flex-col w-[275px] shrink-0 h-screen sticky top-0 bg-white text-slate-800 border-r border-slate-200/80 select-none z-30 overflow-y-auto scrollbar-none relative">
@@ -189,14 +198,14 @@ export const AppSidebar: React.FC = () => {
               href={item.href}
               className={`group relative flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all duration-150 ${
                 isActive
-                  ? "bg-[#EEF2FF] text-[#4F46E5] font-semibold shadow-2xs border border-indigo-200"
+                  ? "bg-[#E8F7EF] text-[#16A765] font-semibold shadow-2xs border border-indigo-200"
                   : "text-slate-700 hover:text-slate-950 hover:bg-slate-50 font-semibold"
               }`}
             >
               <div className="flex items-center gap-3 min-w-0">
                 <Icon
                   className={`w-5 h-5 shrink-0 transition-colors ${
-                    isActive ? "text-[#4F46E5] stroke-[2.5]" : "text-slate-400 group-hover:text-slate-700 stroke-[2.2]"
+                    isActive ? "text-[#16A765] stroke-[2.5]" : "text-slate-400 group-hover:text-slate-700 stroke-[2.2]"
                   }`}
                 />
                 <span className="text-[15px] sm:text-[15.5px] truncate tracking-tight">{item.label}</span>
@@ -204,7 +213,7 @@ export const AppSidebar: React.FC = () => {
 
               <ChevronRight
                 className={`w-4 h-4 shrink-0 transition-colors ${
-                  isActive ? "text-[#4F46E5]" : "text-slate-300 group-hover:text-slate-500"
+                  isActive ? "text-[#16A765]" : "text-slate-300 group-hover:text-slate-500"
                 }`}
               />
             </Link>
@@ -225,14 +234,14 @@ export const AppSidebar: React.FC = () => {
               href={item.href}
               className={`group relative flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all duration-150 ${
                 isActive
-                  ? "bg-[#EEF2FF] text-[#4F46E5] font-semibold shadow-2xs border border-indigo-200"
+                  ? "bg-[#E8F7EF] text-[#16A765] font-semibold shadow-2xs border border-indigo-200"
                   : "text-slate-700 hover:text-slate-950 hover:bg-slate-50 font-semibold"
               }`}
             >
               <div className="flex items-center gap-3 min-w-0">
                 <Icon
                   className={`w-5 h-5 shrink-0 transition-colors ${
-                    isActive ? "text-[#4F46E5] stroke-[2.5]" : "text-slate-400 group-hover:text-slate-700 stroke-[2.2]"
+                    isActive ? "text-[#16A765] stroke-[2.5]" : "text-slate-400 group-hover:text-slate-700 stroke-[2.2]"
                   }`}
                 />
                 <span className="text-[15px] sm:text-[15.5px] truncate tracking-tight">{item.label}</span>
@@ -240,7 +249,7 @@ export const AppSidebar: React.FC = () => {
 
               <ChevronRight
                 className={`w-4 h-4 shrink-0 transition-colors ${
-                  isActive ? "text-[#4F46E5]" : "text-slate-300 group-hover:text-slate-500"
+                  isActive ? "text-[#16A765]" : "text-slate-300 group-hover:text-slate-500"
                 }`}
               />
             </Link>
@@ -250,21 +259,6 @@ export const AppSidebar: React.FC = () => {
 
       {/* Bottom Footer: Mobile App + Language Toggle + Logout Button */}
       <div className="p-3.5 border-t border-slate-200/80 bg-white space-y-2 relative z-10">
-        {/* Get Mobile App Button */}
-        <button
-          onClick={() => setIsGetAppOpen(true)}
-          className="flex items-center justify-between w-full px-3.5 py-2.5 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-sm font-bold transition-all shadow-xs group active:scale-95 cursor-pointer"
-          title="Install MedSupplyBD App (PWA / Android APK)"
-        >
-          <div className="flex items-center gap-2.5">
-            <Smartphone className="w-5 h-5 text-indigo-100" />
-            <span>Get Mobile App</span>
-          </div>
-          <span className="px-2 py-0.5 rounded bg-white text-[#4F46E5] text-[11px] font-black uppercase tracking-wider">
-            APK &bull; iOS
-          </span>
-        </button>
-
         {/* Language Toggle (Bangla / English) */}
         <button
           onClick={toggleLanguage}
@@ -275,7 +269,7 @@ export const AppSidebar: React.FC = () => {
             <Globe className="w-5 h-5 text-slate-500" />
             <span>Language / ভাষা</span>
           </div>
-          <div className="flex items-center px-2.5 py-0.5 rounded bg-indigo-50 text-[#4F46E5] border border-indigo-200 text-xs font-black">
+          <div className="flex items-center px-2.5 py-0.5 rounded bg-indigo-50 text-[#16A765] border border-indigo-200 text-xs font-black">
             <span>{language === "en" ? "BN" : "EN"}</span>
           </div>
         </button>

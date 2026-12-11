@@ -508,12 +508,12 @@ export async function GET(req: NextRequest) {
       lines: [
         {
           name: "Purchase Spend",
-          color: "#139485",
+          color: "#16A765",
           data: purchaseLineData,
           isStandby: false,
         },
         {
-          name: "Retail Sales (POS)",
+          name: "Retail Sales",
           color: "#2563eb",
           data: salesLineData,
           isStandby: true,

@@ -84,7 +84,7 @@ export const RegistrationStatusCard: React.FC<RegistrationStatusCardProps> = ({
               ? "bg-gradient-to-r from-emerald-800 to-teal-800"
               : status === RegistrationStatus.REJECTED
               ? "bg-gradient-to-r from-rose-900 to-red-800"
-              : "bg-gradient-to-r from-[#241B52] via-[#2E236C] to-[#4338CA]"
+              : "bg-gradient-to-r from-[#087F4D] via-[#087F4D] to-[#087F4D]"
           }`}
         >
           <div className="w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center mx-auto shadow-lg border border-white/20">
@@ -130,7 +130,7 @@ export const RegistrationStatusCard: React.FC<RegistrationStatusCardProps> = ({
                 className="p-1 rounded-md hover:bg-slate-200 text-slate-500 hover:text-slate-900 transition-colors"
                 title="Copy tracking ID"
               >
-                {copied ? <Check className="w-4 h-4 text-[#4F46E5]" /> : <Copy className="w-4 h-4" />}
+                {copied ? <Check className="w-4 h-4 text-[#16A765]" /> : <Copy className="w-4 h-4" />}
               </button>
             </div>
           </div>
@@ -143,7 +143,7 @@ export const RegistrationStatusCard: React.FC<RegistrationStatusCardProps> = ({
                   ? "bg-emerald-50 text-emerald-800 border-emerald-300"
                   : status === RegistrationStatus.REJECTED
                   ? "bg-rose-50 text-rose-800 border-rose-300"
-                  : "bg-indigo-50 text-[#4F46E5] border-indigo-200"
+                  : "bg-indigo-50 text-[#16A765] border-indigo-200"
               }`}
             >
               {status.replace(/_/g, " ")}
@@ -179,7 +179,7 @@ export const RegistrationStatusCard: React.FC<RegistrationStatusCardProps> = ({
                     stage.isDone
                       ? "bg-emerald-600 text-white"
                       : stage.current
-                      ? "bg-[#4F46E5] text-white animate-pulse"
+                      ? "bg-[#16A765] text-white animate-pulse"
                       : "bg-slate-200 text-slate-500"
                   }`}
                 >
@@ -273,7 +273,7 @@ export const RegistrationStatusCard: React.FC<RegistrationStatusCardProps> = ({
             ) : (
               <Link
                 href="/dashboard"
-                className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-bold shadow-md flex items-center justify-center gap-2 transition-all active:scale-95"
+                className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#16A765] hover:bg-[#087F4D] text-white text-xs font-bold shadow-md flex items-center justify-center gap-2 transition-all active:scale-95"
               >
                 <span>Explore MedSupplyBD Demo</span>
                 <ArrowRight className="w-4 h-4" />

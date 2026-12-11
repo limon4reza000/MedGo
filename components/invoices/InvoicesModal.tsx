@@ -123,7 +123,7 @@ export const InvoicesModal: React.FC<InvoicesModalProps> = ({
         {/* Header */}
         <div className="p-4 sm:p-5 bg-gradient-to-r from-teal-50 via-sky-50 to-emerald-50 border-b border-teal-100/60 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#139485] flex items-center justify-center text-white shadow-md">
+            <div className="w-10 h-10 rounded-2xl bg-[#16A765] flex items-center justify-center text-white shadow-md">
               <Receipt className="w-5 h-5 stroke-[2.2]" />
             </div>
             <div>
@@ -184,7 +184,7 @@ export const InvoicesModal: React.FC<InvoicesModalProps> = ({
               placeholder="Search invoice #, company, or challan..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-hidden focus:ring-2 focus:ring-[#139485]"
+              className="w-full pl-9 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-hidden focus:ring-2 focus:ring-[#16A765]"
             />
           </div>
 
@@ -200,7 +200,7 @@ export const InvoicesModal: React.FC<InvoicesModalProps> = ({
                 onClick={() => setStatusFilter(f.id as any)}
                 className={`px-3 py-1 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
                   statusFilter === f.id
-                    ? "bg-[#139485] text-white shadow-xs"
+                    ? "bg-[#16A765] text-white shadow-xs"
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                 }`}
               >
@@ -214,7 +214,7 @@ export const InvoicesModal: React.FC<InvoicesModalProps> = ({
         <div className="p-4 overflow-y-auto space-y-3 flex-1">
           {isLoading ? (
             <div className="py-12 flex flex-col items-center justify-center gap-2 text-slate-400">
-              <div className="w-7 h-7 border-3 border-[#139485] border-t-transparent rounded-full animate-spin" />
+              <div className="w-7 h-7 border-3 border-[#16A765] border-t-transparent rounded-full animate-spin" />
               <span className="text-xs font-semibold">Loading official invoices...</span>
             </div>
           ) : filteredInvoices.length === 0 ? (
@@ -297,7 +297,7 @@ export const InvoicesModal: React.FC<InvoicesModalProps> = ({
                       <button
                         type="button"
                         onClick={() => handleOpenPay(inv)}
-                        className="px-3 py-1.5 rounded-xl bg-[#139485] hover:bg-teal-700 text-white font-bold flex items-center gap-1.5 shadow-xs transition-transform active:scale-95"
+                        className="px-3 py-1.5 rounded-xl bg-[#16A765] hover:bg-teal-700 text-white font-bold flex items-center gap-1.5 shadow-xs transition-transform active:scale-95"
                       >
                         <CreditCard className="w-3.5 h-3.5" />
                         <span>Pay ৳{inv.dueAmount.toLocaleString()}</span>
@@ -327,7 +327,7 @@ export const InvoicesModal: React.FC<InvoicesModalProps> = ({
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="px-3 py-1.5 rounded-xl bg-[#139485] text-white text-xs font-bold flex items-center gap-1.5 shadow-xs active:scale-95"
+                  className="px-3 py-1.5 rounded-xl bg-[#16A765] text-white text-xs font-bold flex items-center gap-1.5 shadow-xs active:scale-95"
                 >
                   <Printer className="w-4 h-4" />
                   <span>Print / PDF</span>
@@ -503,7 +503,7 @@ export const InvoicesModal: React.FC<InvoicesModalProps> = ({
                 {[
                   { id: "BKASH", label: "bKash", color: "bg-[#D12053] text-white" },
                   { id: "NAGAD", label: "Nagad", color: "bg-[#F7941D] text-white" },
-                  { id: "BANK", label: "Bank", color: "bg-[#139485] text-white" },
+                  { id: "BANK", label: "Bank", color: "bg-[#16A765] text-white" },
                   { id: "CASH", label: "Cash", color: "bg-emerald-600 text-white" },
                 ].map((m) => (
                   <button
@@ -531,7 +531,7 @@ export const InvoicesModal: React.FC<InvoicesModalProps> = ({
                 onChange={(e) => setPaymentAmount(Number(e.target.value))}
                 max={payingInvoice.dueAmount}
                 min={1}
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-black focus:outline-hidden focus:ring-2 focus:ring-[#139485]"
+                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-black focus:outline-hidden focus:ring-2 focus:ring-[#16A765]"
               />
             </div>
 
@@ -546,7 +546,7 @@ export const InvoicesModal: React.FC<InvoicesModalProps> = ({
               type="button"
               onClick={handleExecutePayment}
               disabled={isProcessingPay || paymentAmount <= 0}
-              className="w-full py-3 rounded-2xl bg-[#139485] hover:bg-teal-700 text-white text-xs font-black shadow-md active:scale-98 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+              className="w-full py-3 rounded-2xl bg-[#16A765] hover:bg-teal-700 text-white text-xs font-black shadow-md active:scale-98 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
             >
               {isProcessingPay ? (
                 <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />

@@ -138,7 +138,7 @@ export default function MedicineListPage() {
       {/* =================================================================== */}
       {/* 🟢 TOP HERO & DATABASE COUNTER HEADER                               */}
       {/* =================================================================== */}
-      <div className="bg-gradient-to-br from-[#241B52] via-[#2E236C] to-[#4338CA] rounded-3xl p-6 sm:p-7 border border-white/10 shadow-lg text-white relative overflow-hidden">
+      <div className="bg-gradient-to-br from-[#087F4D] via-[#087F4D] to-[#087F4D] rounded-3xl p-6 sm:p-7 border border-white/10 shadow-lg text-white relative overflow-hidden">
         <div className="absolute -top-12 -right-12 w-64 h-64 bg-indigo-400/20 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -228,7 +228,7 @@ export default function MedicineListPage() {
                 onClick={() => setSelectedForm(form)}
                 className={`px-3 py-1.5 rounded-xl font-bold text-xs whitespace-nowrap transition-all ${
                   selectedForm === form
-                    ? "bg-[#4F46E5] text-white shadow-xs"
+                    ? "bg-[#16A765] text-white shadow-xs"
                     : "bg-slate-100 hover:bg-slate-200/80 text-slate-600"
                 }`}
               >
@@ -286,7 +286,7 @@ export default function MedicineListPage() {
                   onClick={() => setSelectedManufacturer(comp.id)}
                   className={`px-3 py-1.5 rounded-xl font-bold text-xs whitespace-nowrap transition-all flex items-center gap-1.5 ${
                     isSelected
-                      ? "bg-[#4F46E5] text-white shadow-xs scale-102 ring-2 ring-[#4F46E5]/20"
+                      ? "bg-[#16A765] text-white shadow-xs scale-102 ring-2 ring-[#16A765]/20"
                       : "bg-slate-100 hover:bg-slate-200/80 text-slate-600"
                   }`}
                 >
@@ -338,15 +338,15 @@ export default function MedicineListPage() {
 
       {/* Active Company Filter Alert Banner */}
       {selectedManufacturer !== "ALL" && (
-        <div className="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 flex items-center justify-between gap-3 text-[#241B52] animate-in fade-in slide-in-from-top-2 shadow-xs">
+        <div className="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 flex items-center justify-between gap-3 text-[#087F4D] animate-in fade-in slide-in-from-top-2 shadow-xs">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-[#4F46E5] text-white flex items-center justify-center shrink-0 shadow-xs font-black">
+            <div className="w-10 h-10 rounded-xl bg-[#16A765] text-white flex items-center justify-center shrink-0 shadow-xs font-black">
               <Building2 className="w-5 h-5 text-white" />
             </div>
             <div className="min-w-0">
               <div className="text-sm font-black truncate">
                 Displaying all {totalFiltered.toLocaleString()} products manufactured by{" "}
-                <span className="text-[#4F46E5] underline underline-offset-2">
+                <span className="text-[#16A765] underline underline-offset-2">
                   {topManufacturers.find((c) => c.id === selectedManufacturer)?.label || selectedManufacturer}
                 </span>
               </div>
@@ -415,7 +415,7 @@ export default function MedicineListPage() {
               setSelectedForm("ALL");
               setSelectedManufacturer("ALL");
             }}
-            className="px-5 py-2.5 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white font-bold text-xs transition-all shadow-xs"
+            className="px-5 py-2.5 rounded-xl bg-[#16A765] hover:bg-[#087F4D] text-white font-bold text-xs transition-all shadow-xs"
           >
             Reset Filters & View All Medicines
           </button>
