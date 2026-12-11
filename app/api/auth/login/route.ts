@@ -5,6 +5,30 @@ import { createSession } from "@/lib/auth/sessionStore";
 import { SESSION_COOKIE_NAME } from "@/lib/auth/guards";
 import { normalizeTarget, verifyOtpCode } from "@/lib/auth/otpStore";
 import { initialPharmacies } from "@/lib/mockDb";
+import { getRepositories, PersistenceNotConfiguredError } from "@/lib/db/getRepositories";
+
+/**
+ * Phase 2 addition: authenticates against accounts created through the new
+ * pharmacy/company/depot registration flow (lib/db repositories), which are
+ * never part of SEED_USERS. Only reached when the identifier doesn't match
+ * any seed account — it never changes the seed login path above it.
+ */
+async function tryRegisteredBusinessLogin(identifier: string, password: string | undefined) {
+  if (!password) return null;
+  let repos;
+  try {
+    repos = getRepositories();
+  } catch (err) {
+    if (err instanceof PersistenceNotConfiguredError) return null;
+    throw err;
+  }
+  const user =
+    (await repos.users.findByEmail(identifier.toLowerCase())) ||
+    (await repos.users.findByPhone(identifier));
+  if (!user || !user.isActive) return null;
+  if (!verifyPassword(password, user.passwordHash)) return null;
+  return user;
+}
 
 export const dynamic = "force-dynamic";
 
@@ -40,10 +64,39 @@ export async function POST(req: NextRequest) {
     );
 
     if (!user) {
-      return NextResponse.json(
-        { success: false, error: "Invalid credentials." },
-        { status: 401 }
-      );
+      const registeredUser = await tryRegisteredBusinessLogin(normalizedIdentifier, password);
+      if (!registeredUser) {
+        return NextResponse.json(
+          { success: false, error: "Invalid credentials." },
+          { status: 401 }
+        );
+      }
+
+      const { token } = createSession(registeredUser.id);
+      const response = NextResponse.json({
+        success: true,
+        message: `Signed in successfully as ${registeredUser.fullName} (${registeredUser.role})`,
+        user: {
+          id: registeredUser.id,
+          email: registeredUser.email,
+          phone: registeredUser.phone,
+          fullName: registeredUser.fullName,
+          role: registeredUser.role,
+          pharmacyId: registeredUser.pharmacyId || undefined,
+          companyId: registeredUser.companyId || undefined,
+          depotId: registeredUser.depotManagedId || undefined,
+          token,
+        },
+        token,
+      });
+      response.cookies.set(SESSION_COOKIE_NAME, token, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        maxAge: 60 * 60 * 24 * 7,
+        path: "/",
+      });
+      return response;
     }
 
     if (otp) {

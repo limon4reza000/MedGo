@@ -81,6 +81,60 @@ enum StockLockStatus {
 }
 
 // -----------------------------------------------------------------------------
+// PHASE 2 — BUSINESS REGISTRATION & VERIFICATION ENUMS
+// -----------------------------------------------------------------------------
+
+// Lifecycle shared by Pharmacy, Company, and Depot business accounts.
+enum BusinessStatus {
+  DRAFT
+  PENDING_VERIFICATION
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+enum DocumentStatus {
+  PENDING
+  UNDER_REVIEW
+  VERIFIED
+  REJECTED
+  EXPIRED
+}
+
+enum AuthorizationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  SUSPENDED
+  REVOKED
+}
+
+enum DocumentType {
+  TRADE_LICENSE
+  TIN_CERTIFICATE
+  DRUG_LICENSE
+  OTHER
+}
+
+enum OtpPurpose {
+  REGISTRATION_EMAIL_VERIFY
+  LOGIN_EMAIL_VERIFY
+}
+
+// Immutable audit action recorded whenever Super Admin changes a business's
+// verification state. Separate from the generic AuditLog so the admin
+// verification queue can query history per-business without scanning every
+// platform action.
+enum VerificationAction {
+  SUBMITTED
+  APPROVED
+  REJECTED
+  SUSPENDED
+  RESUBMISSION_REQUESTED
+}
+
+// -----------------------------------------------------------------------------
 // USER & RBAC
 // -----------------------------------------------------------------------------
 
@@ -92,8 +146,20 @@ model User {
   passwordHash  String
   role          UserRole     @default(PHARMACY_OWNER)
   isActive      Boolean      @default(true)
+  isEmailVerified Boolean    @default(false)
   createdAt     DateTime     @default(now())
   updatedAt     DateTime     @updatedAt
+
+  // Phase 2 — tenant membership for registered business accounts. Optional
+  // because a given user belongs to at most one of these at a time; which
+  // one (if any) is set determines resolvePharmacyScope/resolveCompanyScope/
+  // resolveDepotScope's tenant-isolation checks in lib/auth/guards.ts.
+  pharmacyId    String?
+  ownedPharmacy Pharmacy?    @relation("PharmacyOwner", fields: [pharmacyId], references: [id])
+  companyId     String?
+  company       Company?     @relation("CompanyAdmins", fields: [companyId], references: [id])
+  depotManagedId String?
+  managedDepotAccount Depot? @relation("DepotRegisteredManager", fields: [depotManagedId], references: [id])
 
   // Relationships
   managedDepots     Depot[]          @relation("DepotManager")
@@ -101,9 +167,14 @@ model User {
   placedOrders      Order[]          @relation("OrderPlacedBy")
   approvedOrders    Order[]          @relation("OrderApprovedBy")
   auditLogs         AuditLog[]
+  reviewedDocuments BusinessDocument[]     @relation("DocumentReviewedBy")
+  performedVerifications BusinessVerification[] @relation("VerificationPerformedBy")
 
   @@index([role])
   @@index([phone])
+  @@index([pharmacyId])
+  @@index([companyId])
+  @@index([depotManagedId])
 }
 
 // -----------------------------------------------------------------------------
@@ -136,13 +207,27 @@ model Depot {
   coldChainAvailable Boolean @default(true)
   expressDeliveryAvailable Boolean @default(true)
 
+  // Phase 2 — business verification lifecycle. A depot is an independent
+  // operational entity; it is never implicitly owned by a company — see
+  // CompanyDepotAuthorization for the only valid company<->depot link.
+  status           BusinessStatus    @default(DRAFT)
+  managerFullName  String?
+  contactEmail     String?
+  district         String?
+  upazila          String?
+
   // Relationships
   batches          Batch[]
   orders           Order[]
   pharmacies       Pharmacy[]
   deliveryVehicles DeliveryVehicle[]
+  registeredManagers User[]          @relation("DepotRegisteredManager")
+  documents        BusinessDocument[]
+  verifications    BusinessVerification[]
+  companyAuthorizations CompanyDepotAuthorization[]
 
   @@index([region])
+  @@index([status])
 }
 
 // -----------------------------------------------------------------------------
@@ -174,11 +259,22 @@ model Pharmacy {
   isCreditBlocked Boolean   @default(false)
   
   // Relations
-  depotId         String
-  depot           Depot     @relation(fields: [depotId], references: [id])
+  // Phase 2: a pharmacy is no longer forced onto one default depot at
+  // registration time — sourcing/depot assignment is a Phase 3/4 concern.
+  depotId         String?
+  depot           Depot?    @relation(fields: [depotId], references: [id])
   salesRepId      String?
   salesRep        User?     @relation("AssignedSalesRep", fields: [salesRepId], references: [id])
-  
+
+  // Phase 2 — business verification lifecycle
+  status          BusinessStatus @default(DRAFT)
+  upazila         String?
+  postalCode      String?
+  logoUrl         String?
+  owners          User[]    @relation("PharmacyOwner")
+  documents       BusinessDocument[]
+  verifications   BusinessVerification[]
+
   orders          Order[]
   ledgerEntries   LedgerTransaction[]
   forecasts       DemandForecast[]
@@ -192,6 +288,7 @@ model Pharmacy {
   @@index([depotId])
   @@index([salesRepId])
   @@index([isCreditBlocked])
+  @@index([status])
 }
 
 // -----------------------------------------------------------------------------
@@ -667,4 +764,138 @@ model Notification {
   createdAt DateTime @default(now())
 
   @@index([userId])
+}
+
+// -----------------------------------------------------------------------------
+// PHASE 2 — PHARMACEUTICAL COMPANY (first-class entity, replaces string-only
+// Medicine.manufacturer and the fuzzy name-matched company<->depot lookup
+// that previously lived in app/api/companies/route.ts)
+// -----------------------------------------------------------------------------
+
+model Company {
+  id            String         @id @default(cuid())
+  code          String         @unique // e.g. COMP-SQUARE-01
+  name          String
+  businessType  String?        // e.g. Manufacturer, Importer, Distributor HQ
+  address       String
+  district      String
+  upazila       String?
+  status        BusinessStatus @default(DRAFT)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  admins              User[]                       @relation("CompanyAdmins")
+  documents            BusinessDocument[]
+  verifications        BusinessVerification[]
+  depotAuthorizations CompanyDepotAuthorization[]
+
+  @@index([status])
+  @@index([name])
+}
+
+// -----------------------------------------------------------------------------
+// PHASE 2 — BUSINESS DOCUMENT (Trade License / TIN / Drug License, etc.)
+// Exactly one of pharmacyId/companyId/depotId is set per row, enforced at
+// the application layer — never inferred from fuzzy matching.
+// -----------------------------------------------------------------------------
+
+model BusinessDocument {
+  id             String         @id @default(cuid())
+  pharmacyId     String?
+  pharmacy       Pharmacy?      @relation(fields: [pharmacyId], references: [id])
+  companyId      String?
+  company        Company?       @relation(fields: [companyId], references: [id])
+  depotId        String?
+  depot          Depot?         @relation(fields: [depotId], references: [id])
+
+  type           DocumentType
+  documentNumber String?        // license/TIN number as text, independent of the file
+  storageKey     String         // opaque key into lib/storage/documentStorage.ts — never a public URL
+  originalFileName String
+  mimeType       String
+  fileSizeBytes  Int
+  status         DocumentStatus @default(PENDING)
+  rejectionReason String?
+  expiresAt      DateTime?
+
+  uploadedAt     DateTime       @default(now())
+  reviewedAt     DateTime?
+  reviewedById   String?
+  reviewedBy     User?          @relation("DocumentReviewedBy", fields: [reviewedById], references: [id])
+
+  @@index([pharmacyId])
+  @@index([companyId])
+  @@index([depotId])
+  @@index([status])
+}
+
+// -----------------------------------------------------------------------------
+// PHASE 2 — BUSINESS VERIFICATION AUDIT TRAIL
+// Append-only history of every Super-Admin verification decision. Separate
+// from the generic AuditLog so the admin review queue can query a single
+// business's history without scanning platform-wide events.
+// -----------------------------------------------------------------------------
+
+model BusinessVerification {
+  id            String              @id @default(cuid())
+  pharmacyId    String?
+  pharmacy      Pharmacy?           @relation(fields: [pharmacyId], references: [id])
+  companyId     String?
+  company       Company?            @relation(fields: [companyId], references: [id])
+  depotId       String?
+  depot         Depot?              @relation(fields: [depotId], references: [id])
+
+  action        VerificationAction
+  reason        String?
+  performedById String
+  performedBy   User                @relation("VerificationPerformedBy", fields: [performedById], references: [id])
+  createdAt     DateTime            @default(now())
+
+  @@index([pharmacyId])
+  @@index([companyId])
+  @@index([depotId])
+  @@index([createdAt])
+}
+
+// -----------------------------------------------------------------------------
+// PHASE 2 — COMPANY <-> DEPOT AUTHORIZATION
+// The only valid mechanism linking a Company to a Depot. Never inferred
+// from name matching.
+// -----------------------------------------------------------------------------
+
+model CompanyDepotAuthorization {
+  id           String               @id @default(cuid())
+  companyId    String
+  company      Company              @relation(fields: [companyId], references: [id])
+  depotId      String
+  depot        Depot                @relation(fields: [depotId], references: [id])
+  status       AuthorizationStatus  @default(PENDING)
+  requestedAt  DateTime             @default(now())
+  decidedAt    DateTime?
+  decidedById  String?
+
+  @@unique([companyId, depotId])
+  @@index([status])
+}
+
+// -----------------------------------------------------------------------------
+// PHASE 2 — PERSISTED EMAIL OTP VERIFICATION
+// Codes are HMAC-hashed before storage — never stored or logged in plaintext.
+// -----------------------------------------------------------------------------
+
+model OTPVerification {
+  id           String      @id @default(cuid())
+  target       String      // lowercased email address
+  purpose      OtpPurpose
+  codeHash     String
+  expiresAt    DateTime
+  attempts     Int         @default(0)
+  maxAttempts  Int         @default(5)
+  lastSentAt   DateTime    @default(now())
+  verifiedAt   DateTime?
+  consumedAt   DateTime?
+  lockedUntil  DateTime?
+  createdAt    DateTime    @default(now())
+
+  @@index([target, purpose])
 }

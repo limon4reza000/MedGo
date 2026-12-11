@@ -275,3 +275,58 @@ The "requirement 13" note above is resolved. The actual canonical GitHub reposit
 ### Future requirement flagged during reconciliation: Nearby Depot Locator
 
 The map-based nearby-depot/sourcing components removed from this repo (`GoogleDistributorMap.tsx`, `SmartMap.tsx`) were not restored (see above). This leaves a gap relative to the master spec's §8.3 "Alternative Nearby Depot Discovery" requirement — a real Nearby Depot Locator / map-based sourcing feature (showing authorized depots carrying a requested medicine, with distance, stock, price, and delivery ETA) still needs to be properly implemented from scratch as part of the Phase 3/4 Smart Sourcing work, rather than resurrecting the removed components as-is.
+
+---
+
+## Phase 2 completion report (2026-12-12)
+
+Scope: database architecture, business registration (Pharmacy / Pharmaceutical Company / Depot), email OTP verification, business document management, Super Admin verification queue, and company-depot authorization. No Phase 3+ work (catalog/MOQ/sourcing/payments) was started.
+
+### Database
+
+`prisma/schema.prisma` gained, additively (no existing field removed, no table dropped):
+
+- **New enums**: `BusinessStatus`, `DocumentStatus`, `AuthorizationStatus`, `DocumentType`, `OtpPurpose`, `VerificationAction`.
+- **New models**: `Company` (first-class entity — replaces the string-only `Medicine.manufacturer` lookup path for registration purposes; catalog wiring is Phase 3), `BusinessDocument` (exactly one of `pharmacyId`/`companyId`/`depotId` set per row, enforced in the repository layer, never inferred from name matching), `BusinessVerification` (append-only per-business audit trail, separate from the generic `AuditLog`), `CompanyDepotAuthorization` (the *only* valid company↔depot link — explicit FK join, unique on `[companyId, depotId]`, never fuzzy name matching), `OTPVerification` (persisted, HMAC-hashed codes).
+- **Changed models**: `User` gained optional `pharmacyId`/`companyId`/`depotManagedId`/`isEmailVerified`. `Pharmacy.depotId` changed from required to optional (removes the Phase 0-audit-flagged hardcoded single-depot assumption); `Pharmacy` gained `status`, `upazila`, `postalCode`, `logoUrl`. `Depot` gained `status`, `contactEmail`, `managerFullName`, `district`, `upazila`.
+- No `prisma/migrations` directory exists and no `DATABASE_URL` was ever configured in this project (confirmed again this phase) — `npx prisma validate`/`generate` both pass against a placeholder URL, but **no migration was run against any real database**, per your explicit instruction. The first `prisma migrate dev` against a real dev database will generate the initial migration from this schema.
+
+### Persistence — repository/adapter architecture
+
+New `lib/db/` layer: `repositories/types.ts` defines the storage-agnostic contracts (`PharmacyRepository`, `CompanyRepository`, `DepotRepository`, `BusinessDocumentRepository`, `BusinessVerificationRepository`, `CompanyDepotAuthorizationRepository`, `OtpRepository`, `UserRepository`). Two implementations exist behind the identical interface:
+
+- `lib/db/adapters/memory/` — **development/test only**. Map-backed, survives hot-reload via the same `globalThis` pattern Phase 1's `sessionStore`/`otpStore` already use, but **all data is lost on a full process restart**. Only ever stores metadata (status, document numbers, timestamps) — uploaded file bytes always go through `lib/storage/documentStorage.ts` to disk, never into this store. Logs a one-time console warning when selected.
+- `lib/db/adapters/prisma/` — real persistence via `PrismaClient`, implementing the same interface. Not yet exercised against a live database.
+- `lib/db/getRepositories.ts` — selection point: `DATABASE_URL` set → Prisma adapter; unset + non-production → memory adapter (dev/test); unset + `NODE_ENV=production` → throws `PersistenceNotConfiguredError`. `lib/db/withRepositories.ts` wraps every route handler so that error becomes a clean `503` instead of a silent fallback to non-durable storage in production.
+
+### Auth integration
+
+Phase 1's `resolveUser`/`requireRole`/etc. (`lib/auth/guards.ts`) were **not modified** — they still resolve identity only against `SEED_USERS`. A new, additive `lib/auth/asyncGuards.ts` (`resolveUserAsync`/`requireAuthenticatedUserAsync`) checks `SEED_USERS` first, then falls back to the repository layer for accounts created through Phase 2 registration — so newly registered businesses can authenticate without touching any existing Phase 1 route, test, or call site. `app/api/auth/login/route.ts` gained one additive branch (`tryRegisteredBusinessLogin`) that only runs when the identifier doesn't match any seed account; the seed login path is byte-for-byte unchanged above it.
+
+### Email OTP
+
+`lib/auth/emailOtpStore.ts` — 6-digit codes, HMAC-SHA256 hashed before storage (never plaintext at rest or in logs), 5-minute expiry, 5 failed attempts → 15-minute lockout, 60-second resend cooldown, single-use (`consumeVerifiedOtp` is called only by the registration routes themselves — never a client-supplied "isEmailVerified" flag). Development-only bypass code (`123456`) is gated to `NODE_ENV !== "production"`, matching the existing `otpStore.ts` pattern. `lib/email/provider.ts` is a clean abstraction: logs to console in development, and **refuses to run in production** unless a real SMTP provider is configured — it never pretends an email was delivered.
+
+### Business documents
+
+`lib/storage/documentStorage.ts` — local filesystem, outside `public/`, addressed only by an opaque `storageKey`. Real file content is validated by **magic-byte sniffing** (not the client's claimed `Content-Type`), 5MB cap, PDF/JPG/PNG/WebP only. The only route that ever serves bytes is the authenticated, ownership-checked `GET /api/business-documents/:id/file`.
+
+### API endpoints added
+
+`POST /api/auth/email-otp/{send,verify}`; `POST /api/{pharmacies,companies,depots}/register`; `GET/PATCH /api/{pharmacies,companies,depots}/profile`; `GET /api/{pharmacies,companies}/verification`; `POST /api/business-documents/upload`, `GET /api/business-documents`, `DELETE /api/business-documents/:id`, `GET /api/business-documents/:id/file`; `GET /api/admin/registrations`, `GET/POST /api/admin/registrations/:entityType/:id[/approve|reject|request-documents]`, `POST /api/admin/businesses/:entityType/:id/suspend`; `POST /api/companies/:companyId/depots/:depotId/authorize`, `GET /api/companies/:companyId/depots`, `POST /api/admin/depot-authorizations/:id/{approve,revoke}`. Every endpoint resolves tenant identity from the session only, never from a client-supplied id.
+
+### Frontend
+
+New dedicated registration flows at `/register/pharmacy`, `/register/company`, `/register/depot` (email OTP → form → document upload → pending-status card), and a Super Admin queue at `/admin/verification` (list, document viewing, approve/reject-with-reason/request-documents/suspend). The pre-existing 8-role wizard at `/register` (which includes out-of-scope MPO/Retail-Pharmacy self-registration) was left in place — untouched per the "don't redesign the app" constraint — with a banner pointing to the three new B2B-only flows; fully retiring it is deferred to the Phase 5 role-vocabulary consolidation already on the roadmap.
+
+### Tests
+
+63/63 passing (`npx vitest run`): the 34 pre-existing Phase 1 tests plus 29 new — `tests/adapters.test.ts` (repository conformance, production fail-closed behavior), `tests/registration.test.ts` (valid/invalid/duplicate registration across all three entity types), `tests/emailOtp.test.ts` (valid/invalid/expired/replay/lockout/cooldown), `tests/documents.test.ts` (valid upload, wrong real file type, oversized, cross-tenant access denial), `tests/adminVerification.test.ts` (approve/reject/suspend, self-approval denial, audit history, non-admin denial).
+
+### Build & validation results
+
+`npx tsc --noEmit`: clean. `npx prisma validate` / `npx prisma generate`: pass. `npx next build`: succeeds (all new routes compile; pre-existing routes unaffected). `npx next lint`: still unavailable (ESLint not installed — pre-existing gap, unchanged this phase).
+
+### Explicitly not done (deferred, by design)
+
+Catalog/`Company`-as-manufacturer wiring, MOQ/sourcing engine, order splitting, payment integration (Phase 3/4). Full legacy 8-role UI consolidation and retiring the old `/register` wizard (Phase 5). Actual Prisma persistence has not been exercised against a live database — no migration was run, per instruction; `DATABASE_URL` and `EMAIL_PROVIDER`/SMTP credentials remain to be supplied before any production deployment.

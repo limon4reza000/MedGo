@@ -145,7 +145,28 @@ export default function RegisterPage() {
 
   return (
     <div className="min-h-screen py-8 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto space-y-8 animate-in fade-in duration-300">
-      
+
+      {/* Phase 2 B2B registration entry points — Pharmacy / Company / Depot only.
+          This legacy wizard below (and its MPO / Retail Pharmacy role options)
+          predates the B2B-only platform scope and is deferred cleanup; new
+          accounts should use these three dedicated flows. */}
+      <div className="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <span className="text-xs font-bold text-indigo-900">
+          Registering a pharmacy, pharmaceutical company, or depot? Use the dedicated B2B onboarding flow:
+        </span>
+        <div className="flex items-center gap-2 shrink-0">
+          <Link href="/register/pharmacy" className="px-3 py-1.5 rounded-xl bg-[#4F46E5] text-white text-xs font-bold hover:bg-[#4338CA]">
+            Pharmacy
+          </Link>
+          <Link href="/register/company" className="px-3 py-1.5 rounded-xl bg-[#4F46E5] text-white text-xs font-bold hover:bg-[#4338CA]">
+            Company
+          </Link>
+          <Link href="/register/depot" className="px-3 py-1.5 rounded-xl bg-[#4F46E5] text-white text-xs font-bold hover:bg-[#4338CA]">
+            Depot
+          </Link>
+        </div>
+      </div>
+
       {/* Top Breadcrumb & Status Lookup Toolbar */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
         <div className="flex items-center gap-2 text-xs font-bold text-slate-700">

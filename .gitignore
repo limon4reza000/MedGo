@@ -43,3 +43,7 @@ tools/
 *.apk
 !public/downloads/*.apk
 android/local.properties
+
+# Uploaded business verification documents (Phase 2) — never committed
+storage/business-documents/*
+!storage/business-documents/.gitkeep
