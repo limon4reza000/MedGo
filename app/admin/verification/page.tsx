@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { ShieldCheck, CheckCircle2, XCircle, PauseCircle, FileText, AlertCircle } from "lucide-react";
+import { ShieldCheck, CheckCircle2, XCircle, PauseCircle, FileText, AlertCircle, PackageSearch, Boxes } from "lucide-react";
 
 type EntityType = "pharmacy" | "company" | "depot";
 
@@ -20,7 +20,150 @@ interface DetailData {
   history: any[];
 }
 
+function ProductApprovalTab() {
+  const [pending, setPending] = useState<any[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [reasonById, setReasonById] = useState<Record<string, string>>({});
+
+  const load = async () => {
+    const res = await fetch("/api/admin/products/pending");
+    const data = await res.json();
+    if (res.ok && data.success) setPending(data.pending);
+  };
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  const decide = async (medicineId: string, decision: "approve" | "reject") => {
+    setError(null);
+    try {
+      const res = await fetch(`/api/admin/products/${medicineId}/${decision}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: decision === "reject" ? JSON.stringify({ reason: reasonById[medicineId] || "" }) : undefined,
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.error || "Decision failed.");
+      await load();
+    } catch (err: any) {
+      setError(err.message);
+    }
+  };
+
+  return (
+    <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 space-y-3">
+      {error && <div className="text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-3">{error}</div>}
+      {pending.length === 0 ? (
+        <div className="text-xs text-slate-500">No products pending approval.</div>
+      ) : (
+        pending.map(({ product, revision }) => (
+          <div key={revision.id} className="border border-slate-200 rounded-xl p-4 space-y-2">
+            <div className="text-sm font-bold text-slate-900">{revision.brandName} ({product.code})</div>
+            <div className="text-xs text-slate-500">{revision.genericName} · {revision.dosageForm} · {revision.strength} · Company {product.companyId}</div>
+            <input
+              className="w-full border rounded-lg px-3 py-2 text-xs"
+              placeholder="Rejection reason (required if rejecting)"
+              value={reasonById[product.id] || ""}
+              onChange={(e) => setReasonById({ ...reasonById, [product.id]: e.target.value })}
+            />
+            <div className="flex gap-2">
+              <button onClick={() => decide(product.id, "approve")} className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+                <CheckCircle2 className="w-4 h-4" /> Approve
+              </button>
+              <button onClick={() => decide(product.id, "reject")} className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">
+                <XCircle className="w-4 h-4" /> Reject
+              </button>
+            </div>
+          </div>
+        ))
+      )}
+    </div>
+  );
+}
+
+function DepotAuthorizationsTab() {
+  const [companyId, setCompanyId] = useState("");
+  const [depotId, setDepotId] = useState("");
+  const [authorizations, setAuthorizations] = useState<any[]>([]);
+  const [warehouseStock, setWarehouseStock] = useState<any[]>([]);
+  const [depotInventory, setDepotInventory] = useState<any[]>([]);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadAuthorizations = async () => {
+    if (!companyId) return;
+    const res = await fetch(`/api/companies/${companyId}/depot-authorizations`);
+    const data = await res.json();
+    if (res.ok && data.success) setAuthorizations(data.authorizations);
+  };
+
+  const loadOversight = async () => {
+    const [stockRes, invRes] = await Promise.all([
+      fetch(`/api/admin/warehouse-stock${companyId ? `?companyId=${companyId}` : ""}`),
+      fetch(`/api/admin/depot-inventory${depotId ? `?depotId=${depotId}` : ""}`),
+    ]);
+    const stockData = await stockRes.json();
+    if (stockRes.ok && stockData.success) setWarehouseStock(stockData.stock);
+    const invData = await invRes.json();
+    if (invRes.ok && invData.success) setDepotInventory(invData.batches);
+  };
+
+  const decide = async (id: string, action: "approve" | "reject" | "suspend" | "revoke") => {
+    setError(null);
+    try {
+      const res = await fetch(`/api/admin/depot-authorizations/${id}/${action}`, { method: "POST" });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.error || "Action failed.");
+      await loadAuthorizations();
+    } catch (err: any) {
+      setError(err.message);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {error && <div className="text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-3">{error}</div>}
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 space-y-3">
+        <div className="flex gap-2">
+          <input className="border rounded-lg px-3 py-2 text-xs flex-1" placeholder="Company ID" value={companyId} onChange={(e) => setCompanyId(e.target.value)} />
+          <button onClick={loadAuthorizations} className="px-3 py-2 rounded-lg border text-xs font-bold">Load Authorizations</button>
+        </div>
+        {authorizations.map((a) => (
+          <div key={a.id} className="flex items-center justify-between border rounded-xl p-3 text-xs">
+            <span>Depot {a.depotId} — <span className="font-bold">{a.status}</span></span>
+            <div className="flex gap-1.5">
+              <button onClick={() => decide(a.id, "approve")} className="px-2 py-1 rounded bg-emerald-600 text-white">Approve</button>
+              <button onClick={() => decide(a.id, "reject")} className="px-2 py-1 rounded bg-rose-600 text-white">Reject</button>
+              <button onClick={() => decide(a.id, "suspend")} className="px-2 py-1 rounded bg-amber-500 text-white">Suspend</button>
+              <button onClick={() => decide(a.id, "revoke")} className="px-2 py-1 rounded bg-slate-700 text-white">Revoke</button>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 space-y-3">
+        <div className="flex items-center gap-2 text-xs font-bold text-slate-700"><Boxes className="w-4 h-4" /> Cross-company / cross-depot inventory oversight</div>
+        <div className="flex gap-2">
+          <input className="border rounded-lg px-3 py-2 text-xs flex-1" placeholder="Depot ID (optional filter)" value={depotId} onChange={(e) => setDepotId(e.target.value)} />
+          <button onClick={loadOversight} className="px-3 py-2 rounded-lg border text-xs font-bold">Load</button>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div>
+            <div className="font-bold text-slate-600 mb-1">Warehouse stock {companyId ? `(company ${companyId})` : "(all companies)"}</div>
+            {warehouseStock.map((s) => <div key={s.id} className="text-slate-500">{s.batchNumber} — {s.availableUnits} available</div>)}
+          </div>
+          <div>
+            <div className="font-bold text-slate-600 mb-1">Depot inventory {depotId ? `(depot ${depotId})` : "(all depots)"}</div>
+            {depotInventory.map((b) => <div key={b.id} className="text-slate-500">{b.batchNumber} — {b.availableLooseUnits} available</div>)}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function AdminVerificationPage() {
+  const [tab, setTab] = useState<"verification" | "products" | "authorizations">("verification");
   const [summary, setSummary] = useState<any>(null);
   const [registrations, setRegistrations] = useState<RegistrationRow[]>([]);
   const [selected, setSelected] = useState<DetailData | null>(null);
@@ -89,19 +232,38 @@ export default function AdminVerificationPage() {
           <ShieldCheck className="w-5 h-5" />
         </div>
         <div>
-          <h1 className="text-lg font-black text-slate-900">Business Verification Queue</h1>
-          <p className="text-xs text-slate-500">Super Admin — review and decide pharmacy, company, and depot registrations.</p>
+          <h1 className="text-lg font-black text-slate-900">Business & Product Verification</h1>
+          <p className="text-xs text-slate-500">Super Admin — review registrations, product approvals, and depot authorizations.</p>
         </div>
       </div>
 
-      {error && (
+      <div className="flex gap-2">
+        {([
+          ["verification", "Business Verification", ShieldCheck],
+          ["products", "Product Approval", PackageSearch],
+          ["authorizations", "Depot Authorizations", Boxes],
+        ] as const).map(([key, label, Icon]) => (
+          <button
+            key={key}
+            onClick={() => setTab(key)}
+            className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold ${tab === key ? "bg-[#4F46E5] text-white" : "bg-white border border-slate-200 text-slate-600"}`}
+          >
+            <Icon className="w-3.5 h-3.5" /> {label}
+          </button>
+        ))}
+      </div>
+
+      {tab === "products" && <ProductApprovalTab />}
+      {tab === "authorizations" && <DepotAuthorizationsTab />}
+
+      {tab !== "verification" ? null : error && (
         <div className="flex items-center gap-2 text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-3">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
-      {summary && (
+      {tab === "verification" && summary && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {[
             ["Pharmacies", summary.totalPharmacies],
@@ -117,7 +279,7 @@ export default function AdminVerificationPage() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      {tab === "verification" && <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
           <div className="p-4 border-b border-slate-100 text-xs font-bold text-slate-700">Registrations</div>
           <div className="divide-y divide-slate-100 max-h-[32rem] overflow-y-auto">
@@ -207,7 +369,7 @@ export default function AdminVerificationPage() {
             </div>
           )}
         </div>
-      </div>
+      </div>}
     </div>
   );
 }

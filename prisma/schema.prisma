@@ -122,6 +122,68 @@ enum OtpPurpose {
   LOGIN_EMAIL_VERIFY
 }
 
+// -----------------------------------------------------------------------------
+// PHASE 3 — CATALOG OWNERSHIP, PRICING & INVENTORY ENUMS
+// -----------------------------------------------------------------------------
+
+// Medicine's own live-published state. Only ever changes via an APPROVED
+// ProductRevision decision — never by a plain edit or submit (see
+// ProductRevision/ProductAudit below).
+enum ProductApprovalStatus {
+  DRAFT
+  PENDING_APPROVAL
+  PUBLISHED
+  REJECTED
+}
+
+// A ProductRevision's own review status. Independent from Medicine's
+// approvalStatus: a revision can be REJECTED while Medicine stays PUBLISHED
+// on its last approved snapshot.
+enum RevisionStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+}
+
+// Append-only audit action log for every product lifecycle event, including
+// the company's own create/edit/submit actions, not only admin decisions.
+enum ProductAuditAction {
+  CREATED
+  EDITED
+  SUBMITTED
+  APPROVED
+  REJECTED
+}
+
+// WholesalePrice.channel: a company's own direct price vs. a specific
+// depot's customer-facing selling price. Kept distinct per correction —
+// company direct pricing and depot selling pricing are never the same field.
+enum PriceChannel {
+  COMPANY_DIRECT
+  DEPOT
+}
+
+enum InventorySourceType {
+  COMPANY_WAREHOUSE
+  DEPOT
+}
+
+// Scoped exclusively to company-warehouse and depot-transfer/receipt
+// activity. Deliberately excludes order allocation — the existing
+// StockReservation/Batch.reservedLooseUnits mechanism (Phase 1/2) is
+// untouched by Phase 3 and is not represented here.
+enum InventoryMovementType {
+  RECEIPT
+  ADJUSTMENT
+  DAMAGE
+  EXPIRY_WRITE_OFF
+  TRANSFER_OUT
+  TRANSFER_IN_PENDING
+  RECEIPT_CONFIRMED
+  SHORT_RECEIPT
+}
+
 // Immutable audit action recorded whenever Super Admin changes a business's
 // verification state. Separate from the generic AuditLog so the admin
 // verification queue can query history per-business without scanning every
@@ -225,6 +287,7 @@ model Depot {
   documents        BusinessDocument[]
   verifications    BusinessVerification[]
   companyAuthorizations CompanyDepotAuthorization[]
+  wholesalePrices  WholesalePrice[]
 
   @@index([region])
   @@index([status])
@@ -329,22 +392,46 @@ model Medicine {
   genericName      String       // e.g. Paracetamol + Caffeine, Omeprazole
   dosageForm       DosageForm   @default(TABLET)
   strength         String       // e.g. "500mg + 65mg", "20mg"
-  manufacturer     String       // e.g. Beximco, Square, Incepta
+  manufacturer     String       // e.g. Beximco, Square, Incepta — denormalized
+                                 // display string, kept in sync from
+                                 // company.name once companyId is set. Never
+                                 // the source of truth once Phase 3 lands.
   description      String?      @db.Text
-  
+
   // Packaging Hierarchy Metrics: Box -> Strip -> Piece (Loose unit)
   piecesPerStrip   Int          @default(10) // 10 tablets in 1 strip
   stripsPerBox     Int          @default(10) // 10 strips in 1 box (Total loose pieces per box = 10 * 10 = 100)
-  
+
   // Pricing
   mrpPerPiece      Decimal      @db.Decimal(10, 2) // Maximum Retail Price per piece
   tradePricePerPiece Decimal    @db.Decimal(10, 2) // B2B Base Trade Price per piece
   vatPercentage    Decimal      @default(2.40) @db.Decimal(5, 2) // Standard Pharma VAT
-  
+
   isActive         Boolean      @default(true)
   isNarcotic       Boolean      @default(false)
   requiresColdChain Boolean     @default(false)
-  
+
+  // -----------------------------------------------------------------------
+  // PHASE 3 — company ownership & product approval lifecycle
+  // -----------------------------------------------------------------------
+  // Nullable: pre-Phase-3 seeded/demo medicines have no company linkage and
+  // stay that way (no backfill run in Phase 3 — see docs/IMPLEMENTATION_AUDIT.md
+  // for the documented future backfill/required-field migration). Every NEW
+  // product created through Phase 3's company product-management endpoints
+  // MUST have companyId set — enforced at the application layer in
+  // lib/db/adapters/*/products.ts, not by a NOT NULL column.
+  companyId        String?
+  company          Company?     @relation("CompanyMedicines", fields: [companyId], references: [id])
+  // Live, last-approved-and-published snapshot above (brandName, genericName,
+  // etc.) only ever changes when a ProductRevision is APPROVED. Editing or
+  // submitting a revision never touches these fields directly.
+  approvalStatus   ProductApprovalStatus @default(DRAFT)
+  // Points at the ProductRevision currently in flight (DRAFT or
+  // PENDING_APPROVAL only). Null means nothing pending. Cleared on both
+  // approval and rejection — rejected revisions stay in history unmodified,
+  // never reused; a resubmission always creates a brand-new revision row.
+  currentRevisionId String?
+
   createdAt        DateTime     @default(now())
   updatedAt        DateTime     @updatedAt
 
@@ -354,10 +441,16 @@ model Medicine {
   orderItems       OrderItem[]
   forecasts        DemandForecast[]
   pharmacyStocks   PharmacyStock[]
+  revisions        ProductRevision[]
+  audits           ProductAudit[]
+  wholesalePrices  WholesalePrice[]
+  warehouseStocks  CompanyWarehouseStock[]
 
   @@index([brandName])
   @@index([genericName])
   @@index([manufacturer])
+  @@index([companyId])
+  @@index([approvalStatus])
 }
 
 // -----------------------------------------------------------------------------
@@ -386,7 +479,35 @@ model Batch {
   
   isQuarantined      Boolean      @default(false)
   isRecalled         Boolean      @default(false)
-  
+
+  // -----------------------------------------------------------------------
+  // PHASE 3 — company warehouse transfer & receipt confirmation
+  // -----------------------------------------------------------------------
+  // Only set when this Batch was created by a company-warehouse transfer
+  // (see CompanyWarehouseStock.transfer). A Batch created the ordinary way
+  // (existing Phase 1/2 flows, e.g. direct depot receipt) leaves these null
+  // and is completely unaffected by any of the rules below.
+  sourceCompanyId    String?
+  receivedFromWarehouseStockId String?
+  // One transfer == one new Batch row (never merged into an existing
+  // Batch's pending counter) — this id is itself the transfer's immutable
+  // reference for receipt idempotency (see lib/inventory/movements.ts).
+  pendingReceiptLooseUnits Int    @default(0)
+  // Damage counter is singular: both damage discovered at receipt
+  // (via confirmReceipt) and damage discovered later (via the ordinary
+  // adjust endpoint) write to this one field, distinguished only by the
+  // InventoryMovement.movementType of the row that changed it — never two
+  // separate counters for the same physical event.
+  damagedLooseUnits  Int          @default(0)
+  // Denormalized display convenience only. The authoritative idempotency
+  // check for "has this transfer already been confirmed" is an existing
+  // InventoryMovement{movementType: RECEIPT_CONFIRMED, referenceId: <this
+  // Batch's id>} row, NOT this timestamp and NOT
+  // pendingReceiptLooseUnits === 0 — see confirmReceipt in the inventory
+  // repositories for why a counter value alone is never treated as proof.
+  receiptConfirmedAt   DateTime?
+  receiptConfirmedById String?
+
   createdAt          DateTime     @default(now())
   updatedAt          DateTime     @updatedAt
 
@@ -788,6 +909,9 @@ model Company {
   documents            BusinessDocument[]
   verifications        BusinessVerification[]
   depotAuthorizations CompanyDepotAuthorization[]
+  medicines           Medicine[]                   @relation("CompanyMedicines")
+  wholesalePrices     WholesalePrice[]
+  warehouseStocks     CompanyWarehouseStock[]
 
   @@index([status])
   @@index([name])
@@ -871,11 +995,169 @@ model CompanyDepotAuthorization {
   depot        Depot                @relation(fields: [depotId], references: [id])
   status       AuthorizationStatus  @default(PENDING)
   requestedAt  DateTime             @default(now())
+  // Phase 3 — who on the company side initiated the request. Nullable so
+  // existing/admin-granted rows from before this field existed remain valid.
+  requestedById String?
   decidedAt    DateTime?
   decidedById  String?
 
   @@unique([companyId, depotId])
   @@index([status])
+}
+
+// -----------------------------------------------------------------------------
+// PHASE 3 — PRODUCT REVISION, AUDIT, WHOLESALE PRICING & INVENTORY
+// -----------------------------------------------------------------------------
+
+// A staged edit to a Medicine's catalog fields. Never includes pricing —
+// WholesalePrice is the sole canonical pricing source (see below). Approving
+// a revision copies these fields onto Medicine's live snapshot; rejecting
+// one leaves Medicine untouched and the revision itself stays in history,
+// unmodified, forever — a resubmission always creates a new row.
+model ProductRevision {
+  id             String         @id @default(cuid())
+  medicineId     String
+  medicine       Medicine       @relation(fields: [medicineId], references: [id], onDelete: Cascade)
+  // Immutable ownership snapshot, copied from Medicine.companyId at creation
+  // time and NEVER re-derived or accepted from client input. This is what
+  // lets the approve/reject handler verify a revision belongs to the same
+  // company as its parent Medicine without trusting mutable state.
+  companyId      String
+
+  brandName      String
+  genericName    String
+  dosageForm     DosageForm
+  strength       String
+  description    String?        @db.Text
+  piecesPerStrip Int
+  stripsPerBox   Int
+  barcode        String?
+  companySku     String?
+  category       String?
+
+  status         RevisionStatus @default(DRAFT)
+  submittedById  String?
+  decidedById    String?
+  decidedAt      DateTime?
+  rejectionReason String?
+
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  audits         ProductAudit[]
+
+  @@index([medicineId])
+  @@index([companyId])
+  @@index([status])
+}
+
+// Append-only lifecycle log. Every create/edit/submit/approve/reject action
+// — including the company's own, not only Super Admin decisions — writes
+// exactly one row here.
+model ProductAudit {
+  id            String             @id @default(cuid())
+  medicineId    String
+  medicine      Medicine           @relation(fields: [medicineId], references: [id], onDelete: Cascade)
+  revisionId    String?
+  revision      ProductRevision?   @relation(fields: [revisionId], references: [id])
+  companyId     String
+  action        ProductAuditAction
+  performedById String
+  reason        String?
+  createdAt     DateTime           @default(now())
+
+  @@index([medicineId])
+  @@index([companyId])
+  @@index([revisionId])
+}
+
+// The sole canonical pricing source — Medicine/ProductRevision never carry
+// price fields. channel distinguishes a company's own direct price from a
+// specific depot's customer-facing selling price; these are never the same
+// row. Cost information never lives here — see CompanyWarehouseStock.
+model WholesalePrice {
+  id             String       @id @default(cuid())
+  medicineId     String
+  medicine       Medicine     @relation(fields: [medicineId], references: [id], onDelete: Cascade)
+  companyId      String
+  company        Company      @relation(fields: [companyId], references: [id])
+  channel        PriceChannel
+  depotId        String?      // required (application-enforced) when channel = DEPOT
+  depot          Depot?       @relation(fields: [depotId], references: [id])
+
+  pricePerPack   Decimal      @db.Decimal(10, 2)
+  packSize       Int
+  unitsPerPack   Int
+  currency       String       @default("BDT")
+  moqPacks       Int          @default(1)
+  effectiveFrom  DateTime     @default(now())
+  effectiveTo    DateTime?
+  isActive       Boolean      @default(true)
+
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([medicineId, isActive])
+  @@index([companyId])
+  @@index([depotId])
+}
+
+// Company-side warehouse stock, pre-transfer. Cost information
+// (costPricePerUnit) lives ONLY here — never on WholesalePrice — and is
+// restricted to the owning COMPANY_ADMIN / SUPER_ADMIN by serialization
+// (lib/pricing/serializers.ts), never exposed to pharmacies, depots, or
+// other companies.
+model CompanyWarehouseStock {
+  id               String   @id @default(cuid())
+  companyId        String
+  company          Company  @relation(fields: [companyId], references: [id])
+  medicineId       String
+  medicine         Medicine @relation(fields: [medicineId], references: [id])
+  batchNumber      String
+  expiryDate       DateTime
+  costPricePerUnit Decimal  @db.Decimal(10, 2)
+
+  availableUnits   Int      @default(0)
+  reservedUnits    Int      @default(0)
+  damagedUnits     Int      @default(0)
+
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@unique([companyId, medicineId, batchNumber])
+  @@index([companyId])
+  @@index([medicineId])
+}
+
+// Audit log scoped exclusively to company-warehouse and depot-transfer/
+// receipt activity (see InventoryMovementType). Deliberately does NOT cover
+// order-driven allocation — that remains the existing, untouched Phase 1/2
+// StockReservation/Batch.reservedLooseUnits mechanism with its own audit
+// trail (OrderStatusHistory). Carries all four post-mutation balances so any
+// single row is enough to reconcile every affected counter.
+model InventoryMovement {
+  id                     String                @id @default(cuid())
+  sourceType             InventorySourceType
+  sourceId               String // CompanyWarehouseStock.id or Batch.id
+  medicineId             String
+  movementType           InventoryMovementType
+  quantityDelta          Int
+  balanceAfterAvailable  Int
+  balanceAfterReserved   Int
+  balanceAfterDamaged    Int
+  balanceAfterPending    Int
+  reason                 String?
+  // Ties a TRANSFER_OUT/TRANSFER_IN_PENDING pair together, carries the
+  // caller-supplied clientRequestId for duplicate-transfer protection, and
+  // is the lookup key confirmReceipt uses (referenceId = target Batch id)
+  // to make confirmation idempotent without trusting a counter alone.
+  referenceId            String?
+  performedById          String
+  createdAt              DateTime              @default(now())
+
+  @@index([sourceType, sourceId])
+  @@index([referenceId])
+  @@index([medicineId])
 }
 
 // -----------------------------------------------------------------------------

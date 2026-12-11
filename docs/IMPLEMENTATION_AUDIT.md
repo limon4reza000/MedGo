@@ -330,3 +330,70 @@ New dedicated registration flows at `/register/pharmacy`, `/register/company`, `
 ### Explicitly not done (deferred, by design)
 
 Catalog/`Company`-as-manufacturer wiring, MOQ/sourcing engine, order splitting, payment integration (Phase 3/4). Full legacy 8-role UI consolidation and retiring the old `/register` wizard (Phase 5). Actual Prisma persistence has not been exercised against a live database — no migration was run, per instruction; `DATABASE_URL` and `EMAIL_PROVIDER`/SMTP credentials remain to be supplied before any production deployment.
+
+## Phase 3 — catalog ownership, pricing foundation, product approval & inventory (2026-12-12)
+
+Implemented entirely on top of Phase 2's existing `Company`/`Depot`/`CompanyDepotAuthorization` models, repository/adapter architecture (`lib/db/repositories/types.ts`, `lib/db/adapters/{memory,prisma}`, `lib/db/getRepositories.ts`), and auth guards (`lib/auth/{guards,asyncGuards,rbac}.ts`, `lib/admin/requireSuperAdmin.ts`). No Phase 1/2 model, repository, guard, or route was rewritten — only extended.
+
+### Database (prisma/schema.prisma, additive, unmigrated)
+
+`Medicine` gained a nullable `companyId` (nullable specifically so pre-existing seeded medicines stay valid — every *new* product created through Phase 3's endpoints is required to have one, enforced at the repository layer, not by a NOT NULL column; a future backfill/required-field migration to resolve legacy `manufacturer` strings to real `Company` rows is documented here as a follow-up, not performed now), `approvalStatus`, and `currentRevisionId` (the in-flight revision pointer — null once approved or rejected). New models: `ProductRevision` (staged catalog-field edits, immutable `companyId` ownership snapshot, no pricing fields), `ProductAudit` (append-only log of every create/edit/submit/approve/reject action), `WholesalePrice` (the sole canonical pricing source, with an explicit `channel` of `COMPANY_DIRECT` or `DEPOT` so a company's own price and a specific depot's selling price are never the same row), `CompanyWarehouseStock` (available/reserved/damaged counters plus `costPricePerUnit`, restricted to the owning company admin / super admin), `InventoryMovement` (audit log scoped only to warehouse/depot transfer-and-receipt activity — deliberately excludes order allocation). `Batch` gained `pendingReceiptLooseUnits`, `damagedLooseUnits`, `sourceCompanyId`, `receivedFromWarehouseStockId`, `receiptConfirmedAt`/`receiptConfirmedById` (the latter two are denormalized display fields only — the real receipt-confirmation idempotency check is a `RECEIPT_CONFIRMED` `InventoryMovement` row referencing the batch id, never the counter or timestamp alone). `CompanyDepotAuthorization` gained `requestedById`.
+
+### Repositories & adapters
+
+`RepositorySet` extended with `products`, `wholesalePrices`, `companyWarehouse`, `depotInventory`, `inventoryMovements`; `companyDepotAuthorizations` gained `requestAuthorization`/`listByDepot`. Both `lib/db/adapters/memory/phase3.ts` and `lib/db/adapters/prisma/phase3.ts` implement every interface identically. Concurrency: the memory adapter uses a new per-entity mutex (`lib/inventory/lock.ts`, same `globalThis`-singleton pattern as `sessionStore`/`otpStore`, with keys acquired in fixed sorted order to avoid cross-transfer deadlock); the Prisma adapter uses `prisma.$transaction` plus atomic conditional `updateMany` (checking `count === 1`) for every decrement that must never go negative — no process-local mutex on that side.
+
+### API endpoints added
+
+Authorization lifecycle: `POST /api/companies/me/depot-authorizations` (company-initiated request), `POST /api/admin/depot-authorizations/:id/{reject,suspend}` (completing the `approve`/`revoke` pair Phase 2 already had), `GET /api/depots/me/authorizations`. Products: `GET/POST /api/companies/me/products`, `GET/PATCH /api/companies/me/products/:medicineId`, `POST .../:medicineId/submit`, `GET .../:medicineId/history` (one combined audit+revision timeline). Admin approval: `GET /api/admin/products/pending`, `POST /api/admin/products/:medicineId/{approve,reject}`. Pricing: `GET/POST /api/companies/me/prices`, `PATCH /api/companies/me/prices/:id`, `GET /api/medicines/:medicineId/price` (one endpoint, role-aware serialization — never a per-role duplicate route). Warehouse: `GET/POST /api/companies/me/warehouse-stock`, `POST .../adjust`, `POST .../transfer`. Depot: `GET /api/depots/me/inventory`, `POST .../adjust`, `GET .../alerts`, `POST .../:batchId/confirm-receipt`. Super Admin cross-tenant oversight: `GET /api/admin/warehouse-stock`, `GET /api/admin/depot-inventory` (distinct from "act as company/depot X via `?companyId=`/`?depotId=`" on the `me/*` routes, which reuse the existing `resolveCompanyScope`/`resolveDepotScope` guards unchanged). Pharmacy-facing: `GET /api/catalog/medicines` (read-only; `PUBLISHED` only; a simple `IN_STOCK|LOW_STOCK|OUT_OF_STOCK` enum derived purely from `availableLooseUnits` — never filtered on `receiptConfirmedAt`, since legacy batches legitimately have that field null while already carrying real stock; no checkout/cart/MOQ/sourcing logic, which remains Phase 4 scope). Legacy: `GET /api/companies` was edited in place to return an explicit public-safe allowlist (dropped `dgdaManufacturerNo`, `minimumOrderAmount`, `supportPhone`, `supportEmail`, each depot's street address and direct contact phone — confirmed via repo-wide search that this route had zero existing frontend callers, so no caller-compatibility concern applied).
+
+### Key correctness mechanisms
+
+- **Published snapshot vs. in-flight revision**: `Medicine`'s live catalog fields only change when a revision is `APPROVED`; editing a published product stages a new `ProductRevision` without touching the live row, and a rejected revision stays in history untouched forever (verified by `tests/phase3.test.ts`'s product-lifecycle suite).
+- **Revision/Medicine ownership check**: `applyReviewDecision` refuses to approve/reject if the revision's immutable `companyId` doesn't match the Medicine's — verified directly.
+- **Receipt idempotency**: `confirmReceipt` never treats `pendingReceiptLooseUnits === 0` as proof of prior confirmation; it looks for an existing `RECEIPT_CONFIRMED` movement first, then a `TRANSFER_IN_PENDING` movement to confirm the batch is even a valid transfer target, returning 409 otherwise.
+- **Short-receipt handling**: a shortfall (`pending - received - damaged > 0`) requires a `reason` and is recorded as its own `SHORT_RECEIPT` movement; the transfer still closes rather than entering a dispute workflow (documented limitation, see below).
+- **Pricing visibility**: `lib/pricing/serializers.ts`'s `serializePriceForCaller` gives a competitor company admin the exact same payload a pharmacy gets — never cost, never another company's internal view — verified directly.
+- **Transfer atomicity/idempotency**: duplicate transfer requests sharing a `clientRequestId` return the original result instead of creating a second transfer; the Prisma path wraps the warehouse decrement, batch creation, and both movement rows in one transaction.
+- **Order allocation untouched**: `InventoryMovement`'s enum has no `ORDER_ALLOCATION` value; the existing `StockReservation`/`Batch.reservedLooseUnits` mechanism and its own audit trail are unmodified and unread by any Phase 3 code — verified directly in tests.
+
+### Tests
+
+78/78 passing (`npx vitest run`): 63 pre-existing (Phase 1/2, untouched) plus 15 new in `tests/phase3.test.ts` covering product lifecycle (approve/reject/resubmit, ownership-mismatch rejection, audit trail completeness), wholesale pricing visibility across all four roles, depot-authorization request→approve/reject/suspend and authorization-gated transfer, receipt-confirmation idempotency/short-receipt/damage-counter-single-source/legacy-availability-regression, catalog scope (published-only, no cost/raw-quantity/checkout fields), the legacy `companies` route's exact public allowlist, and an explicit order-allocation-unaffected regression check.
+
+## Phase 3 — frontend completion & remaining test coverage (2026-12-12, continued)
+
+Closed the two gaps flagged by the read-only completion audit: missing frontend screens, and missing concurrency/route-level-isolation tests.
+
+### Frontend screens added
+
+All screens call the existing Phase 3 APIs directly (no mock data, no duplicate endpoints) and reuse the app's existing Tailwind/lucide-react visual conventions and role-aware `AppSidebar` navigation (new entries added for `PHARMA_COMPANY` and `DISTRIBUTOR`/`DEPOT_MANAGER`, and a new "Business & Product Verification" entry for `SUPER_ADMIN`/`ADMIN`).
+
+- **`app/company/catalog/page.tsx`** (COMPANY_ADMIN): create/edit products, submit for approval, view combined revision/audit history.
+- **`app/company/pricing/page.tsx`** (COMPANY_ADMIN): create/deactivate `COMPANY_DIRECT`/`DEPOT`-channel wholesale prices.
+- **`app/company/warehouse/page.tsx`** (COMPANY_ADMIN): receive warehouse stock, request depot authorizations, transfer stock to an authorized depot, view current warehouse stock.
+- **`app/depot/inventory/page.tsx`** (DEPOT_MANAGER): incoming-transfer list with a confirm-receipt form (received/damaged units, reason field flagged as required whenever a shortfall is detected client-side — still enforced server-side regardless), stock adjustment, low-stock/near-expiry alerts, and the depot's own authorization list. Deliberately separate from the pre-existing mock-data `app/depot/page.tsx`, which is untouched.
+- **`app/admin/verification/page.tsx`** (SUPER_ADMIN, extended in place): added a tab switcher with two new tabs — **Product Approval** (pending-revision queue, approve/reject with required rejection reason) and **Depot Authorizations** (approve/reject/suspend/revoke, plus a cross-company/cross-depot warehouse-and-depot-inventory oversight panel backed by the new `/api/admin/{warehouse-stock,depot-inventory}` endpoints). The pre-existing Business Verification tab and its logic are unchanged.
+
+### New tests — `tests/phase3-concurrency-and-isolation.test.ts` (12 tests)
+
+- **Memory adapter concurrency**: 20 concurrent `DAMAGE` adjustments of 10 units each against 100 available units — exactly 10 succeed, 10 are rejected, final balance is exactly 0/100 (never negative, never double-deducted); 8 concurrent transfers of 10 units each against 50 available units — exactly 5 succeed, final balance is exactly 0, no deadlock (test completes without hanging).
+- **Prisma adapter concurrency (mocked `PrismaClient`, no live database)**: verifies the atomic conditional `updateMany` (`gte` check) rejects an over-decrement without ever mutating state; verifies a simulated mid-transaction failure inside `$transaction` leaves the stock row completely unchanged (rollback contract); explicitly never imports or constructs a real `PrismaClient` anywhere in the file.
+- **Route-level tenant isolation**: a foreign `COMPANY_ADMIN` gets 403 editing another company's product and 403 adjusting another company's warehouse stock; a foreign `DEPOT_MANAGER` gets 403 adjusting another depot's inventory and 403 requesting another depot's inventory list via an explicit `?depotId=`; the wrong depot's manager gets 403 confirming receipt of a transfer addressed to a different depot's batch.
+- **Super Admin scoped access**: Super Admin can read a company's products via `?companyId=`, but gets 400 when no tenant id is available at all (never silently defaulted); a non-admin company admin gets 403 attempting to use `?companyId=` to read a foreign company's products (query-param bypass is rejected, not just ignored); the two cross-tenant oversight endpoints (`/api/admin/warehouse-stock`, `/api/admin/depot-inventory`) return 403 for a non-admin and 200 for Super Admin.
+
+### Final validation results (this continuation)
+
+`npx vitest run`: **90/90 passing** (78 previous + 12 new). `npx tsc --noEmit`: clean. `npx prisma validate` / `npx prisma generate`: pass (placeholder `DATABASE_URL`, no live connection). `npm run build`: succeeds, all routes and pages compile. `git diff --check`: clean (only benign LF→CRLF line-ending warnings, no conflict markers or whitespace errors). No migration was run; no git add/commit/push was performed.
+
+### Remaining limitations (unchanged from before, still accurate)
+
+Short-receipt discrepancies close automatically with an audit trail but no dispute/re-open workflow. The Prisma adapter's concurrency behavior is verified against a mocked client, not a real concurrent database transaction (none configured, per instruction). `GET /api/catalog/medicines`'s availability thresholds are fixed constants. `Medicine.companyId` backfill for legacy records remains a documented future migration. Phase 4 (nearby sourcing, MOQ, order splitting, checkout, fulfillment) is untouched, as instructed.
+
+### Build & validation results
+
+`npx tsc --noEmit`: clean. `npx prisma validate` / `npx prisma generate`: pass (placeholder `DATABASE_URL` only, no live connection). `npx next build`: succeeds — every new route compiles alongside all pre-existing ones. `npx next lint`: still unavailable (ESLint not installed — pre-existing gap, unchanged). No database migration was run or connected to; no git commit or push was made.
+
+### Explicitly not done / known limitations (deferred, by design)
+
+Short-receipt discrepancies close automatically with an audit trail but no dispute/re-open workflow. The Prisma adapter's atomic-conditional-update logic has not been exercised against a live database (none configured) — only its Prisma-adapter-shaped logic and the memory adapter's equivalent behavior are test-verified. `GET /api/catalog/medicines`'s availability enum thresholds are fixed constants, not yet configurable. Nearby-depot discovery, MOQ-based sourcing, order splitting, pharmacy checkout, and fulfillment remain Phase 4, untouched. Full legacy 8-role UI consolidation (Phase 5) is still pending.

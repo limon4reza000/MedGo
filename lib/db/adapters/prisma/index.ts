@@ -17,6 +17,13 @@ import type {
   OtpRepository,
   UserRepository,
 } from "../../repositories/types";
+import {
+  createProductRepository,
+  createWholesalePriceRepository,
+  createCompanyWarehouseRepository,
+  createDepotInventoryRepository,
+  createInventoryMovementRepository,
+} from "./phase3";
 
 const globalForPrisma = globalThis as unknown as { medgoPrismaClient?: PrismaClient };
 
@@ -127,10 +134,18 @@ function createCompanyDepotAuthorizationRepository(prisma: PrismaClient): Compan
   return {
     create: (companyId, depotId) =>
       prisma.companyDepotAuthorization.create({ data: { companyId, depotId, status: "PENDING" } }) as any,
+    async requestAuthorization(companyId, depotId, requestedById) {
+      const existing = await prisma.companyDepotAuthorization.findUnique({ where: { companyId_depotId: { companyId, depotId } } });
+      if (existing) return existing as any;
+      return prisma.companyDepotAuthorization.create({
+        data: { companyId, depotId, status: "PENDING", requestedById },
+      }) as any;
+    },
     findById: (id) => prisma.companyDepotAuthorization.findUnique({ where: { id } }) as any,
     findByPair: (companyId, depotId) =>
       prisma.companyDepotAuthorization.findUnique({ where: { companyId_depotId: { companyId, depotId } } }) as any,
     listByCompany: (companyId) => prisma.companyDepotAuthorization.findMany({ where: { companyId } }) as any,
+    listByDepot: (depotId) => prisma.companyDepotAuthorization.findMany({ where: { depotId } }) as any,
     updateStatus: (id, status, decidedById) =>
       prisma.companyDepotAuthorization.update({
         where: { id },
@@ -186,6 +201,11 @@ export function createPrismaRepositorySet(): RepositorySet {
     companyDepotAuthorizations: createCompanyDepotAuthorizationRepository(prisma),
     otp: createOtpRepository(prisma),
     users: createUserRepository(prisma),
+    products: createProductRepository(prisma),
+    wholesalePrices: createWholesalePriceRepository(prisma),
+    companyWarehouse: createCompanyWarehouseRepository(prisma),
+    depotInventory: createDepotInventoryRepository(prisma),
+    inventoryMovements: createInventoryMovementRepository(prisma),
     backend: "prisma",
   };
 }

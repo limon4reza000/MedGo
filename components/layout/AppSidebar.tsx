@@ -82,6 +82,7 @@ export const AppSidebar: React.FC = () => {
         return [
           { label: "Governance Dashboard", href: "/", icon: LayoutGrid },
           { label: "RBAC Security Matrix", href: "/admin", icon: ShieldCheck },
+          { label: "Business & Product Verification", href: "/admin/verification", icon: ShieldCheck },
           { label: "Medicine Catalog Master", href: "/inventory", icon: MedicineStockIcon },
           { label: "National Analytics & BI", href: "/reports", icon: BarChart3 },
           { label: "User Access Directory", href: "/users", icon: Users },
@@ -91,6 +92,9 @@ export const AppSidebar: React.FC = () => {
         return [
           { label: "Manufacturer HQ", href: "/", icon: LayoutGrid },
           { label: "National Catalog (41k+)", href: "/inventory", icon: MedicineStockIcon },
+          { label: "Product Catalog (B2B)", href: "/company/catalog", icon: Factory },
+          { label: "Wholesale Pricing", href: "/company/pricing", icon: TakaIcon },
+          { label: "Warehouse & Transfers", href: "/company/warehouse", icon: Layers },
           { label: "Trade Bonus Schemes", href: "/trade-offers", icon: Gift },
           { label: "Batch Recalls & QA", href: "/inventory/batches", icon: AlertTriangle },
           { label: "Distributor Network", href: "/distributor-orders", icon: Truck },
@@ -102,6 +106,7 @@ export const AppSidebar: React.FC = () => {
         return [
           { label: "Depot Command", href: "/", icon: LayoutGrid },
           { label: "Wholesale Orders Queue", href: "/orders", icon: PackageCheck },
+          { label: "B2B Inventory & Receiving", href: "/depot/inventory", icon: PackageCheck },
           { label: "FEFO Batch Stock", href: "/inventory/batches", icon: MedicineStockIcon },
           { label: "Pharmacy Due Ledger", href: "/customer-due", icon: TakaIcon },
           { label: "Depot Logistics & Hub", href: "/depot", icon: Truck },

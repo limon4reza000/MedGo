@@ -50,6 +50,14 @@ import type {
   UserRepository,
   TenantRef,
 } from "../../repositories/types";
+import {
+  getPhase3Store,
+  createProductRepository,
+  createWholesalePriceRepository,
+  createCompanyWarehouseRepository,
+  createDepotInventoryRepository,
+  createInventoryMovementRepository,
+} from "./phase3";
 
 function id(prefix: string): string {
   return `${prefix}-${randomBytes(9).toString("hex")}`;
@@ -349,8 +357,26 @@ function createCompanyDepotAuthorizationRepository(store: MemoryStore): CompanyD
       }
       return null;
     },
+    async requestAuthorization(companyId, depotId, requestedById) {
+      const existing = Array.from(store.authorizations.values()).find((a) => a.companyId === companyId && a.depotId === depotId);
+      if (existing) return existing;
+      const record: CompanyDepotAuthorizationRecord = {
+        id: id("auth"),
+        companyId,
+        depotId,
+        status: "PENDING" as AuthorizationStatus,
+        requestedAt: new Date(),
+        decidedAt: null,
+        decidedById: null,
+      };
+      store.authorizations.set(record.id, record);
+      return record;
+    },
     async listByCompany(companyId) {
       return Array.from(store.authorizations.values()).filter((a) => a.companyId === companyId);
+    },
+    async listByDepot(depotId) {
+      return Array.from(store.authorizations.values()).filter((a) => a.depotId === depotId);
     },
     async updateStatus(idVal, status, decidedById) {
       const existing = store.authorizations.get(idVal);
@@ -492,15 +518,22 @@ export function createMemoryRepositorySet(): RepositorySet {
     warned = true;
   }
   const store = getStore();
+  const authorizations = createCompanyDepotAuthorizationRepository(store);
+  const phase3Store = getPhase3Store();
   return {
     pharmacies: createPharmacyRepository(store),
     companies: createCompanyRepository(store),
     depots: createDepotRepository(store),
     businessDocuments: createBusinessDocumentRepository(store),
     businessVerifications: createBusinessVerificationRepository(store),
-    companyDepotAuthorizations: createCompanyDepotAuthorizationRepository(store),
+    companyDepotAuthorizations: authorizations,
     otp: createOtpRepository(store),
     users: createUserRepository(store),
+    products: createProductRepository(phase3Store),
+    wholesalePrices: createWholesalePriceRepository(phase3Store),
+    companyWarehouse: createCompanyWarehouseRepository(phase3Store, authorizations),
+    depotInventory: createDepotInventoryRepository(phase3Store),
+    inventoryMovements: createInventoryMovementRepository(phase3Store),
     backend: "memory",
   };
 }

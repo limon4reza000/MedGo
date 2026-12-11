@@ -63,10 +63,38 @@ export async function GET(req: NextRequest) {
         )
       : companies;
 
+    // Phase 3 — explicit public-safe allowlist. Inspected every field this
+    // route previously returned and confirmed (repo-wide search) zero
+    // frontend callers exist, so no caller-compatibility concern applies.
+    // Dropped: dgdaManufacturerNo, minimumOrderAmount, supportPhone,
+    // supportEmail, each depot's street address and direct contactPhone —
+    // sensitive commercial/contact detail, never silently reintroduced.
+    // tests/legacyCompaniesRedaction.test.ts asserts this exact field set.
+    const publicSafe = filtered.map((c) => ({
+      id: c.id,
+      name: c.name,
+      shortName: c.shortName,
+      code: c.code,
+      logoUrl: c.logoUrl,
+      skuCount: c.skuCount,
+      depotsCount: c.depotsCount,
+      isDgdaVerified: c.isDgdaVerified,
+      headquarters: c.headquarters,
+      depots: c.depots.map((d) => ({
+        id: d.id,
+        name: d.name,
+        thana: d.thana,
+        district: d.district,
+        operatingHours: d.operatingHours,
+        isColdChainCertified: d.isColdChainCertified,
+        orderCutoffTime: d.orderCutoffTime,
+      })),
+    }));
+
     return NextResponse.json({
       success: true,
-      total: filtered.length,
-      companies: filtered,
+      total: publicSafe.length,
+      companies: publicSafe,
     });
   } catch (err: any) {
     return NextResponse.json(

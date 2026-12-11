@@ -22,6 +22,12 @@ import type {
   VerificationAction,
   OtpPurpose,
   UserRole,
+  ProductApprovalStatus,
+  RevisionStatus,
+  ProductAuditAction,
+  PriceChannel,
+  InventorySourceType,
+  InventoryMovementType,
 } from "@prisma/client";
 
 export interface PharmacyRecord {
@@ -195,9 +201,12 @@ export interface CompanyDepotAuthorizationRecord {
 
 export interface CompanyDepotAuthorizationRepository {
   create(companyId: string, depotId: string): Promise<CompanyDepotAuthorizationRecord>;
+  /** Company-initiated request — distinct from the admin-only `create` above used by legacy direct grants. */
+  requestAuthorization(companyId: string, depotId: string, requestedById: string): Promise<CompanyDepotAuthorizationRecord>;
   findById(id: string): Promise<CompanyDepotAuthorizationRecord | null>;
   findByPair(companyId: string, depotId: string): Promise<CompanyDepotAuthorizationRecord | null>;
   listByCompany(companyId: string): Promise<CompanyDepotAuthorizationRecord[]>;
+  listByDepot(depotId: string): Promise<CompanyDepotAuthorizationRecord[]>;
   updateStatus(
     id: string,
     status: AuthorizationStatus,
@@ -258,6 +267,238 @@ export interface UserRepository {
   update(id: string, patch: Partial<UserRecord>): Promise<UserRecord>;
 }
 
+// -----------------------------------------------------------------------------
+// PHASE 3 — product ownership, revision/approval, pricing, inventory
+// -----------------------------------------------------------------------------
+
+export interface ProductRecord {
+  id: string;
+  code: string;
+  companyId: string | null;
+  brandName: string;
+  genericName: string;
+  dosageForm: string;
+  strength: string;
+  manufacturer: string;
+  description: string | null;
+  piecesPerStrip: number;
+  stripsPerBox: number;
+  mrpPerPiece: number;
+  tradePricePerPiece: number;
+  approvalStatus: ProductApprovalStatus;
+  currentRevisionId: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface ProductRevisionInput {
+  brandName: string;
+  genericName: string;
+  dosageForm: string;
+  strength: string;
+  description?: string | null;
+  piecesPerStrip: number;
+  stripsPerBox: number;
+  barcode?: string | null;
+  companySku?: string | null;
+  category?: string | null;
+}
+
+export interface ProductRevisionRecord extends ProductRevisionInput {
+  id: string;
+  medicineId: string;
+  companyId: string;
+  status: RevisionStatus;
+  submittedById: string | null;
+  decidedById: string | null;
+  decidedAt: Date | null;
+  rejectionReason: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface ProductAuditRecord {
+  id: string;
+  medicineId: string;
+  revisionId: string | null;
+  companyId: string;
+  action: ProductAuditAction;
+  performedById: string;
+  reason: string | null;
+  createdAt: Date;
+}
+
+export interface ProductRepository {
+  /** Creates a new Medicine owned by companyId, status DRAFT, and writes a CREATED audit row. */
+  createDraft(companyId: string, input: ProductRevisionInput, performedById: string): Promise<{ product: ProductRecord; revision: ProductRevisionRecord }>;
+  findById(id: string): Promise<ProductRecord | null>;
+  findByCompany(companyId: string): Promise<ProductRecord[]>;
+  listPublished(filter?: { companyId?: string }): Promise<ProductRecord[]>;
+  /** Edits an existing product's catalog fields via a new/updated DRAFT revision; writes an EDITED audit row. */
+  saveDraftEdit(medicineId: string, patch: Partial<ProductRevisionInput>, performedById: string): Promise<{ product: ProductRecord; revision: ProductRevisionRecord }>;
+  /** Moves the product's current DRAFT/REJECTED revision to PENDING_APPROVAL; writes a SUBMITTED audit row. */
+  submitForApproval(medicineId: string, performedById: string): Promise<{ product: ProductRecord; revision: ProductRevisionRecord }>;
+  /** Approves/rejects the medicine's currentRevisionId. On approval, copies revision fields onto the live Medicine snapshot. */
+  applyReviewDecision(medicineId: string, decision: "APPROVED" | "REJECTED", performedById: string, reason?: string): Promise<{ product: ProductRecord; revision: ProductRevisionRecord }>;
+  listPendingApproval(): Promise<Array<{ product: ProductRecord; revision: ProductRevisionRecord }>>;
+  getRevision(revisionId: string): Promise<ProductRevisionRecord | null>;
+  listRevisions(medicineId: string): Promise<ProductRevisionRecord[]>;
+  listAudits(medicineId: string): Promise<ProductAuditRecord[]>;
+}
+
+export interface WholesalePriceRecord {
+  id: string;
+  medicineId: string;
+  companyId: string;
+  channel: PriceChannel;
+  depotId: string | null;
+  pricePerPack: number;
+  packSize: number;
+  unitsPerPack: number;
+  currency: string;
+  moqPacks: number;
+  effectiveFrom: Date;
+  effectiveTo: Date | null;
+  isActive: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export type WholesalePriceCreateInput = Omit<WholesalePriceRecord, "id" | "createdAt" | "updatedAt" | "currency" | "moqPacks" | "isActive" | "effectiveFrom" | "effectiveTo" | "depotId"> &
+  Partial<Pick<WholesalePriceRecord, "currency" | "moqPacks" | "isActive" | "effectiveFrom" | "effectiveTo" | "depotId">>;
+
+export interface WholesalePriceRepository {
+  create(input: WholesalePriceCreateInput): Promise<WholesalePriceRecord>;
+  update(id: string, patch: Partial<WholesalePriceRecord>): Promise<WholesalePriceRecord>;
+  deactivate(id: string): Promise<WholesalePriceRecord>;
+  findById(id: string): Promise<WholesalePriceRecord | null>;
+  listActiveForMedicine(medicineId: string, channel?: PriceChannel): Promise<WholesalePriceRecord[]>;
+  listForCompany(companyId: string): Promise<WholesalePriceRecord[]>;
+}
+
+export interface CompanyWarehouseStockRecord {
+  id: string;
+  companyId: string;
+  medicineId: string;
+  batchNumber: string;
+  expiryDate: Date;
+  costPricePerUnit: number;
+  availableUnits: number;
+  reservedUnits: number;
+  damagedUnits: number;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface InventoryMovementRecord {
+  id: string;
+  sourceType: InventorySourceType;
+  sourceId: string;
+  medicineId: string;
+  movementType: InventoryMovementType;
+  quantityDelta: number;
+  balanceAfterAvailable: number;
+  balanceAfterReserved: number;
+  balanceAfterDamaged: number;
+  balanceAfterPending: number;
+  reason: string | null;
+  referenceId: string | null;
+  performedById: string;
+  createdAt: Date;
+}
+
+export interface CompanyWarehouseRepository {
+  receive(input: {
+    companyId: string;
+    medicineId: string;
+    batchNumber: string;
+    expiryDate: Date;
+    costPricePerUnit: number;
+    quantity: number;
+    performedById: string;
+  }): Promise<CompanyWarehouseStockRecord>;
+  adjust(input: {
+    stockId: string;
+    quantity: number;
+    kind: "DAMAGE" | "EXPIRY_WRITE_OFF" | "CORRECTION";
+    reason: string;
+    performedById: string;
+  }): Promise<CompanyWarehouseStockRecord>;
+  /**
+   * Atomically: decrements warehouse availableUnits, creates a new depot
+   * Batch with pendingReceiptLooseUnits = quantity, and writes the matching
+   * TRANSFER_OUT / TRANSFER_IN_PENDING InventoryMovement pair. Duplicate
+   * calls sharing the same clientRequestId return the original result.
+   * Rejects (throws AuthorizationNotApprovedError) unless the company has an
+   * APPROVED CompanyDepotAuthorization for depotId.
+   */
+  transfer(input: {
+    companyId: string;
+    medicineId: string;
+    depotId: string;
+    stockId: string;
+    quantity: number;
+    batchNumber: string;
+    expiryDate: Date;
+    performedById: string;
+    clientRequestId: string;
+  }): Promise<{ batchId: string; warehouseStock: CompanyWarehouseStockRecord }>;
+  findById(id: string): Promise<CompanyWarehouseStockRecord | null>;
+  listForCompany(companyId: string): Promise<CompanyWarehouseStockRecord[]>;
+  listAll(filter?: { companyId?: string; medicineId?: string }): Promise<CompanyWarehouseStockRecord[]>;
+}
+
+export interface DepotBatchView {
+  id: string;
+  depotId: string;
+  medicineId: string;
+  batchNumber: string;
+  expiryDate: Date;
+  availableLooseUnits: number;
+  reservedLooseUnits: number;
+  damagedLooseUnits: number;
+  pendingReceiptLooseUnits: number;
+  sourceCompanyId: string | null;
+  receiptConfirmedAt: Date | null;
+}
+
+export interface DepotInventoryRepository {
+  listForDepot(depotId: string, filter?: { medicineId?: string }): Promise<DepotBatchView[]>;
+  listAll(filter?: { depotId?: string; medicineId?: string }): Promise<DepotBatchView[]>;
+  findById(id: string): Promise<DepotBatchView | null>;
+  adjust(input: {
+    batchId: string;
+    quantity: number;
+    kind: "DAMAGE" | "EXPIRY_WRITE_OFF" | "CORRECTION";
+    reason: string;
+    performedById: string;
+  }): Promise<DepotBatchView>;
+  listAlerts(depotId: string, thresholds: { lowStockUnits: number; nearExpiryDays: number }): Promise<{
+    lowStock: DepotBatchView[];
+    nearExpiry: DepotBatchView[];
+  }>;
+  /**
+   * Idempotent: looks up an existing RECEIPT_CONFIRMED movement referencing
+   * this batchId first and returns its result unchanged if found. If none
+   * is found and no TRANSFER_IN_PENDING movement exists for this batch
+   * either, throws NoPendingTransferError (never treats
+   * pendingReceiptLooseUnits === 0 alone as proof of prior confirmation).
+   * Requires `reason` whenever receivedUnits + damagedUnits < pending.
+   */
+  confirmReceipt(input: {
+    batchId: string;
+    receivedUnits: number;
+    damagedUnits: number;
+    reason?: string;
+    performedById: string;
+  }): Promise<DepotBatchView>;
+}
+
+export interface InventoryMovementRepository {
+  listFor(sourceType: InventorySourceType, sourceId: string): Promise<InventoryMovementRecord[]>;
+  findByReference(referenceId: string, movementType?: InventoryMovementType): Promise<InventoryMovementRecord | null>;
+}
+
 export interface RepositorySet {
   pharmacies: PharmacyRepository;
   companies: CompanyRepository;
@@ -267,6 +508,11 @@ export interface RepositorySet {
   companyDepotAuthorizations: CompanyDepotAuthorizationRepository;
   otp: OtpRepository;
   users: UserRepository;
+  products: ProductRepository;
+  wholesalePrices: WholesalePriceRepository;
+  companyWarehouse: CompanyWarehouseRepository;
+  depotInventory: DepotInventoryRepository;
+  inventoryMovements: InventoryMovementRepository;
   /** "memory" (dev/test, non-durable) or "prisma" (real persistence). */
   backend: "memory" | "prisma";
 }
