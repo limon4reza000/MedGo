@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { ShieldCheck, CheckCircle2, XCircle, PauseCircle, FileText, AlertCircle, PackageSearch, Boxes } from "lucide-react";
+import { ShieldCheck, CheckCircle2, XCircle, PauseCircle, FileText, AlertCircle, PackageSearch, Boxes, ShoppingCart, History } from "lucide-react";
 
 type EntityType = "pharmacy" | "company" | "depot";
 
@@ -18,6 +18,51 @@ interface DetailData {
   business: any;
   documents: any[];
   history: any[];
+}
+
+function B2BOrdersTab() {
+  const [parents, setParents] = useState<any[]>([]);
+  const [logs, setLogs] = useState<any[] | null>(null);
+  const [logsFor, setLogsFor] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetch("/api/admin/b2b/orders").then((r) => r.json()).then((d) => d.success && setParents(d.parents));
+  }, []);
+
+  const viewLogs = async (parentOrderId: string) => {
+    setLogsFor(parentOrderId);
+    const res = await fetch(`/api/admin/b2b/sourcing-logs/${parentOrderId}`);
+    const data = await res.json();
+    if (res.ok && data.success) setLogs(data.logs);
+  };
+
+  return (
+    <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 space-y-3">
+      <div className="flex items-center gap-2 text-xs font-bold text-slate-700"><ShoppingCart className="w-4 h-4" /> Global parent/suborder monitoring</div>
+      {parents.length === 0 ? (
+        <div className="text-xs text-slate-500">No B2B orders yet.</div>
+      ) : (
+        parents.map((p) => (
+          <div key={p.id} className="border border-slate-200 rounded-xl p-3 text-xs space-y-1">
+            <div className="flex items-center justify-between">
+              <span className="font-bold">{p.orderNumber} — {p.status} — {p.grandTotal} BDT</span>
+              <button onClick={() => viewLogs(p.id)} className="flex items-center gap-1 text-indigo-700"><History className="w-3.5 h-3.5" /> Sourcing logs</button>
+            </div>
+            {p.suborders.map((s: any) => (
+              <div key={s.id} className="text-slate-500 pl-3">• {s.orderNumber} ({s.supplierType}) — {s.status} — {s.netPayableAmount} BDT</div>
+            ))}
+            {logsFor === p.id && logs && (
+              <div className="pl-3 pt-1 border-t border-slate-100 mt-1 space-y-1">
+                {logs.map((l: any) => (
+                  <div key={l.id} className="text-slate-400">↳ {l.medicineId}: {l.selectedSourceType} ({l.selectedSourceId}) — {l.reason}</div>
+                ))}
+              </div>
+            )}
+          </div>
+        ))
+      )}
+    </div>
+  );
 }
 
 function ProductApprovalTab() {
@@ -163,7 +208,7 @@ function DepotAuthorizationsTab() {
 }
 
 export default function AdminVerificationPage() {
-  const [tab, setTab] = useState<"verification" | "products" | "authorizations">("verification");
+  const [tab, setTab] = useState<"verification" | "products" | "authorizations" | "b2bOrders">("verification");
   const [summary, setSummary] = useState<any>(null);
   const [registrations, setRegistrations] = useState<RegistrationRow[]>([]);
   const [selected, setSelected] = useState<DetailData | null>(null);
@@ -242,6 +287,7 @@ export default function AdminVerificationPage() {
           ["verification", "Business Verification", ShieldCheck],
           ["products", "Product Approval", PackageSearch],
           ["authorizations", "Depot Authorizations", Boxes],
+          ["b2bOrders", "B2B Orders", ShoppingCart],
         ] as const).map(([key, label, Icon]) => (
           <button
             key={key}
@@ -255,6 +301,7 @@ export default function AdminVerificationPage() {
 
       {tab === "products" && <ProductApprovalTab />}
       {tab === "authorizations" && <DepotAuthorizationsTab />}
+      {tab === "b2bOrders" && <B2BOrdersTab />}
 
       {tab !== "verification" ? null : error && (
         <div className="flex items-center gap-2 text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-3">

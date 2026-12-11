@@ -28,6 +28,12 @@ import type {
   PriceChannel,
   InventorySourceType,
   InventoryMovementType,
+  SupplierType,
+  ParentOrderStatus,
+  OrderStatus,
+  StockLockStatus,
+  CreditHoldStatus,
+  CreditHoldAllocationStatus,
 } from "@prisma/client";
 
 export interface PharmacyRecord {
@@ -49,15 +55,18 @@ export interface PharmacyRecord {
   longitude: number | null;
   depotId: string | null;
   status: BusinessStatus;
+  /** Phase 4 — these already existed on the Prisma Pharmacy model (Phase 1) but were never exposed through this repository interface until the credit-hold checkout needed them. */
+  creditLimit: number;
+  currentBalance: number;
   createdAt: Date;
   updatedAt: Date;
 }
 
 export type PharmacyCreateInput = Omit<
   PharmacyRecord,
-  "id" | "code" | "status" | "createdAt" | "updatedAt" | "taxId" | "email" | "upazila" | "postalCode" | "logoUrl" | "latitude" | "longitude" | "depotId"
+  "id" | "code" | "status" | "createdAt" | "updatedAt" | "taxId" | "email" | "upazila" | "postalCode" | "logoUrl" | "latitude" | "longitude" | "depotId" | "creditLimit" | "currentBalance"
 > &
-  Partial<Pick<PharmacyRecord, "taxId" | "email" | "upazila" | "postalCode" | "logoUrl" | "latitude" | "longitude" | "depotId">>;
+  Partial<Pick<PharmacyRecord, "taxId" | "email" | "upazila" | "postalCode" | "logoUrl" | "latitude" | "longitude" | "depotId" | "creditLimit" | "currentBalance">>;
 
 export interface PharmacyRepository {
   create(input: PharmacyCreateInput): Promise<PharmacyRecord>;
@@ -460,6 +469,8 @@ export interface DepotBatchView {
   pendingReceiptLooseUnits: number;
   sourceCompanyId: string | null;
   receiptConfirmedAt: Date | null;
+  /** Phase 4 — the depot's own acquisition cost for this lot, copied from CompanyWarehouseStock.costPricePerUnit at transfer time. Never exposed to pharmacies/competitors. */
+  costPricePerPiece: number;
 }
 
 export interface DepotInventoryRepository {
@@ -499,6 +510,302 @@ export interface InventoryMovementRepository {
   findByReference(referenceId: string, movementType?: InventoryMovementType): Promise<InventoryMovementRecord | null>;
 }
 
+// -----------------------------------------------------------------------------
+// PHASE 4 — smart B2B ordering, MOQ, sourcing, reservation, credit hold
+// -----------------------------------------------------------------------------
+
+export interface MoqRuleRecord {
+  id: string;
+  companyId: string;
+  medicineId: string | null;
+  minOrderAmount: number | null;
+  minQuantityUnits: number | null;
+  packMultiple: number | null;
+  channel: PriceChannel | null;
+  isActive: boolean;
+}
+
+export type MoqRuleCreateInput = Omit<MoqRuleRecord, "id" | "isActive"> & Partial<Pick<MoqRuleRecord, "isActive">>;
+
+export interface MoqRuleRepository {
+  create(input: MoqRuleCreateInput): Promise<MoqRuleRecord>;
+  update(id: string, patch: Partial<MoqRuleRecord>): Promise<MoqRuleRecord>;
+  findById(id: string): Promise<MoqRuleRecord | null>;
+  /** The product-specific rule if one exists, else the company-wide default (medicineId: null), else null. */
+  findApplicable(companyId: string, medicineId: string, channel?: PriceChannel): Promise<MoqRuleRecord | null>;
+  listForCompany(companyId: string): Promise<MoqRuleRecord[]>;
+}
+
+export interface DepotMarginRuleRecord {
+  id: string;
+  depotId: string;
+  companyId: string | null;
+  minimumMarginPercent: number | null;
+  minimumMarginAmount: number | null;
+  handlingFeePerUnit: number;
+  isActive: boolean;
+}
+
+export type DepotMarginRuleCreateInput = Omit<DepotMarginRuleRecord, "id" | "isActive" | "handlingFeePerUnit"> &
+  Partial<Pick<DepotMarginRuleRecord, "isActive" | "handlingFeePerUnit">>;
+
+export interface DepotMarginRuleRepository {
+  create(input: DepotMarginRuleCreateInput): Promise<DepotMarginRuleRecord>;
+  update(id: string, patch: Partial<DepotMarginRuleRecord>): Promise<DepotMarginRuleRecord>;
+  findApplicable(depotId: string, companyId: string): Promise<DepotMarginRuleRecord | null>;
+  listForDepot(depotId: string): Promise<DepotMarginRuleRecord[]>;
+}
+
+export interface DepotSellingPriceRecord {
+  id: string;
+  depotId: string;
+  companyId: string;
+  medicineId: string;
+  pricePerPack: number;
+  packSize: number;
+  unitsPerPack: number;
+  currency: string;
+  moqPacks: number;
+  effectiveFrom: Date;
+  effectiveTo: Date | null;
+  isActive: boolean;
+}
+
+export type DepotSellingPriceCreateInput = Omit<
+  DepotSellingPriceRecord,
+  "id" | "currency" | "moqPacks" | "isActive" | "effectiveFrom" | "effectiveTo"
+> &
+  Partial<Pick<DepotSellingPriceRecord, "currency" | "moqPacks" | "isActive" | "effectiveFrom" | "effectiveTo">>;
+
+export interface DepotSellingPriceRepository {
+  create(input: DepotSellingPriceCreateInput): Promise<DepotSellingPriceRecord>;
+  update(id: string, patch: Partial<DepotSellingPriceRecord>): Promise<DepotSellingPriceRecord>;
+  findById(id: string): Promise<DepotSellingPriceRecord | null>;
+  listActiveForMedicine(medicineId: string, depotId?: string): Promise<DepotSellingPriceRecord[]>;
+  listForDepot(depotId: string): Promise<DepotSellingPriceRecord[]>;
+}
+
+export interface OrderItemRecord {
+  id: string;
+  orderId: string;
+  medicineId: string;
+  orderedQty: number;
+  looseUnitsBilled: number;
+  unitTradePrice: number;
+  netItemTotal: number;
+}
+
+export interface SuborderRecord {
+  id: string;
+  orderNumber: string;
+  pharmacyId: string;
+  depotId: string | null;
+  companyId: string | null;
+  supplierType: SupplierType;
+  parentOrderId: string | null;
+  placedById: string;
+  status: OrderStatus;
+  netPayableAmount: number;
+  grossAmount: number;
+  supplierAcceptedAt: Date | null;
+  supplierRejectedAt: Date | null;
+  rejectionReason: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+  items: OrderItemRecord[];
+}
+
+export interface ParentOrderRecord {
+  id: string;
+  orderNumber: string;
+  pharmacyId: string;
+  placedById: string;
+  status: ParentOrderStatus;
+  grandTotal: number;
+  clientRequestId: string;
+  createdAt: Date;
+  suborders: SuborderRecord[];
+}
+
+export interface CreateSuborderInput {
+  pharmacyId: string;
+  placedById: string;
+  supplierType: SupplierType;
+  depotId?: string | null;
+  companyId?: string | null;
+  grossAmount: number;
+  netPayableAmount: number;
+  items: Array<{ medicineId: string; orderedQty: number; looseUnitsBilled: number; unitTradePrice: number; netItemTotal: number }>;
+}
+
+export interface B2BOrderRepository {
+  /** Atomically creates the ParentOrder + all suborders + OrderItems. Does not touch stock/credit (callers reserve/hold first). */
+  createParentOrder(input: {
+    pharmacyId: string;
+    placedById: string;
+    clientRequestId: string;
+    grandTotal: number;
+    suborders: CreateSuborderInput[];
+  }): Promise<ParentOrderRecord>;
+  findParentByClientRequestId(clientRequestId: string): Promise<ParentOrderRecord | null>;
+  findParentById(id: string): Promise<ParentOrderRecord | null>;
+  listParentsForPharmacy(pharmacyId: string): Promise<ParentOrderRecord[]>;
+  listAllParents(filter?: { pharmacyId?: string }): Promise<ParentOrderRecord[]>;
+  findSuborderById(id: string): Promise<SuborderRecord | null>;
+  listSubordersForCompany(companyId: string, filter?: { status?: OrderStatus }): Promise<SuborderRecord[]>;
+  listSubordersForDepot(depotId: string, filter?: { status?: OrderStatus }): Promise<SuborderRecord[]>;
+  listAllSuborders(filter?: { companyId?: string; depotId?: string }): Promise<SuborderRecord[]>;
+  /** Transitions a suborder's status and recalculates the parent's derived status in the same call. */
+  updateSuborderStatus(
+    id: string,
+    status: OrderStatus,
+    extra?: { rejectionReason?: string }
+  ): Promise<SuborderRecord>;
+  recalculateParentStatus(parentOrderId: string): Promise<ParentOrderRecord>;
+}
+
+export interface SourcingDecisionLogRepository {
+  record(input: {
+    parentOrderId: string;
+    medicineId: string;
+    selectedSourceType: string;
+    selectedSourceId: string;
+    reason: string;
+    alternativesConsidered: unknown;
+  }): Promise<void>;
+  listForParent(parentOrderId: string): Promise<
+    Array<{ id: string; medicineId: string; selectedSourceType: string; selectedSourceId: string; reason: string; alternativesConsidered: unknown; createdAt: Date }>
+  >;
+}
+
+export interface ReservationRecord {
+  id: string;
+  lockToken: string;
+  orderId: string | null;
+  orderItemId: string | null;
+  medicineId: string;
+  sourceType: InventorySourceType;
+  sourceId: string;
+  quantityReserved: number;
+  status: StockLockStatus;
+  expiresAt: Date;
+}
+
+export interface ReservationRepository {
+  /**
+   * Reserve: available -qty, reserved +qty on the named source row,
+   * performed atomically with the StockReservation row write. Idempotent on
+   * lockToken — a retried call with the same token returns the existing
+   * reservation instead of double-reserving.
+   */
+  reserve(input: {
+    lockToken: string;
+    medicineId: string;
+    sourceType: InventorySourceType;
+    sourceId: string;
+    quantity: number;
+    expiresAt: Date;
+    orderItemId?: string;
+  }): Promise<ReservationRecord>;
+  /** Commit: reserved -qty only. available was already decremented at reserve time and is never touched again here. */
+  commit(reservationId: string): Promise<ReservationRecord>;
+  /** Release (reject/cancel/expire): reserved -qty, available +qty (restored). Idempotent — a no-op if already released/expired/committed. */
+  release(reservationId: string, reason: "REJECTED" | "CANCELLED" | "EXPIRED"): Promise<ReservationRecord>;
+  /**
+   * Corrected cancellation/reversal path for a reservation that has
+   * ALREADY been committed (stock was allocated, order accepted). `commit`
+   * only ever decremented `reserved` (available was already decremented at
+   * reserve time and never touched again by commit) — so reversing a
+   * committed reservation must explicitly restore `available` by the full
+   * quantity, which `release` deliberately does NOT do for a COMMITTED row
+   * (release is a no-op on anything other than ACTIVE, by design, to avoid
+   * double-restoring an already-committed/released reservation). Idempotent:
+   * a no-op if the reservation is not currently COMMITTED.
+   */
+  reverseCommitted(reservationId: string): Promise<ReservationRecord>;
+  findById(id: string): Promise<ReservationRecord | null>;
+  findByOrderItemId(orderItemId: string): Promise<ReservationRecord | null>;
+  listByOrderId(orderId: string): Promise<ReservationRecord[]>;
+  attachOrder(reservationId: string, orderId: string): Promise<ReservationRecord>;
+}
+
+export interface CreditHoldRecord {
+  id: string;
+  pharmacyId: string;
+  parentOrderId: string;
+  amount: number;
+  status: CreditHoldStatus;
+}
+
+export interface CreditHoldAllocationRecord {
+  id: string;
+  creditHoldId: string;
+  orderId: string;
+  amount: number;
+  status: CreditHoldAllocationStatus;
+}
+
+export interface CreditHoldRepository {
+  /** Sum of amount across this pharmacy's ACTIVE/PARTIALLY_RELEASED holds — what an effective-available-credit check must subtract. Informational only (e.g. for display) — createHoldWithAllocations re-checks this itself, inside its own lock, so this read alone is never the basis for a pass/fail decision. */
+  sumActiveForPharmacy(pharmacyId: string): Promise<number>;
+  /**
+   * Atomically (locked on pharmacyId): re-reads the current sum of active
+   * holds, checks `sum + amount <= availableCreditLimit`, and only then
+   * creates the hold plus one CreditHoldAllocation per suborder — all
+   * inside the same critical section, which is what actually prevents two
+   * concurrent checkouts from each passing an independent, stale check.
+   * Throws InsufficientCreditError (lib/db/errors.ts) if the check fails;
+   * creates nothing in that case.
+   */
+  createHoldWithAllocations(input: {
+    pharmacyId: string;
+    parentOrderId: string;
+    amount: number;
+    availableCreditLimit: number;
+    allocations: Array<{ orderId: string; amount: number }>;
+  }): Promise<CreditHoldRecord>;
+  /** Consume (on suborder invoiced): marks that suborder's allocation CONSUMED exactly once; no-op if already consumed/released. */
+  consumeAllocation(orderId: string): Promise<CreditHoldAllocationRecord>;
+  /** Release (on suborder reject/cancel/unfulfilled remainder): marks that suborder's allocation RELEASED exactly once; no-op if already applied. */
+  releaseAllocation(orderId: string): Promise<CreditHoldAllocationRecord>;
+  findByParentOrderId(parentOrderId: string): Promise<CreditHoldRecord | null>;
+}
+
+export interface InvoiceRecord {
+  id: string;
+  invoiceNumber: string;
+  orderId: string;
+  pharmacyId: string;
+  netPayable: number;
+  dueDate: Date;
+}
+
+export interface LedgerTransactionRecord {
+  id: string;
+  pharmacyId: string;
+  orderId: string | null;
+  transactionType: string;
+  amount: number;
+  previousBalance: number;
+  newBalance: number;
+  referenceNumber: string;
+}
+
+export interface InvoiceRepository {
+  /** Gives the existing-but-unused Invoice model its first real write path: one invoice per suborder, created when that suborder is accepted/invoiced. */
+  createForSuborder(input: { orderId: string; pharmacyId: string; companyName: string; netPayable: number }): Promise<InvoiceRecord>;
+}
+
+export interface LedgerRepository {
+  /** Gives the existing-but-unused LedgerTransaction model its first real write path. previousBalance/newBalance are read-then-written atomically by the caller's lock, same pharmacyId lock the credit hold uses. */
+  createDebit(input: { pharmacyId: string; orderId: string; amount: number; previousBalance: number }): Promise<LedgerTransactionRecord>;
+  createAdjustment(input: { pharmacyId: string; orderId: string; amount: number; previousBalance: number; notes: string }): Promise<LedgerTransactionRecord>;
+}
+
+export interface AuditLogRepository {
+  record(input: { userId: string; action: string; resource: string; metadata?: unknown }): Promise<void>;
+}
+
 export interface RepositorySet {
   pharmacies: PharmacyRepository;
   companies: CompanyRepository;
@@ -513,6 +820,16 @@ export interface RepositorySet {
   companyWarehouse: CompanyWarehouseRepository;
   depotInventory: DepotInventoryRepository;
   inventoryMovements: InventoryMovementRepository;
+  moqRules: MoqRuleRepository;
+  depotMarginRules: DepotMarginRuleRepository;
+  depotSellingPrices: DepotSellingPriceRepository;
+  b2bOrders: B2BOrderRepository;
+  sourcingLogs: SourcingDecisionLogRepository;
+  reservations: ReservationRepository;
+  creditHolds: CreditHoldRepository;
+  invoices: InvoiceRepository;
+  ledger: LedgerRepository;
+  auditLog: AuditLogRepository;
   /** "memory" (dev/test, non-durable) or "prisma" (real persistence). */
   backend: "memory" | "prisma";
 }

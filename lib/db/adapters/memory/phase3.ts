@@ -512,6 +512,7 @@ export function createCompanyWarehouseRepository(
           pendingReceiptLooseUnits: input.quantity,
           sourceCompanyId: input.companyId,
           receiptConfirmedAt: null,
+          costPricePerPiece: stock.costPricePerUnit,
         };
         store.batches.set(batch.id, batch);
 

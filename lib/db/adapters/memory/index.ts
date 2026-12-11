@@ -58,6 +58,19 @@ import {
   createDepotInventoryRepository,
   createInventoryMovementRepository,
 } from "./phase3";
+import {
+  getPhase4Store,
+  createMoqRuleRepository,
+  createDepotMarginRuleRepository,
+  createDepotSellingPriceRepository,
+  createReservationRepository,
+  createCreditHoldRepository,
+  createSourcingDecisionLogRepository,
+  createB2BOrderRepository,
+  createInvoiceRepository,
+  createLedgerRepository,
+  createAuditLogRepository,
+} from "./phase4";
 
 function id(prefix: string): string {
   return `${prefix}-${randomBytes(9).toString("hex")}`;
@@ -123,6 +136,8 @@ function createPharmacyRepository(store: MemoryStore): PharmacyRepository {
         latitude: null,
         longitude: null,
         depotId: null,
+        creditLimit: 50000.0,
+        currentBalance: 0.0,
         createdAt: now,
         updatedAt: now,
         ...input,
@@ -534,6 +549,16 @@ export function createMemoryRepositorySet(): RepositorySet {
     companyWarehouse: createCompanyWarehouseRepository(phase3Store, authorizations),
     depotInventory: createDepotInventoryRepository(phase3Store),
     inventoryMovements: createInventoryMovementRepository(phase3Store),
+    moqRules: createMoqRuleRepository(getPhase4Store()),
+    depotMarginRules: createDepotMarginRuleRepository(getPhase4Store()),
+    depotSellingPrices: createDepotSellingPriceRepository(getPhase4Store()),
+    b2bOrders: createB2BOrderRepository(getPhase4Store()),
+    sourcingLogs: createSourcingDecisionLogRepository(getPhase4Store()),
+    reservations: createReservationRepository(getPhase4Store()),
+    creditHolds: createCreditHoldRepository(getPhase4Store()),
+    invoices: createInvoiceRepository(getPhase4Store()),
+    ledger: createLedgerRepository(getPhase4Store()),
+    auditLog: createAuditLogRepository(getPhase4Store()),
     backend: "memory",
   };
 }

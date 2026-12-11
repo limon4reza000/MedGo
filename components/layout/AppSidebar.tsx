@@ -80,7 +80,7 @@ export const AppSidebar: React.FC = () => {
       case UserRole.SUPER_ADMIN:
       case UserRole.ADMIN:
         return [
-          { label: "Governance Dashboard", href: "/", icon: LayoutGrid },
+          { label: "Governance Dashboard", href: "/admin/dashboard", icon: LayoutGrid },
           { label: "RBAC Security Matrix", href: "/admin", icon: ShieldCheck },
           { label: "Business & Product Verification", href: "/admin/verification", icon: ShieldCheck },
           { label: "Medicine Catalog Master", href: "/inventory", icon: MedicineStockIcon },
@@ -90,11 +90,12 @@ export const AppSidebar: React.FC = () => {
 
       case UserRole.PHARMA_COMPANY:
         return [
-          { label: "Manufacturer HQ", href: "/", icon: LayoutGrid },
+          { label: "Manufacturer HQ", href: "/company", icon: LayoutGrid },
           { label: "National Catalog (41k+)", href: "/inventory", icon: MedicineStockIcon },
           { label: "Product Catalog (B2B)", href: "/company/catalog", icon: Factory },
           { label: "Wholesale Pricing", href: "/company/pricing", icon: TakaIcon },
           { label: "Warehouse & Transfers", href: "/company/warehouse", icon: Layers },
+          { label: "Incoming Orders & MOQ", href: "/company/orders", icon: PackageCheck },
           { label: "Trade Bonus Schemes", href: "/trade-offers", icon: Gift },
           { label: "Batch Recalls & QA", href: "/inventory/batches", icon: AlertTriangle },
           { label: "Distributor Network", href: "/distributor-orders", icon: Truck },
@@ -104,12 +105,12 @@ export const AppSidebar: React.FC = () => {
       case UserRole.DISTRIBUTOR:
       case UserRole.DEPOT_MANAGER:
         return [
-          { label: "Depot Command", href: "/", icon: LayoutGrid },
+          { label: "Depot Command", href: "/depot", icon: LayoutGrid },
           { label: "Wholesale Orders Queue", href: "/orders", icon: PackageCheck },
           { label: "B2B Inventory & Receiving", href: "/depot/inventory", icon: PackageCheck },
+          { label: "Sourcing Requests & Pricing", href: "/depot/orders", icon: PackageCheck },
           { label: "FEFO Batch Stock", href: "/inventory/batches", icon: MedicineStockIcon },
           { label: "Pharmacy Due Ledger", href: "/customer-due", icon: TakaIcon },
-          { label: "Depot Logistics & Hub", href: "/depot", icon: Truck },
           { label: "Staff & Payroll", href: "/employees", icon: Users },
           { label: "Expenses Tracking", href: "/expenses", icon: TakaIcon },
           { label: "Depot Reports & BI", href: "/reports", icon: BarChart3 },
@@ -138,7 +139,8 @@ export const AppSidebar: React.FC = () => {
       case UserRole.PHARMACY_OWNER:
       default:
         return [
-          { label: "Dashboard", href: "/", icon: LayoutGrid },
+          { label: "Dashboard", href: "/dashboard", icon: LayoutGrid },
+          { label: "Smart B2B Ordering", href: "/b2b/checkout", icon: ShoppingCart },
           { label: "Nearby Depots (Map)", href: "/distributors", icon: MapPin },
           { label: "Sales POS", href: "/pos", icon: ShoppingCart },
           { label: "Medicine Stock", href: "/inventory", icon: MedicineStockIcon },

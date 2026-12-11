@@ -342,6 +342,7 @@ describe("Phase 3 — receipt confirmation idempotency, discrepancy, and legacy 
       pendingReceiptLooseUnits: 0,
       sourceCompanyId: null,
       receiptConfirmedAt: null,
+      costPricePerPiece: 0,
     });
     await expect(
       repos.depotInventory.confirmReceipt({ batchId: fakeBatchId, receivedUnits: 0, damagedUnits: 0, performedById: "dm" })
@@ -395,6 +396,7 @@ describe("Phase 3 — receipt confirmation idempotency, discrepancy, and legacy 
       pendingReceiptLooseUnits: 0,
       sourceCompanyId: null,
       receiptConfirmedAt: null, // legacy row — never went through confirmReceipt
+      costPricePerPiece: 2,
     });
 
     const { token } = createSession(SUPER_ADMIN.id);

@@ -42,3 +42,17 @@ export class ShortReceiptReasonRequiredError extends Error {
     this.name = "ShortReceiptReasonRequiredError";
   }
 }
+
+/**
+ * Phase 4 — thrown by CreditHoldRepository.createHoldWithAllocations when
+ * the atomic (locked) effective-available-credit check fails. Shared here
+ * (not in lib/b2b/checkout.ts) so both the memory and Prisma adapters can
+ * throw the exact same error type regardless of which one performs the
+ * actual locked check.
+ */
+export class InsufficientCreditError extends Error {
+  constructor() {
+    super("This checkout would exceed the pharmacy's available credit.");
+    this.name = "InsufficientCreditError";
+  }
+}

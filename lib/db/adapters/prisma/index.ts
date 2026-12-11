@@ -24,6 +24,18 @@ import {
   createDepotInventoryRepository,
   createInventoryMovementRepository,
 } from "./phase3";
+import {
+  createMoqRuleRepository,
+  createDepotMarginRuleRepository,
+  createDepotSellingPriceRepository,
+  createReservationRepository,
+  createCreditHoldRepository,
+  createSourcingDecisionLogRepository,
+  createB2BOrderRepository,
+  createInvoiceRepository,
+  createLedgerRepository,
+  createAuditLogRepository,
+} from "./phase4";
 
 const globalForPrisma = globalThis as unknown as { medgoPrismaClient?: PrismaClient };
 
@@ -38,24 +50,33 @@ function nextSequentialCode(prefix: string, count: number): string {
   return `${prefix}-${String(count + 1).padStart(4, "0")}`;
 }
 
+// Phase 4 — Pharmacy.creditLimit/currentBalance are Decimal in Prisma;
+// checkout's credit-hold arithmetic needs plain JS numbers, not Decimal.js
+// objects, so every read path normalizes through this helper.
+function toPharmacyRecord(p: any): any {
+  if (!p) return p;
+  return { ...p, creditLimit: Number(p.creditLimit), currentBalance: Number(p.currentBalance) };
+}
+
 function createPharmacyRepository(prisma: PrismaClient): PharmacyRepository {
   return {
     async create(input) {
       const count = await prisma.pharmacy.count();
-      return prisma.pharmacy.create({
+      const record = await prisma.pharmacy.create({
         data: { ...input, code: nextSequentialCode("PHARM", count), status: "DRAFT" },
-      }) as any;
+      });
+      return toPharmacyRecord(record);
     },
-    findById: (id) => prisma.pharmacy.findUnique({ where: { id } }) as any,
+    findById: async (id) => toPharmacyRecord(await prisma.pharmacy.findUnique({ where: { id } })),
     findByOwnerId: async (ownerId) => {
       const owner = await prisma.user.findUnique({ where: { id: ownerId } });
       if (!owner?.pharmacyId) return null;
-      return prisma.pharmacy.findUnique({ where: { id: owner.pharmacyId } }) as any;
+      return toPharmacyRecord(await prisma.pharmacy.findUnique({ where: { id: owner.pharmacyId } }));
     },
-    findByUniqueField: (field, value) => prisma.pharmacy.findFirst({ where: { [field]: value } }) as any,
-    updateStatus: (id, status) => prisma.pharmacy.update({ where: { id }, data: { status } }) as any,
-    update: (id, patch) => prisma.pharmacy.update({ where: { id }, data: patch as any }) as any,
-    list: (filter) => prisma.pharmacy.findMany({ where: filter?.status ? { status: filter.status } : undefined }) as any,
+    findByUniqueField: async (field, value) => toPharmacyRecord(await prisma.pharmacy.findFirst({ where: { [field]: value } })),
+    updateStatus: async (id, status) => toPharmacyRecord(await prisma.pharmacy.update({ where: { id }, data: { status } })),
+    update: async (id, patch) => toPharmacyRecord(await prisma.pharmacy.update({ where: { id }, data: patch as any })),
+    list: async (filter) => (await prisma.pharmacy.findMany({ where: filter?.status ? { status: filter.status } : undefined })).map(toPharmacyRecord),
   };
 }
 
@@ -206,6 +227,16 @@ export function createPrismaRepositorySet(): RepositorySet {
     companyWarehouse: createCompanyWarehouseRepository(prisma),
     depotInventory: createDepotInventoryRepository(prisma),
     inventoryMovements: createInventoryMovementRepository(prisma),
+    moqRules: createMoqRuleRepository(prisma),
+    depotMarginRules: createDepotMarginRuleRepository(prisma),
+    depotSellingPrices: createDepotSellingPriceRepository(prisma),
+    b2bOrders: createB2BOrderRepository(prisma),
+    sourcingLogs: createSourcingDecisionLogRepository(prisma),
+    reservations: createReservationRepository(prisma),
+    creditHolds: createCreditHoldRepository(prisma),
+    invoices: createInvoiceRepository(prisma),
+    ledger: createLedgerRepository(prisma),
+    auditLog: createAuditLogRepository(prisma),
     backend: "prisma",
   };
 }

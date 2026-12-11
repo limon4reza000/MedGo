@@ -822,23 +822,27 @@ export default function MobileAppPage() {
   };
 
   return (
-    <div className="min-h-screen w-full bg-white py-0 sm:py-6 flex flex-col items-center justify-center font-sans antialiased text-slate-800 selection:bg-[#139485] selection:text-white">
-      
+    <div className="min-h-screen w-full bg-white py-0 sm:py-6 lg:py-0 flex flex-col items-center justify-center lg:items-stretch lg:justify-start font-sans antialiased text-slate-800 selection:bg-[#139485] selection:text-white">
+
 
       {/* =================================================================== */}
-      {/* REALISTIC MOBILE PHONE FRAME CONTAINER                              */}
+      {/* MOBILE PHONE FRAME — only renders as a device mockup on phone/tablet */}
+      {/* widths (<1024px). At real desktop widths (lg: and up) this becomes a */}
+      {/* plain full-width, full-bleed container — no bezel, no fixed width — */}
+      {/* so the exact same screens/state/handlers below are never squeezed   */}
+      {/* into a toy-phone box on a desktop browser.                          */}
       {/* =================================================================== */}
-      <div className="relative w-full sm:w-[412px] h-[100dvh] sm:h-[860px] bg-slate-900 sm:rounded-[52px] sm:p-3 sm:shadow-[0_25px_60px_-15px_rgba(0,0,0,0.3),0_10px_25px_rgba(0,0,0,0.12),0_0_0_1px_rgba(0,0,0,0.08)] sm:border-[4px] sm:border-slate-800 flex flex-col overflow-hidden">
-        
-        {/* Physical Side Buttons (Visible on Desktop) */}
-        <div className="hidden sm:block absolute -left-[7px] top-[120px] w-[3px] h-8 bg-slate-600 rounded-l" />
-        <div className="hidden sm:block absolute -left-[7px] top-[165px] w-[3px] h-12 bg-slate-600 rounded-l" />
-        <div className="hidden sm:block absolute -left-[7px] top-[225px] w-[3px] h-12 bg-slate-600 rounded-l" />
-        <div className="hidden sm:block absolute -right-[7px] top-[180px] w-[3px] h-16 bg-slate-600 rounded-r" />
+      <div className="relative w-full sm:w-[412px] lg:w-full h-[100dvh] sm:h-[860px] lg:h-auto lg:min-h-screen bg-slate-900 lg:bg-transparent sm:rounded-[52px] lg:rounded-none sm:p-3 lg:p-0 sm:shadow-[0_25px_60px_-15px_rgba(0,0,0,0.3),0_10px_25px_rgba(0,0,0,0.12),0_0_0_1px_rgba(0,0,0,0.08)] lg:shadow-none sm:border-[4px] lg:border-0 sm:border-slate-800 flex flex-col overflow-hidden lg:overflow-visible">
 
-        {/* Mobile Device Screen Viewport */}
+        {/* Physical Side Buttons (Visible on tablet only — hidden again on real desktop) */}
+        <div className="hidden sm:block lg:hidden absolute -left-[7px] top-[120px] w-[3px] h-8 bg-slate-600 rounded-l" />
+        <div className="hidden sm:block lg:hidden absolute -left-[7px] top-[165px] w-[3px] h-12 bg-slate-600 rounded-l" />
+        <div className="hidden sm:block lg:hidden absolute -left-[7px] top-[225px] w-[3px] h-12 bg-slate-600 rounded-l" />
+        <div className="hidden sm:block lg:hidden absolute -right-[7px] top-[180px] w-[3px] h-16 bg-slate-600 rounded-r" />
+
+        {/* Mobile Device Screen Viewport (becomes a plain full-width viewport at lg:+) */}
         <div
-          className="w-full h-full sm:rounded-[42px] overflow-hidden flex flex-col relative bg-slate-50"
+          className="w-full h-full lg:h-auto lg:min-h-screen sm:rounded-[42px] lg:rounded-none overflow-hidden lg:overflow-visible flex flex-col relative bg-slate-50"
           style={{ transform: "translateZ(0)" }}
         >
           

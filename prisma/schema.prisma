@@ -39,6 +39,54 @@ enum OrderStatus {
   DISPATCHED
   DELIVERED
   CANCELLED
+  // Phase 4 — additive values for the supplier-suborder lifecycle. Existing
+  // values above are untouched; nothing currently writes to this model (see
+  // docs/IMPLEMENTATION_AUDIT.md Phase 4 audit), so this is non-destructive.
+  PENDING_SUPPLIER_ACCEPTANCE
+  REJECTED
+  PARTIALLY_FULFILLED
+  READY_FOR_DISPATCH
+  SHIPPED
+}
+
+// Phase 4 — the pharmacy-facing unified order wrapping 1+ supplier suborders.
+enum ParentOrderStatus {
+  PENDING
+  CONFIRMED
+  PROCESSING
+  PARTIALLY_FULFILLED
+  READY_FOR_DISPATCH
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  REJECTED
+}
+
+// Phase 4 — exactly one is set per Order (suborder): COMPANY_DIRECT has
+// companyId set and depotId null; DEPOT has both companyId (the authorized
+// manufacturer) and depotId set.
+enum SupplierType {
+  COMPANY_DIRECT
+  DEPOT
+}
+
+// Phase 4 — provisional credit reservation at ParentOrder checkout time.
+// Converted to real LedgerTransaction rows (unchanged lifecycle) as each
+// suborder is invoiced; released for rejected/cancelled/unfulfilled portions.
+enum CreditHoldStatus {
+  ACTIVE
+  PARTIALLY_RELEASED
+  CONSUMED
+  RELEASED
+}
+
+// Phase 4 — one row per suborder's slice of a CreditHold, so consumption/
+// release is tracked exactly once per suborder rather than as a single
+// mutable running total on CreditHold (exactly-once accounting).
+enum CreditHoldAllocationStatus {
+  ALLOCATED
+  CONSUMED
+  RELEASED
 }
 
 enum PaymentStatus {
@@ -182,6 +230,16 @@ enum InventoryMovementType {
   TRANSFER_IN_PENDING
   RECEIPT_CONFIRMED
   SHORT_RECEIPT
+  // Phase 4 — order allocation is now implemented for real against this
+  // inventory (Phase 3 deliberately excluded it since order allocation was
+  // out of scope then; this is that scope's natural continuation, not a
+  // reversal of that decision). RESERVE/RELEASE/EXPIRE/CANCEL_REVERSAL
+  // correspond 1:1 to the reservation state machine in lib/inventory/reservation.ts.
+  ORDER_RESERVE
+  ORDER_ALLOCATION
+  ORDER_RELEASE
+  ORDER_EXPIRE
+  ORDER_CANCEL_REVERSAL
 }
 
 // Immutable audit action recorded whenever Super Admin changes a business's
@@ -288,6 +346,8 @@ model Depot {
   verifications    BusinessVerification[]
   companyAuthorizations CompanyDepotAuthorization[]
   wholesalePrices  WholesalePrice[]
+  marginRules      DepotMarginRule[]
+  sellingPrices    DepotSellingPrice[]
 
   @@index([region])
   @@index([status])
@@ -344,6 +404,8 @@ model Pharmacy {
   invoices        Invoice[]
   returnRequests  ReturnRequest[]
   pharmacyStocks  PharmacyStock[]
+  parentOrders    ParentOrder[]
+  creditHolds     CreditHold[]
 
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
@@ -445,6 +507,7 @@ model Medicine {
   audits           ProductAudit[]
   wholesalePrices  WholesalePrice[]
   warehouseStocks  CompanyWarehouseStock[]
+  depotSellingPrices DepotSellingPrice[]
 
   @@index([brandName])
   @@index([genericName])
@@ -560,14 +623,26 @@ model Order {
   orderNumber        String          @unique // e.g. ORD-20260914-0042
   pharmacyId         String
   pharmacy           Pharmacy        @relation(fields: [pharmacyId], references: [id])
-  depotId            String
-  depot              Depot           @relation(fields: [depotId], references: [id])
-  
+  // Phase 4 — made nullable: a COMPANY_DIRECT suborder has no depot. Exactly
+  // one of depotId/companyId below is set, enforced at the repository layer
+  // (same "exactly one of X/Y/Z" pattern as BusinessDocument).
+  depotId            String?
+  depot              Depot?          @relation(fields: [depotId], references: [id])
+  companyId          String?
+  company            Company?        @relation("CompanyDirectOrders", fields: [companyId], references: [id])
+  supplierType       SupplierType?
+  // Phase 4 — groups this suborder under one pharmacy-facing ParentOrder.
+  parentOrderId      String?
+  parentOrder        ParentOrder?    @relation(fields: [parentOrderId], references: [id])
+  supplierAcceptedAt DateTime?
+  supplierRejectedAt DateTime?
+  rejectionReason    String?
+
   placedById         String
   placedBy           User            @relation("OrderPlacedBy", fields: [placedById], references: [id])
   approvedById       String?
   approvedBy         User?           @relation("OrderApprovedBy", fields: [approvedById], references: [id])
-  
+
   status             OrderStatus     @default(PROCESSING)
   paymentStatus      PaymentStatus   @default(UNPAID)
   
@@ -596,9 +671,12 @@ model Order {
   statusHistory      OrderStatusHistory[]
   invoices           Invoice[]
   returnRequests     ReturnRequest[]
+  creditHoldAllocation CreditHoldAllocation?
 
   @@index([pharmacyId, status])
   @@index([depotId, createdAt])
+  @@index([companyId, status])
+  @@index([parentOrderId])
 }
 
 model OrderItem {
@@ -641,17 +719,25 @@ model BatchAllocation {
   id                 String       @id @default(cuid())
   orderItemId        String
   orderItem          OrderItem    @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
-  batchId            String
-  batch              Batch        @relation(fields: [batchId], references: [id])
-  
+  // Phase 4 — made nullable + paired with generic sourceType/sourceId, since
+  // a COMPANY_DIRECT allocation draws from CompanyWarehouseStock, not a
+  // depot Batch. batchId/batch stay as the depot-specific convenience
+  // relation when sourceType = DEPOT; sourceId is the authoritative
+  // reference for both source types.
+  batchId            String?
+  batch              Batch?       @relation(fields: [batchId], references: [id])
+  sourceType         InventorySourceType?
+  sourceId           String?      // Batch.id (DEPOT) or CompanyWarehouseStock.id (COMPANY_WAREHOUSE)
+
   loosePiecesAllocated Int        // Exact loose pieces taken from this batch
   batchExpiryAtOrder DateTime     // Snapshot of expiry date at allocation time
   costBasisPerPiece  Decimal      @db.Decimal(10, 2)
-  
+
   createdAt          DateTime     @default(now())
 
   @@index([orderItemId])
   @@index([batchId])
+  @@index([sourceType, sourceId])
 }
 
 // -----------------------------------------------------------------------------
@@ -689,17 +775,28 @@ model StockReservation {
   lockToken          String          @unique // UUID / Redis Lock Key
   orderId            String?
   order              Order?          @relation(fields: [orderId], references: [id])
+  // Phase 4 — the suborder item this reservation backs, and the generic
+  // source it was reserved against (CompanyWarehouseStock or Batch).
+  orderItemId        String?
   medicineId         String
-  batchId            String
+  // Made optional + paired with sourceType/sourceId (Phase 4): legacy
+  // callers (none currently exist — confirmed unused, see audit) may still
+  // populate batchId directly for a depot-only reservation.
+  batchId            String?
+  sourceType         InventorySourceType?
+  sourceId           String?
   quantityReserved   Int             // Loose units locked
   status             StockLockStatus @default(ACTIVE)
+  // Phase 4 — this is also the supplier's acceptance deadline: a supplier
+  // cannot accept a suborder whose reservation has passed this timestamp.
   expiresAt          DateTime        // TTL (e.g. 5 minutes for cart checkout)
-  
+
   createdAt          DateTime        @default(now())
   updatedAt          DateTime        @updatedAt
 
   @@index([lockToken, status])
   @@index([expiresAt])
+  @@index([sourceType, sourceId])
 }
 
 // -----------------------------------------------------------------------------
@@ -912,6 +1009,9 @@ model Company {
   medicines           Medicine[]                   @relation("CompanyMedicines")
   wholesalePrices     WholesalePrice[]
   warehouseStocks     CompanyWarehouseStock[]
+  directOrders        Order[]                      @relation("CompanyDirectOrders")
+  moqRules            MoqRule[]
+  depotSellingPrices  DepotSellingPrice[]
 
   @@index([status])
   @@index([name])
@@ -1180,4 +1280,154 @@ model OTPVerification {
   createdAt    DateTime    @default(now())
 
   @@index([target, purpose])
+}
+
+// -----------------------------------------------------------------------------
+// PHASE 4 — SMART B2B ORDERING, MOQ & FULFILLMENT
+// -----------------------------------------------------------------------------
+
+// The pharmacy-facing unified order. Status is always derived from its
+// suborders (Order rows with parentOrderId set) by one pure function —
+// never hand-set independently.
+model ParentOrder {
+  id          String            @id @default(cuid())
+  orderNumber String            @unique // e.g. PORD-20261212-0001
+  pharmacyId  String
+  pharmacy    Pharmacy          @relation(fields: [pharmacyId], references: [id])
+  placedById  String
+  status      ParentOrderStatus @default(PENDING)
+  grandTotal  Decimal           @db.Decimal(12, 2)
+  clientRequestId String        @unique // idempotent checkout key, scoped per-pharmacy by convention
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  suborders   Order[]
+  creditHold  CreditHold?
+  sourcingLogs SourcingDecisionLog[]
+
+  @@index([pharmacyId, status])
+}
+
+// Company-wide + optional product-specific MOQ configuration. A null
+// medicineId row is the company's default; a row with medicineId set
+// overrides the default for that specific product. Never a hardcoded
+// per-manufacturer assumption anywhere in the engine that reads this.
+model MoqRule {
+  id               String       @id @default(cuid())
+  companyId        String
+  company          Company      @relation(fields: [companyId], references: [id])
+  medicineId       String?
+  minOrderAmount   Decimal?     @db.Decimal(12, 2)
+  minQuantityUnits Int?
+  packMultiple     Int?
+  channel          PriceChannel?
+  isActive         Boolean      @default(true)
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  @@index([companyId, medicineId])
+}
+
+// A depot's own configured margin floor. A null companyId row applies to
+// any authorized company's products at this depot; a row with companyId
+// set overrides the default for that company's products specifically.
+model DepotMarginRule {
+  id                    String   @id @default(cuid())
+  depotId               String
+  depot                 Depot    @relation(fields: [depotId], references: [id])
+  companyId             String?
+  minimumMarginPercent  Decimal? @db.Decimal(5, 2)
+  minimumMarginAmount   Decimal? @db.Decimal(10, 2)
+  handlingFeePerUnit    Decimal  @default(0.00) @db.Decimal(10, 2)
+  isActive              Boolean  @default(true)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  @@index([depotId, companyId])
+}
+
+// The depot's own customer-facing selling price — distinct from the
+// company's WholesalePrice{channel: DEPOT} "base" price (Phase 3, company-
+// authored). This is the price pharmacies actually buy at. Narrowly scoped
+// at the application layer to (companyId, medicineId) pairs the depot is
+// actually authorized for and has actually received stock of.
+model DepotSellingPrice {
+  id            String       @id @default(cuid())
+  depotId       String
+  depot         Depot        @relation(fields: [depotId], references: [id])
+  companyId     String
+  company       Company      @relation(fields: [companyId], references: [id])
+  medicineId    String
+  medicine      Medicine     @relation(fields: [medicineId], references: [id])
+  pricePerPack  Decimal      @db.Decimal(10, 2)
+  packSize      Int
+  unitsPerPack  Int
+  currency      String       @default("BDT")
+  moqPacks      Int          @default(1)
+  effectiveFrom DateTime     @default(now())
+  effectiveTo   DateTime?
+  isActive      Boolean      @default(true)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  @@index([depotId, medicineId, isActive])
+  @@index([companyId])
+}
+
+// Immutable audit record of why a source (or combination of sources) was
+// selected for a given medicine line in a checkout — never claims
+// "distance alone" as the reason; always carries the scored alternatives.
+model SourcingDecisionLog {
+  id              String      @id @default(cuid())
+  parentOrderId   String
+  parentOrder     ParentOrder @relation(fields: [parentOrderId], references: [id])
+  medicineId      String
+  selectedSourceType String
+  selectedSourceId   String
+  reason          String      @db.Text
+  alternativesConsidered Json
+  createdAt       DateTime    @default(now())
+
+  @@index([parentOrderId])
+}
+
+// Provisional reservation of a pharmacy's credit capacity at checkout time,
+// held atomically alongside stock reservations so two concurrent checkouts
+// for the same pharmacy can never both pass an independent balance check.
+// Exactly-once accounting per suborder lives on CreditHoldAllocation below —
+// this row's `amount` is the running total, never mutated directly by more
+// than one code path without going through an allocation record first.
+model CreditHold {
+  id            String           @id @default(cuid())
+  pharmacyId    String
+  pharmacy      Pharmacy         @relation(fields: [pharmacyId], references: [id])
+  parentOrderId String           @unique
+  parentOrder   ParentOrder      @relation(fields: [parentOrderId], references: [id])
+  amount        Decimal          @db.Decimal(12, 2)
+  status        CreditHoldStatus @default(ACTIVE)
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  allocations   CreditHoldAllocation[]
+
+  @@index([pharmacyId, status])
+}
+
+// One row per suborder's slice of a CreditHold. Consuming (on invoice) or
+// releasing (on reject/cancel) transitions this row's status exactly once
+// — a retried consume/release call checks this status first and is a
+// no-op if already applied, which is what makes the whole hold's
+// accounting exactly-once rather than a repeatedly-mutated running number.
+model CreditHoldAllocation {
+  id           String                     @id @default(cuid())
+  creditHoldId String
+  creditHold   CreditHold                 @relation(fields: [creditHoldId], references: [id])
+  orderId      String                     @unique
+  order        Order                      @relation(fields: [orderId], references: [id])
+  amount       Decimal                    @db.Decimal(12, 2)
+  status       CreditHoldAllocationStatus @default(ALLOCATED)
+  createdAt    DateTime                   @default(now())
+  updatedAt    DateTime                   @updatedAt
+
+  @@index([creditHoldId, status])
 }

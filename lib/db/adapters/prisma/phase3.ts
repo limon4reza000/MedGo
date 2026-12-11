@@ -64,6 +64,7 @@ function toBatchView(b: any): DepotBatchView {
     pendingReceiptLooseUnits: b.pendingReceiptLooseUnits,
     sourceCompanyId: b.sourceCompanyId,
     receiptConfirmedAt: b.receiptConfirmedAt,
+    costPricePerPiece: Number(b.costPricePerPiece ?? 0),
   };
 }
 
